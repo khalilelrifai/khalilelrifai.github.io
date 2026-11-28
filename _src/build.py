@@ -1380,4 +1380,7 @@ write("llms.txt", f"""# {NAME}
 - [Contact]({DOMAIN}/contact.html)
 """)
 
-print(f"Built {len(PAGES)} pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")
+from local_seo import apply as apply_local_seo
+apply_local_seo()
+
+print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")

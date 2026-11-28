@@ -1,0 +1,116 @@
+[
+  {
+    "slug": "battery-boost",
+    "name": "Battery Boost & Jump Start",
+    "title": "24/7 Battery Boost & Jump Start Mississauga | ABR Pro Towing",
+    "h1": "Battery Boost & Jump Start in Mississauga and the GTA",
+    "desc": "Dead car battery? Request a 24/7 mobile battery boost in Mississauga and the GTA. Call (647) 892-5167 for a quote and availability.",
+    "lead": "A car that will not start can disrupt your entire day. Call for a mobile jump start at your driveway, workplace or accessible parking area.",
+    "intro": "A dead battery does not always mean you need a tow. Tell us what happens when you try to start your vehicle and we can discuss the appropriate roadside help.",
+    "sections": [
+      [
+        "When a battery boost may help",
+        "If the starter clicks, the engine cranks slowly or the interior lights are unusually dim, a discharged battery may be the cause. Other electrical or starter problems can produce similar symptoms, so a boost is not a guaranteed repair."
+      ],
+      [
+        "What to tell us before dispatch",
+        "Share the vehicle make, model, year, exact pickup location and whether the vehicle is in a parking garage. Mention if it is a hybrid or electric vehicle, if there is visible battery damage, or if it has specific jump-start requirements. We will confirm whether we can assist."
+      ],
+      [
+        "If the car still will not start",
+        "A jump start cannot fix every battery, alternator or starter fault. If the vehicle remains unsafe to drive, we can discuss towing it to a mechanic or battery shop of your choice. Do not attempt to jump a visibly damaged, leaking or frozen battery."
+      ]
+    ],
+    "faq": [
+      [
+        "Can you boost my battery at home or work?",
+        "Yes, subject to safe access and availability. Call with your address and vehicle details."
+      ],
+      [
+        "How much does a battery boost cost?",
+        "The quote depends on the location, vehicle and assistance needed. Call for the price before dispatch."
+      ],
+      [
+        "What if a jump start does not work?",
+        "We can discuss towing your vehicle to a repair shop of your choice."
+      ]
+    ],
+    "short": "A mobile jump start for a discharged car battery; a tow may not be necessary."
+  },
+  {
+    "slug": "car-lockout",
+    "name": "Car Lockout Service",
+    "title": "24/7 Car Lockout Service Mississauga & GTA | ABR Pro Towing",
+    "h1": "Car Lockout Service in Mississauga and the GTA",
+    "desc": "Locked keys in your car? Request roadside car lockout assistance in Mississauga and the GTA. Call (647) 892-5167 for a quote.",
+    "lead": "Locked out of your vehicle? Call for help at a safe, accessible location. We confirm the vehicle details and ownership before providing assistance.",
+    "intro": "Being unable to access your vehicle is frustrating, especially at night or when you have somewhere to be. We offer roadside lockout assistance based on the vehicle and situation.",
+    "sections": [
+      [
+        "What we need to know",
+        "Provide your vehicle make, model and year, where it is parked, and whether the keys are inside the passenger compartment or trunk. Tell us if the keys are lost rather than locked inside. Some situations require a qualified automotive locksmith."
+      ],
+      [
+        "Ownership and safe access",
+        "Be prepared to show identification and proof that you are authorized to access the vehicle. Do not force the door or window. This can damage glass, weather seals and electronics."
+      ],
+      [
+        "When it is an emergency",
+        "If a child, vulnerable person or animal is trapped inside and there is an immediate danger, call 911 immediately rather than waiting for routine roadside assistance."
+      ]
+    ],
+    "faq": [
+      [
+        "Can you help if my keys are locked inside?",
+        "Call with the vehicle details and location. We will confirm whether the service is suitable."
+      ],
+      [
+        "Do I need proof of ownership?",
+        "Yes. We ask for identification and proof of authorization to access the vehicle."
+      ],
+      [
+        "Can you replace a lost key or program a key fob?",
+        "Lockout assistance is different from key replacement. A locksmith or dealer may be needed for a lost or damaged key."
+      ]
+    ],
+    "short": "Roadside help when keys are locked inside an authorized vehicle."
+  },
+  {
+    "slug": "flat-tire-change",
+    "name": "Flat Tire Change",
+    "title": "24/7 Flat Tire Change Mississauga & GTA | ABR Pro Towing",
+    "h1": "Flat Tire Change in Mississauga and the GTA",
+    "desc": "Need help with a flat tire? ABR Pro Towing provides spare tire changes in Mississauga and the GTA. Call (647) 892-5167 for a quote.",
+    "lead": "A flat tire does not always require a tow. If you have a suitable spare and a safe working location, call for roadside tire assistance.",
+    "intro": "We help drivers with flat tires at accessible locations. Before dispatch, we will ask about the spare, vehicle and exact location so the right assistance can be arranged.",
+    "sections": [
+      [
+        "When a spare tire change is suitable",
+        "A replacement spare must fit the vehicle and be usable. Tell us if you have a locking wheel nut key, a temporary spare or a vehicle without a spare. The vehicle must be in a safe location with enough space to work."
+      ],
+      [
+        "When a tow may be needed",
+        "If a wheel is damaged, a spare is missing or unusable, or the location is unsafe for a tire change, towing to a tire shop or mechanic may be the better option. We can discuss the options and quote before dispatch."
+      ],
+      [
+        "What to do while waiting",
+        "Move the vehicle to a safe location if possible, turn on hazard lights and stay away from moving traffic. Do not drive on a flat tire or attempt a change if conditions are unsafe. Follow the vehicle manufacturer's limits for a temporary spare."
+      ]
+    ],
+    "faq": [
+      [
+        "Do I need to have a spare tire?",
+        "A roadside wheel change normally requires a suitable, usable spare. Call if you do not have one so we can discuss towing options."
+      ],
+      [
+        "Can you repair or sell a replacement tire?",
+        "Our listed service is a spare tire change. A tire shop can assess repairs and replacement tires."
+      ],
+      [
+        "What if my wheel has a locking nut?",
+        "Tell us when you call and locate the locking wheel nut key if available."
+      ]
+    ],
+    "short": "Help installing a suitable spare tire, or towing options when a change is not safe."
+  }
+]

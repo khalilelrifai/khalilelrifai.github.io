@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -38,6 +39,11 @@ def get(url):
     with urlopen(req, timeout=20) as response:
         return response.read()
 
+def deployed_matches(actual, expected):
+    # Cloudflare intentionally removes the legacy browser credential from the HTML.
+    # Accept only the exact committed bytes or this one deterministic transformation.
+    return actual == expected or actual == re.sub(rb' data-key="[^"]+"', b'', expected)
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true")
@@ -67,7 +73,7 @@ def main():
         try:
             if get(BASE + "/" + KEY_PATH).decode().strip() != KEY:
                 raise RuntimeError("Public key does not match")
-            if any(get(u) != content for u,content in expected.items()):
+            if any(not deployed_matches(get(u), content) for u,content in expected.items()):
                 raise RuntimeError("A changed page has not reached the public website")
             break
         except Exception as error:
