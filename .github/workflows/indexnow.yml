@@ -18,6 +18,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test deployment verification
+        run: python3 _src/test_indexnow.py
       - name: Validate URL selection
         env:
           BEFORE: ${{ github.event.before }}
