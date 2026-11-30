@@ -19,6 +19,15 @@ try{
   assert.equal((await worker.fetch(req("/google9ade8f5223a858a2.html"),env)).status,200);
   assert.equal((await worker.fetch(req("/site-html-assets/contact.html.page"),env)).status,404);
   assert.equal((await worker.fetch(req("/contact"),env)).headers.get("location"),host+"/contact.html");
+  for (const [legacy, target] of Object.entries({
+    service: "/services/", booking: "/contact.html", team: "/about.html", testimonial: "/reviews.html"
+  })) {
+    for (const suffix of ["", ".html"]) {
+      const response = await worker.fetch(req("/" + legacy + suffix + "?utm_source=legacy"), env);
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get("location"), host + target + "?utm_source=legacy");
+    }
+  }
   assert.equal((await worker.fetch(new Request("https://abr-pro-towing.pages.dev/contact.html"),env)).headers.get("x-robots-tag"),"noindex, nofollow");
   assert.equal((await worker.fetch(req("/api/reviews"),env)).status,405);
   assert.equal((await worker.fetch(req("/api/reviews",{method:"POST"}),env)).status,403);

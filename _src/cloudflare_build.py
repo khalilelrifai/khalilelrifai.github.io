@@ -23,7 +23,7 @@ def main():
             raise ValueError("Unexpected sitemap URL")
         path = url.removeprefix("https://abrprotowing.com/")
         paths.add(path + "index.html" if not path or path.endswith("/") else path)
-    paths.update({"404.html", "thank-you.html", "service.html", "booking.html", "team.html", "testimonial.html"})
+    paths.update({"404.html", "thank-you.html"})
     paths.update(p.name for p in ROOT.glob("google*.html") if re.fullmatch(r"google[0-9a-zA-Z]+\.html", p.name))
     if not any(p.startswith("google") for p in paths):
         raise RuntimeError("Google verification file missing")

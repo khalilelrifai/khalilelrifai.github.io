@@ -6,6 +6,12 @@ const PLACE = "ChIJgyIjHDrhvq4R4Gz5Axv73Us";
 const FIELDS = "rating,userRatingCount,reviews,googleMapsUri,attributions";
 const INTERNAL = "/site-html-assets/";
 const DAILY_DEFAULT = 100;
+const LEGACY_REDIRECTS = {
+  "/service": "/services/",
+  "/booking": "/contact.html",
+  "/team": "/about.html",
+  "/testimonial": "/reviews.html"
+};
 const reverse = Object.fromEntries(Object.keys(ALIASES).filter(p=>!p.startsWith("/google")).map(p=>[p.slice(0,-5),p]));
 function headers(response, url, api=false) {
   const h = new Headers(response.headers);
@@ -67,6 +73,11 @@ export default {
     if(path==="/api/reviews") return headers(await reviews(request,env,url),url,true);
     if(path.startsWith("/api/") || path.startsWith(INTERNAL) || path.startsWith("/_src/") || path.startsWith("/.git")) return headers(new Response("Not found",{status:404}),url);
     if(!["GET","HEAD"].includes(request.method)) return headers(new Response(null,{status:405,headers:{Allow:"GET, HEAD"}}),url);
+    const legacy = path.endsWith(".html") ? path.slice(0, -5) : path;
+    if (Object.hasOwn(LEGACY_REDIRECTS, legacy)) {
+      url.pathname = LEGACY_REDIRECTS[legacy];
+      return headers(Response.redirect(url.href, 301), url);
+    }
     if(Object.hasOwn(reverse,path)){url.pathname=reverse[path];return Response.redirect(url.href,301);}
     if(Object.hasOwn(ALIASES,path)){
       const asset=new URL(request.url);
