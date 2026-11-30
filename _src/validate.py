@@ -11,10 +11,11 @@ PROHIBITED = re.compile(r"\b(?:highways?|QEW|Gardiner|shoulders?|401|403|410|407
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.links=[]; self.canonical=[]; self.ids=[]; self.h1=0; self.title=""; self.in_title=False
+        self.headings=[]; self.links=[]; self.canonical=[]; self.ids=[]; self.h1=0; self.title=""; self.in_title=False
         self.meta={}; self.schema=[]; self.in_schema=False; self.raw=""; self.text=[]
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
+        if tag in ("h1", "h2", "h3", "h4", "h5", "h6"): self.headings.append(int(tag[1]))
         if tag=="h1": self.h1+=1
         if tag=="title": self.in_title=True
         if a.get("id"): self.ids.append(a["id"])
@@ -47,6 +48,7 @@ for url in urls:
     assert page.canonical==[url],(p,page.canonical)
     assert "noindex" not in page.meta.get("robots",""),p
     assert page.h1==1,(p,page.h1)
+    assert all(b <= a + 1 for a, b in zip(page.headings, page.headings[1:])), p
     assert page.title not in titles and page.title,p
     titles.add(page.title)
     desc=page.meta.get("description","")

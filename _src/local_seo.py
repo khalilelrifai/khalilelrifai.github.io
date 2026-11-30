@@ -68,7 +68,7 @@ def apply():
     write("towing-mississauga.html", one(read("towing-mississauga.html"), h, "<h2>Specific roadside services</h2>\n" + LINKS + "\n" + h))
     h = "<h2>Battery boost (jump start)</h2>"
     write("services/roadside-assistance.html", one(base, h, "<h2>Choose the roadside help you need</h2>\n" + LINKS + "\n" + h))
-    changed = {"/", "/services/", "/towing-mississauga.html", "/services/roadside-assistance.html"}
+    changed = {"/", "/towing-mississauga.html", "/services/roadside-assistance.html"}
     sm = re.sub(r'(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)[^<]+', lambda m: m.group(1) + DATE if m.group(2) in changed else m.group(0), read("sitemap.xml"))
     sm = one(sm, "</urlset>", "".join(f'  <url><loc>{DOMAIN}{path(d)}</loc><lastmod>{DATE}</lastmod></url>\n' for d in DATA) + "</urlset>")
     write("sitemap.xml", sm)

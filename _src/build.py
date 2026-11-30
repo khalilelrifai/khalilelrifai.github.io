@@ -15,6 +15,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
+PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 
 NAME = S["name"]
 DOMAIN = S["domain"].rstrip("/")
@@ -880,7 +881,7 @@ trail = [("Home", "/"), ("Services", "/services/")]
 svc_index = page_hero(trail, "Towing &amp; Roadside Services in Mississauga",
                       "One call for every towing and roadside problem — 24 hours a day, 7 days a week.") + f"""
 <section class="section">
-  <div class="wrap">{service_cards()}</div>
+  <div class="wrap"><div class="section-head"><h2>Choose a service</h2></div>{service_cards()}</div>
 </section>
 {reviews_section()}
 {cta_band()}
@@ -902,7 +903,7 @@ for a in OTHER_AREAS:
 areas_body = page_hero(trail, "Service Areas",
                        f"Based in {CITY}, we tow and help drivers across Peel, Halton and the west GTA — 24/7.") + f"""
 <section class="section">
-  <div class="wrap"><div class="grid grid-3">{blocks}</div>
+  <div class="wrap"><div class="section-head"><h2>Cities we serve</h2></div><div class="grid grid-3">{blocks}</div>
   <p class="muted" style="margin-top:2rem">Not sure if we cover your location? Call or text <a href="{TEL}">{PHONE}</a> — if we can get to you, we will.</p></div>
 </section>
 {cta_band()}
@@ -1331,7 +1332,7 @@ for f, t in REDIRECTS.items():
     write(f, redirect_stub(t))
 
 urls = "".join(
-    f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{'2026-11-30' if path == '/about.html' else S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY}</lastmod></url>\n"
+    f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc
 )
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
