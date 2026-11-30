@@ -78,7 +78,7 @@ assert not PROHIBITED.search((ROOT/"llms.txt").read_text())
 assert (ROOT/"img/abr-pro-logo.webp").read_bytes()[:4]==b"RIFF"
 for p in [ROOT/"index.html",ROOT/"reviews.html"]:
     assert S["gbp_owner_share_url"] in p.read_text(),p
-assert not S.get("google_reviews",{}).get("enabled") or all(S["google_reviews"].get(k) for k in ["place_id","browser_key"])
+assert not S.get("google_reviews",{}).get("enabled") or S["google_reviews"].get("place_id")
 if S.get("google_reviews",{}).get("enabled"):
     for p in [ROOT/"index.html", ROOT/"reviews.html"]:
         content = p.read_text()

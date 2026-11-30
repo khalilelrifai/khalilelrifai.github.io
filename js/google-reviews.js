@@ -3,30 +3,18 @@
   "use strict";
   const panels = document.querySelectorAll(".live-reviews");
   if (!panels.length) return;
-  let library, request;
+  let request;
   const safe = value => { try { const u = new URL(value); return u.protocol === "https:" ? u.href : null; } catch { return null; } };
   function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function link(text, url) { const href = safe(url); if (!href) return el("span", text); const a = el("a", text); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
-  function loadLibrary(key) {
-    if (window.google?.maps?.importLibrary) return google.maps.importLibrary("places");
-    if (!library) library = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      const fail = error => { clearTimeout(timer); script.remove(); reject(error); };
-      const timer = setTimeout(() => fail(new Error("Google Maps timeout")), 15000);
-      window.abrGoogleReady = () => { clearTimeout(timer); google.maps.importLibrary("places").then(resolve, reject); };
-      script.src = "https://maps.googleapis.com/maps/api/js?" + new URLSearchParams({key, loading:"async", callback:"abrGoogleReady", v:"weekly"});
-      script.async = true;
-      script.onerror = () => fail(new Error("Google Maps unavailable"));
-      document.head.append(script);
-    }).catch(error => { library = undefined; throw error; });
-    return library;
-  }
-  function getPlace(panel) {
+  function getPlace() {
     if (!request) request = (async () => {
-      const {Place} = await loadLibrary(panel.dataset.key);
-      const place = new Place({id:panel.dataset.place, requestedLanguage:"en-CA"});
-      await place.fetchFields({fields:["rating","userRatingCount","reviews","googleMapsURI","attributions"]});
-      return place;
+      const response = await fetch("/api/reviews", {
+        method: "POST", headers: {"X-ABR-Reviews": "1"},
+        credentials: "same-origin", cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Reviews unavailable");
+      return response.json();
     })().catch(error => { request = undefined; throw error; });
     return request;
   }
@@ -108,7 +96,7 @@
       state = "loading"; button.hidden = true; button.disabled = true;
       status.textContent = "Loading Google reviews…"; result.setAttribute("aria-busy","true"); result.replaceChildren(skeleton());
       try {
-        const place = await getPlace(panel); render(place,result); state = "loaded";
+        const place = await getPlace(); render(place,result); state = "loaded";
         status.textContent = "Reviews loaded from Google Maps."; status.classList.add("gr-sr-only");
       } catch {
         state = "error"; result.replaceChildren(); status.textContent = "Google reviews are temporarily unavailable. Visit our Google profile or try again.";

@@ -256,8 +256,8 @@ def google_buttons():
     if GBP_REVIEW:
         out.append(f'<a class="btn btn-dark" href="{e(GBP_REVIEW)}" target="_blank" rel="noopener">{icon("star")}<span>Leave us a review</span></a>')
     review = S.get("google_reviews", {})
-    key, pid = review.get("browser_key", ""), review.get("place_id", "")
-    panel = (f'<div class="live-reviews" data-key="{e(key)}" data-place="{e(pid)}"><button class="btn btn-outline" type="button">Load Google reviews</button><p role="status" aria-live="polite"></p><div class="google-results"></div></div>' if key and pid and review.get("enabled") else "")
+    pid = review.get("place_id", "")
+    panel = (f'<div class="live-reviews" data-place="{e(pid)}"><button class="btn btn-outline" type="button">Load Google reviews</button><p role="status" aria-live="polite"></p><div class="google-results"></div></div>' if pid and review.get("enabled") else "")
     return panel + (f'<div class="btn-row" style="justify-content:center;margin-top:1.5rem">{"".join(out)}</div>' if out else "")
 
 
@@ -947,6 +947,9 @@ about_body = page_hero(trail, f"About {NAME}",
       <h2>Who we are</h2>
       <p>{NAME} is a towing and roadside assistance company based in {CITY}, Ontario. We help drivers who are stuck — broken down on a local street, locked out at the mall, dealing with a dead battery on a cold morning, or shaken up after a collision — and we move vehicles for people and businesses across the GTA.</p>
       <p>We keep it simple: answer the phone 24/7, give a clear price before we dispatch, provide an arrival estimate, and handle every vehicle carefully.</p>
+      <h2>What to tell us when you call</h2>
+      <p>Share your pickup location and nearest intersection, your vehicle's make and model, and whether it can roll or steer. For a tow, tell us where you want the vehicle taken. These details help us determine what equipment the job needs and discuss pricing before dispatch.</p>
+      <p>For a breakdown or collision, tell us whether the vehicle is in a live lane, a parking garage or another place with limited access. If there is an immediate danger or anyone is injured, call 911 first.</p>
       <h2>What we stand for</h2>
       <ul>
         <li><strong>Honest pricing.</strong> You get the price before we send a truck — no surprises on the invoice.</li>
@@ -1328,7 +1331,7 @@ for f, t in REDIRECTS.items():
     write(f, redirect_stub(t))
 
 urls = "".join(
-    f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY}</lastmod></url>\n"
+    f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{'2026-11-30' if path == '/about.html' else S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc
 )
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')

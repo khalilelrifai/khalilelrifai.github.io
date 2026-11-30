@@ -10,11 +10,15 @@ const base = "http://127.0.0.1:8000";
   page.on("pageerror", e=>errors.push(e.message));
   await page.route("https://maps.google.com/**",r=>r.abort());
   // Mock API response; deliberately include HTML-looking review text to exercise safe rendering.
-  await page.route("https://maps.googleapis.com/maps/api/js?*",r=>r.fulfill({contentType:"application/javascript",body:`
-   window.google={maps:{importLibrary:async()=>({Place:class{
-   async fetchFields(){this.rating=4.7;this.userRatingCount=23;this.googleMapsURI="https://www.google.com/maps";
-   this.attributions=[];this.reviews=[{rating:5,text:"<img src=x onerror=alert(1)> "+ "A useful test review. ".repeat(20),publishTime:new Date("2026-11-01"),authorAttribution:{displayName:"Test Reviewer",uri:"https://www.google.com/maps"}}];}
-   }})}};window.abrGoogleReady();`}));
+  await page.route("**/api/reviews", route => {
+   assert.equal(route.request().method(), "POST");
+   assert.equal(route.request().headers()["x-abr-reviews"], "1");
+   return route.fulfill({json:{
+    rating:4.7, userRatingCount:23, googleMapsURI:"https://www.google.com/maps",
+    attributions:[], reviews:[{rating:5, text:"<img src=x onerror=alert(1)> " + "A useful test review. ".repeat(20),
+     publishTime:"2026-11-01", authorAttribution:{displayName:"Test Reviewer",uri:"https://www.google.com/maps"}}]
+   }});
+  });
   const urls = fs.readFileSync("sitemap.xml","utf8").match(/<loc>[^<]+<\/loc>/g).map(s=>s.slice(5,-6).replace("https://abrprotowing.com",base));
   for (const width of [320,375,768,1280]) {
    await page.setViewportSize({width,height:900});

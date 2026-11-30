@@ -49,23 +49,6 @@ def main():
         raise RuntimeError("IndexNow verification key missing")
     for p in keys:
         shutil.copy2(p, DIST / p.name)
-    js = (DIST / "js/google-reviews.js").read_text(encoding="utf-8")
-    start = js.index("  function loadLibrary(")
-    end = js.index("  function stars(", start)
-    js = js[:start] + '''  function getPlace() {
-    if (!request) request = (async () => {
-      const response = await fetch("/api/reviews", {
-        method: "POST", headers: {"X-ABR-Reviews": "1"},
-        credentials: "same-origin", cache: "no-store"
-      });
-      if (!response.ok) throw new Error("Reviews unavailable");
-      return response.json();
-    })().catch(error => { request = undefined; throw error; });
-    return request;
-  }
-''' + js[end:]
-    js = js.replace("let library, request;", "let request;")
-    (DIST / "js/google-reviews.js").write_text(js, encoding="utf-8")
     worker = (ROOT / "_src/cloudflare_worker.mjs").read_text(encoding="utf-8")
     if worker.count("/*__HTML_ALIASES__*/{}") != 1:
         raise RuntimeError("Worker alias placeholder missing")
@@ -85,7 +68,7 @@ def main():
     for file in DIST.rglob("*"):
         if file.is_file() and KEY_PATTERN.search(file.read_bytes()):
             raise RuntimeError("Credential detected in output: " + str(file.relative_to(DIST)))
-    if "maps.googleapis.com/maps/api/js" in js or "data-key=" in (DIST / "index.html").read_text():
+    if "maps.googleapis.com/maps/api/js" in (DIST / "js/google-reviews.js").read_text() or "data-key=" in (DIST / "index.html").read_text():
         raise RuntimeError("Legacy browser authentication still present")
     print("Cloudflare output validated: static pages, exact public URL aliases, verification files, no Google API key.")
 

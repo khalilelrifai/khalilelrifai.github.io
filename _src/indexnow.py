@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import time
 from urllib.parse import urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -74,6 +75,13 @@ class Content(HTMLParser):
         if tag == "script" and re.fullmatch(r"/cdn-cgi/scripts/[a-zA-Z0-9]+/cloudflare-static/email-decode\.min\.js", a.get("src", "")):
             self.hidden.append(tag)
             return
+        # Cloudflare Web Analytics injects an integrity-pinned beacon at the edge.
+        # Keep arbitrary scripts, or near-matches without the beacon metadata.
+        if (tag == "script" and "data-cf-beacon" in a
+                and re.fullmatch(r"sha512-[A-Za-z0-9+/]+={0,2}", a.get("integrity") or "")
+                and re.fullmatch(r"https://static\.cloudflareinsights\.com/beacon\.min\.js(?:/[A-Za-z0-9]+)?", a.get("src") or "")):
+            self.hidden.append(tag)
+            return
         if tag == "span" and a.get("class") == "__cf_email__" and a.get("data-cfemail"):
             self.events.append(("text", decode_cf_email(a["data-cfemail"])))
             self.hidden.append(tag)
@@ -84,7 +92,7 @@ class Content(HTMLParser):
                 a["href"] = "mailto:" + decode_cf_email(m.group(1))
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical.append(a.get("href"))
-        if tag == "meta" and (a.get("name") or "").lower() in ("robots", "bingbot"):
+        if tag == "meta" and (a.get("name") or "").lower() in ("robots", "bingbot", "googlebot"):
             self.robots.append(a.get("content", ""))
         # Only remove the known legacy browser credential from the review panel.
         if "live-reviews" in (a.get("class") or "").split():
@@ -138,6 +146,21 @@ def deployed_matches(actual, expected, url):
           f"received sha256={hashlib.sha256(actual).hexdigest()[:16]}, expected sha256={hashlib.sha256(expected).hexdigest()[:16]}", flush=True)
     return False
 
+def verify_removed(url, current_urls):
+    """A delisted URL must be gone or redirect to a live replacement."""
+    try:
+        with urlopen(Request(url, headers={"User-Agent": "ABR-Pro-Towing-IndexNow/1.0"}), timeout=20) as response:
+            destination = response.geturl()
+    except HTTPError as error:
+        if error.code in (404, 410) and error.geturl() == url:
+            return
+        raise
+    if destination != url and destination in current_urls:
+        content_signature(get(destination, page=True), destination)
+        return
+    raise RuntimeError(f"{url}: removed URL still resolves without a canonical replacement")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--all", action="store_true")
@@ -145,17 +168,18 @@ def main():
     parser.add_argument("--before", default="")
     args = parser.parse_args()
     current = pages(Path("sitemap.xml").read_text())
+    previous = {}
     if args.all or not args.before or set(args.before) == {"0"}:
         selected = dict(current)
     else:
         previous = pages(git("show", args.before + ":sitemap.xml"))
         changed = set(git("diff", "--name-only", args.before, "HEAD").splitlines())
-        selected = {p:u for p,u in current.items() if p in changed or p not in previous or KEY_PATH in changed}
-        selected.update({p:u for p,u in previous.items() if p not in current})
-        # Changes to shared assets affect all pages.
-        if any(p.startswith(("css/", "js/", "img/")) or p in {"_src/indexnow.py", ".github/workflows/indexnow.yml"} for p in changed):
+        selected = {p: u for p, u in current.items() if p in changed or previous.get(p) != u}
+        if KEY_PATH in changed:
             selected.update(current)
-    urls = sorted(set(selected.values()))
+    current_urls = set(current.values())
+    removed = set(previous.values()) - current_urls
+    urls = sorted(set(selected.values()) | removed)
     print("IndexNow URL selection:", json.dumps(urls))
     if args.dry_run or not urls:
         return
@@ -174,6 +198,12 @@ def main():
                         mismatches.append(u)
                 except Exception as error:
                     print(f"{u}: verification failed: {type(error).__name__}: {error}", flush=True)
+                    mismatches.append(u)
+            for u in sorted(removed):
+                try:
+                    verify_removed(u, current_urls)
+                except Exception as error:
+                    print(f"{u}: retirement verification failed: {type(error).__name__}: {error}", flush=True)
                     mismatches.append(u)
             if mismatches:
                 raise RuntimeError("Public content not verified: " + ", ".join(mismatches))
