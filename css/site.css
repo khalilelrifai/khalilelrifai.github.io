@@ -140,7 +140,7 @@ ul { padding-left: 1.2em; }
 .section.dark h2, .section.dark h3 { color: var(--white); }
 .section-head { max-width: 720px; margin-bottom: 2.2rem; }
 .section-head.center { text-align: center; margin-inline: auto; }
-.kicker { font-size: .82rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--yellow-d); margin-bottom: .5rem; display: block; }
+.kicker { font-size: .82rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #855400; margin-bottom: .5rem; display: block; }
 .section.dark .kicker { color: var(--yellow); }
 .muted { color: var(--muted); }
 

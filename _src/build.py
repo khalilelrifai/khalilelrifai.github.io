@@ -15,7 +15,12 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
+CSS_VERSION = "20261203"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
+PAGE_UPDATED.update(dict.fromkeys((
+    "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
+    "/services/roadside-assistance.html", "/services/accident-recovery.html", "/service-areas.html",
+), "2026-12-03"))
 
 NAME = S["name"]
 DOMAIN = S["domain"].rstrip("/")
@@ -106,7 +111,7 @@ HERO_ART = """<svg class="hero-art" viewBox="0 0 600 320" role="img" aria-label=
 SERVICES = [
     {
         "slug": "emergency-towing",
-        "name": "24/7 Emergency Towing",
+        "name": "Emergency Towing",
         "short": "Breakdowns, cars that won't start, local roadside stops — we tow you to your home, mechanic, dealer or body shop.",
         "icon": "truck",
         "bullets": ["Cars, SUVs, minivans and light trucks", "Local roadside, driveway and parking-lot pickups", "Delivered to the shop or address you choose"],
@@ -183,7 +188,7 @@ def faq_schema(faqs):
     }
 
 
-def cta_band(title="Need a tow right now?", sub=f"Open 24/7 across {CITY} and nearby cities. A real person answers."):
+def cta_band(title="Need a tow right now?", sub="Call or text dispatch 24/7 to check service availability."):
     return f"""
 <section class="cta-band" aria-label="Call us">
   <div class="wrap">
@@ -220,7 +225,7 @@ def tow_form(heading="Request a tow", intro="For non-urgent bookings and quotes.
 
 
 def contact_list(dark=False):
-    hours = "Open 24 hours, 7 days a week"
+    hours = "Dispatch 24/7, including holidays"
     area = f"{CITY}, {S['region']} — mobile service area"
     return f"""
 <ul class="contact-list">
@@ -370,7 +375,7 @@ def page_hero(trail, h1, lead, buttons=True):
 
 
 # ------------------------------------------------------------------ business schema
-def business_entity():
+def business_entity(service_names):
     same = [u for u in [GBP] + list(S.get("social", {}).values()) if u]
     ent = {
         "@type": "AutomotiveBusiness",
@@ -379,7 +384,7 @@ def business_entity():
         "url": DOMAIN + "/",
         "telephone": S["phone_schema"],
         "email": EMAIL,
-        "description": f"24/7 towing and roadside assistance in {CITY}, Ontario: emergency towing, battery boosts, lockouts, flat tires, accident recovery and vehicle transport.",
+        "description": f"Towing and roadside assistance in {CITY} and authorized GTA locations. Call or text dispatch 24/7, including holidays. Service and equipment availability depend on the pickup and vehicle.",
         "logo": LOGO_URL,
         "image": OG_URL if HAS_OG else LOGO_URL,
         "address": {"@type": "PostalAddress", "addressLocality": CITY, "addressRegion": S["region"], "addressCountry": S["country"]},
@@ -392,8 +397,8 @@ def business_entity():
         "hasOfferCatalog": {
             "@type": "OfferCatalog", "name": "Towing services",
             "itemListElement": [
-                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"], "url": f"{DOMAIN}/services/{s['slug']}.html"}}
-                for s in SERVICES
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": name, "url": f"{DOMAIN}/services/{slug}.html"}}
+                for slug, name in service_names.items()
             ],
         },
     }
@@ -417,8 +422,9 @@ NAV = [
 
 def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     url = DOMAIN + path
+    service_names = {s["slug"]: s["name"] for s in SERVICES}
     graph = [
-        business_entity(),
+        business_entity(service_names),
         {"@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/", "name": NAME, "publisher": {"@id": DOMAIN + "/#business"}, "inLanguage": "en-CA"},
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
          "isPartOf": {"@id": DOMAIN + "/#website"}, "about": {"@id": DOMAIN + "/#business"}, "inLanguage": "en-CA"},
@@ -435,7 +441,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     if GBP or GBP_SHARE:
         social_links += f'<a href="{e(GBP or GBP_SHARE)}" target="_blank" rel="noopener" aria-label="Google Business Profile">{GOOGLE_G}</a>'
     socials = f'<div class="socials">{social_links}</div>' if social_links else ""
-    svc_links = "".join(f'<li><a href="/services/{s["slug"]}.html">{s["name"]}</a></li>' for s in SERVICES)
+    svc_links = "".join(f'<li><a href="/services/{slug}.html">{name}</a></li>' for slug, name in service_names.items())
     area_links = "".join(
         f'<li><a href="{"/towing-mississauga.html" if a == CITY else "/service-areas.html#" + a.lower()}">Towing {e(a)}</a></li>'
         for a in AREAS
@@ -467,14 +473,14 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <meta property="og:image" content="{LOGO_URL}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/img/abr-pro-logo.webp" type="image/webp">
-{touch}<link rel="stylesheet" href="/css/site.css?v={TODAY.replace('-', '')}">
+{touch}<link rel="stylesheet" href="/css/site.css?v={CSS_VERSION}">
 <script type="application/ld+json">
 {ld}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topline"><div class="wrap"><span>Open 24/7 · Towing<span class="hide-s"> &amp; roadside help</span> in {CITY}</span><a class="hide-s" href="{TEL}">Call {PHONE}</a></div></div>
+<div class="topline" role="region" aria-label="Service coverage"><div class="wrap"><span>24/7 dispatch · {CITY} &amp; GTA</span><a class="hide-s" href="{TEL}">Call {PHONE}</a></div></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="{e(NAME)} — home">{LOGO_SVG}<span>ABR <b>Pro Towing</b></span></a>
@@ -485,18 +491,18 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 </header>
 <main id="main">
 {body}
-<div class="wrap"><p class="coverage-notice">Services are available within our authorized operating areas. Restricted towing zones are excluded. <a href="https://www.ontario.ca/page/tow-zone-program">Ontario Tow Zone Program</a>.</p></div>
+<div class="wrap"><p class="coverage-notice">Service and equipment availability depend on your pickup and vehicle. Services are available within our authorized operating areas. Restricted towing zones are excluded. <a href="https://www.ontario.ca/page/tow-zone-program">Ontario Tow Zone Program</a>.</p></div>
 </main>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
         <a class="brand" href="/">{LOGO_SVG}<span>ABR <b>Pro Towing</b></span></a>
-        <p style="margin-top:1rem">24/7 towing and roadside assistance based in {CITY}, {S['region_full']}, serving surrounding GTA communities.</p>
+        <p style="margin-top:1rem">Towing and roadside assistance in {CITY} and authorized GTA locations.</p>
         <a class="footer-phone" href="{TEL}">{PHONE}</a>
         <ul>
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
-          <li>Open 24 hours, 7 days a week</li>
+          <li>Dispatch 24/7, including holidays</li>
           <li>{CITY}, {S['region']}, Canada</li>
         </ul>
         {socials}
@@ -516,10 +522,10 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     </div>
   </div>
 </footer>
-<div class="callbar{' has-wa' if wa_bar else ''}">
+<nav class="callbar{' has-wa' if wa_bar else ''}" aria-label="Quick contact">
   <a class="cb-call" href="{TEL}">{icon("phone")}Call now</a>
   <a class="cb-text" href="{SMS}">{icon("sms")}Text</a>{wa_bar}
-</div>
+</nav>
 <script src="/js/site.js" defer></script>
 <script src="/js/google-reviews.js" defer></script>
 </body>
@@ -555,12 +561,12 @@ home_body = f"""
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Open now · 24 hours, 7 days</p>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Dispatch available now</p>
       <h1>24/7 Towing &amp; Roadside Assistance in <em>Mississauga</em></h1>
-      <p class="lead">Need a tow on a local street or in a parking lot near Square One? {NAME} sends a tow truck to you — day or night. One call gets you a clear price and an honest arrival time.</p>
+      <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
       <div class="btn-row">{call_btn("btn btn-call btn-lg")}{text_btn("btn btn-ghost btn-lg", "Text your location")}</div>
       <ul class="ticks">
-        <li>{icon("clock")}Open 24/7, including holidays</li>
+        <li>{icon("clock")}Dispatch 24/7, including holidays</li>
         <li>{icon("pin")}Local {CITY} towing company</li>
         <li>{icon("dollar")}Price quoted before we dispatch</li>
         <li>{icon("shield")}Your vehicle handled with care</li>
@@ -640,8 +646,8 @@ home_body = f"""
 </section>
 """
 add("/", "index.html", layout(
-    "/", f"24/7 Towing Mississauga | {NAME} | {PHONE}",
-    f"24/7 towing & roadside assistance in Mississauga, ON. Emergency towing, battery boosts, lockouts, flat tires, accident recovery & vehicle transport. Call {PHONE}.",
+    "/", f"24/7 Towing & Roadside Assistance Mississauga & GTA | {NAME}",
+    f"24/7 towing and roadside assistance in Mississauga and authorized GTA locations. Call or text {PHONE} for emergency towing, roadside help and an upfront quote.",
     home_body, schema=[faq_schema(HOME_FAQ)], active=None), priority="1.0")
 
 
@@ -650,7 +656,7 @@ MISS_FAQ = [
     ("Do you provide towing in restricted zones?",
      "No. Restricted towing zones are excluded. If you are safe and need assistance in a restricted zone, call Ontario 511 and select the Tow Zone Program. Call 911 in an emergency."),
     ("Can you get a car out of an underground condo or plaza garage?",
-     "Often yes. Tell us the garage name or address and, if you know it, the clearance height. We'll tell you on the phone what equipment we'll bring."),
+     "Call with the garage entrance, parking level and posted clearance. Tell us whether the vehicle rolls and steers so we can assess access and availability."),
     ("Do you tow near Pearson Airport and Malton?",
      "Yes. Toronto Pearson is inside Mississauga, and we regularly work the Airport Road, Malton and Northeast industrial area."),
     ("Where can you take my vehicle?",
@@ -662,19 +668,23 @@ hoods = "".join(f"<li>{h}</li>" for h in MISSISSAUGA_HOODS)
 roads = "".join(f"<li>{r}</li>" for r in MISSISSAUGA_ROADS)
 trail = [("Home", "/"), ("Towing Mississauga", "/towing-mississauga.html")]
 miss_body = page_hero(
-    trail, "Towing in Mississauga, ON — 24 Hours a Day",
-    f"{NAME} is a local Mississauga towing company. We tow cars, SUVs, minivans and light trucks in authorized locations in the city — and help with boosts, lockouts and flat tires — any time, day or night."
+    trail, "24/7 Mississauga Towing and Roadside Assistance",
+    f"Need a tow truck in Mississauga? Call or text {NAME} with your location and tell us what happened. Dispatch is available 24/7, including holidays, to check availability and help you decide whether you need a tow or roadside assistance."
 ) + f"""
 <section class="section">
   <div class="wrap split">
     <div class="prose">
       <h2>Local towing across Mississauga</h2>
-      <p>When your car won't start in a Square One parking lot, gets a flat on Mavis Road, or is involved in a fender-bender on Hurontario, you want a tow truck that's close by and a company that answers the phone. That's us. We're based right here in {CITY} and serve local neighbourhoods from Port Credit on the lake to Meadowvale and Malton in the north.</p>
-      <p>Call <a href="{TEL}"><strong>{PHONE}</strong></a>, tell us where you are and where the vehicle needs to go, and we'll give you a price and an honest arrival time before we dispatch.</p>
+      <p>If your car breaks down near Square One or gets a flat on Mavis Road, call with the nearest intersection or a map pin. We serve authorized locations across {CITY}, from Port Credit to Meadowvale and Malton. For pickups outside the city, see our <a href="/service-areas.html">GTA service areas</a> and call to confirm dispatch availability.</p>
+
+      <h2 id="towing-quote">How much does towing cost in Mississauga?</h2>
+      <p>Call or text <a href="{TEL}"><strong>{PHONE}</strong></a> for an upfront quote. Share your pickup and destination, the vehicle make and condition, and whether it rolls and steers. Tell us if it’s underground, stuck in snow or mud, or damaged in a collision. Access, distance and the equipment needed affect the price.</p>
+      <p>If you’re looking for affordable towing, compare the full quote for the same pickup, vehicle and destination. Ask what the quote includes and what needs an on-site assessment. If the problem is a dead battery, a lockout or a flat tire, roadside assistance may be enough.</p>
+      <div class="btn-row">{call_btn(label="Call for a quote")}{text_btn("btn btn-outline", "Text your pickup details")}</div>
 
       <h2>Towing services we provide in Mississauga</h2>
       <ul>
-        <li><a href="/services/emergency-towing.html">24/7 emergency towing</a> — breakdowns, no-starts and stalled vehicles</li>
+        <li><a href="/services/emergency-towing.html">Emergency towing</a> — car breakdowns, no-starts and stalled vehicles</li>
         <li><a href="/services/roadside-assistance.html">Roadside assistance</a> — battery boosts, flat tire changes and lockouts</li>
         <li><a href="/services/accident-recovery.html">Accident recovery</a> — towing after a collision, to a body shop or Collision Reporting Centre</li>
         <li><a href="/services/vehicle-transport.html">Vehicle transport</a> — dealer, auction and private-sale pickups, local and long-distance</li>
@@ -700,7 +710,7 @@ miss_body = page_hero(
       {faq_block(MISS_FAQ)}
     </div>
     <aside class="aside-stack">
-      <div class="card"><h3>Need a tow in Mississauga?</h3><p class="muted">Open 24/7. Call or text to confirm availability.</p>
+      <div class="card"><h3>Need a tow in Mississauga?</h3><p class="muted">Call or text to confirm availability.</p>
         <div class="btn-row">{call_btn("btn btn-call")}{text_btn("btn btn-outline", "Text us")}</div></div>
       <div class="card"><h3>Also serving</h3>{area_chips()}</div>
     </aside>
@@ -714,11 +724,11 @@ miss_body = page_hero(
       src="https://maps.google.com/maps?q=Mississauga%2C%20ON%2C%20Canada&amp;z=11&amp;output=embed"></iframe>
   </div>
 </section>
-{cta_band(f"Broken down in {CITY}?")}
+{cta_band(f"Broken down in {CITY}?", "Call with your location to confirm availability and request a quote.")}
 """
 add("/towing-mississauga.html", "towing-mississauga.html", layout(
-    "/towing-mississauga.html", f"Towing Mississauga 24/7 | Tow Truck Near You | {NAME}",
-    f"Local 24/7 tow truck in Mississauga, ON. Local towing, boosts, lockouts and accident recovery. Port Credit to Malton. Call {PHONE}.",
+    "/towing-mississauga.html", f"24/7 Towing Mississauga & Tow Truck Service | {NAME}",
+    f"Need a tow truck in Mississauga? Call or text {PHONE} for an upfront quote. Dispatch is available 24/7 to confirm towing or roadside help at your location.",
     miss_body, schema=[breadcrumb_schema(trail), faq_schema(MISS_FAQ)], active="/towing-mississauga.html"), priority="0.9")
 
 
@@ -726,9 +736,9 @@ add("/towing-mississauga.html", "towing-mississauga.html", layout(
 SERVICE_PAGES = {
     "emergency-towing": {
         "title": f"24/7 Emergency Towing Mississauga | {NAME}",
-        "desc": f"Emergency tow truck in Mississauga, open 24/7. Breakdowns, no-starts and local towing to your home, mechanic or dealer. Price upfront. Call {PHONE}.",
+        "desc": f"Need emergency towing in Mississauga or the GTA? Call or text {PHONE} for 24/7 dispatch, pickup availability and an upfront quote.",
         "h1": "24/7 Emergency Towing in Mississauga",
-        "lead": "Car broke down, won't start, or isn't safe to drive? We'll tow it wherever you need — any hour of the day or night.",
+        "lead": "Car broke down, won't start, or isn't safe to drive? Dispatch answers 24/7. Share your location and vehicle details so we can confirm access and the equipment needed.",
         "body": f"""
 <h2>When to call for an emergency tow</h2>
 <p>Breakdowns never happen at a convenient time. We take calls around the clock for:</p>
@@ -747,14 +757,14 @@ SERVICE_PAGES = {
 <p>You decide. In Ontario you have the right to choose where your vehicle is towed (unless police direct otherwise). If you don't have a mechanic, we can suggest some nearby options — the choice is always yours.</p>
 """,
         "faq": [
-            ("Can you tow my car at night or on a holiday?", "Yes — we operate 24 hours a day, 7 days a week, including holidays."),
+            ("Can you tow my car at night or on a holiday?", "Dispatch is available around the clock, including holidays. Call or text with your location and vehicle so we can confirm the service."),
             ("Can I ride in the tow truck?", "Ask when you call. When there's room and it's safe, we can usually take one passenger with the vehicle."),
-            ("My car is in a parking garage. Can you still tow it?", "Often yes. Tell us the location and, if you know it, the garage clearance height, and we'll confirm on the phone."),
+            ("My car is in a parking garage. Can you still tow it?", "Send the entrance, parking level and posted clearance. Dispatch will assess access and whether suitable equipment is available."),
         ],
     },
     "roadside-assistance": {
         "title": f"Roadside Assistance Mississauga: Boost & Lockout | {NAME}",
-        "desc": f"24/7 roadside assistance in Mississauga: battery boosts, car lockouts and flat tire changes. Often no tow needed. Call or text {PHONE}.",
+        "desc": f"Roadside assistance in Mississauga and the GTA. Call or text {PHONE} any time to check availability for battery boosts, lockouts or tire changes.",
         "h1": "Roadside Assistance in Mississauga",
         "lead": "Dead battery, flat tire or keys locked in the car? We'll come to you and, in many cases, get you back on the road without a tow.",
         "body": f"""
@@ -775,7 +785,7 @@ SERVICE_PAGES = {
     },
     "accident-recovery": {
         "title": f"Accident Towing & Recovery Mississauga | {NAME}",
-        "desc": f"Accident towing in Mississauga, 24/7. Careful recovery of damaged vehicles, tow to a body shop or Collision Reporting Centre of your choice. Call {PHONE}.",
+        "desc": f"Accident towing in Mississauga and the GTA. Call or text {PHONE} for 24/7 dispatch to confirm recovery availability and a quote.",
         "h1": "Accident Towing &amp; Recovery in Mississauga",
         "lead": "After a collision, the last thing you need is more stress. We recover and tow your vehicle carefully — to the place you choose.",
         "body": f"""
@@ -847,7 +857,6 @@ for s in SERVICES:
         "areaServed": [{"@type": "City", "name": f"{a}, {S['region']}"} for a in AREAS],
         "url": DOMAIN + path,
         "description": sp["desc"],
-        "hoursAvailable": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59"},
     }
     body = page_hero(trail, sp["h1"], sp["lead"]) + f"""
 <section class="section">
@@ -879,7 +888,7 @@ for s in SERVICES:
 # ---------- Services index
 trail = [("Home", "/"), ("Services", "/services/")]
 svc_index = page_hero(trail, "Towing &amp; Roadside Services in Mississauga",
-                      "One call for every towing and roadside problem — 24 hours a day, 7 days a week.") + f"""
+                      "Call or text dispatch any time to confirm what towing or roadside help is available for your pickup.") + f"""
 <section class="section">
   <div class="wrap"><div class="section-head"><h2>Choose a service</h2></div>{service_cards()}</div>
 </section>
@@ -888,7 +897,7 @@ svc_index = page_hero(trail, "Towing &amp; Roadside Services in Mississauga",
 """
 add("/services/", "services/index.html", layout(
     "/services/", f"Towing Services Mississauga | {NAME}",
-    f"Emergency towing, roadside assistance, accident recovery and vehicle transport in Mississauga and nearby. Open 24/7. Call {PHONE}.",
+    f"Towing, roadside assistance and vehicle transport in Mississauga and authorized GTA locations. Call or text {PHONE} for 24/7 dispatch.",
     svc_index, schema=[breadcrumb_schema(trail)], active="/services/"), priority="0.8")
 
 
@@ -910,7 +919,7 @@ areas_body = page_hero(trail, "Service Areas",
 """
 add("/service-areas.html", "service-areas.html", layout(
     "/service-areas.html", f"Service Areas: Mississauga, {', '.join(OTHER_AREAS[:2])} | {NAME}",
-    f"{NAME} provides 24/7 towing and roadside assistance in {', '.join(AREAS)}. Call {PHONE}.",
+    f"Explore {NAME}'s Mississauga and GTA service areas. Call or text {PHONE} 24/7 to confirm pickup coverage and equipment availability.",
     areas_body, schema=[breadcrumb_schema(trail)], active="/service-areas.html"), priority="0.7")
 
 
@@ -1059,10 +1068,6 @@ GTA_COPY = dict([
     "If you're looking for the cheapest towing option, compare the full quoted cost, distance, vehicle type and any extra charges. For affordable towing and transparent pricing, call or text ABR Pro Towing with your pickup and destination and we'll quote you"
   ],
   [
-    "ABR Pro Towing is a local Mississauga towing company. We tow cars, SUVs, minivans and light trucks in authorized locations in the city — and help with boosts, lockouts and flat tires — any time, day or night.",
-    "ABR Pro Towing serves Mississauga and the Greater Toronto Area. We tow cars, SUVs, minivans and light trucks in authorized locations and help with boosts, lockouts and flat tires, day or night."
-  ],
-  [
     "Need a tow on a local street or in a parking lot near Square One? ABR Pro Towing sends a tow truck to you — day or night. One call gets you a clear price and an honest arrival time.",
     "Looking for a tow truck near you in Mississauga or across the Greater Toronto Area (GTA)? ABR Pro Towing provides 24/7 emergency towing and roadside assistance in authorized locations. Call or text for an upfront quote and an estimated arrival time."
   ],
@@ -1077,10 +1082,6 @@ GTA_COPY = dict([
   [
     "24/7 towing & roadside assistance in Mississauga, ON. Emergency towing, battery boosts, lockouts, flat tires, accident recovery & vehicle transport. Call (647) 892-5167.",
     "24/7 towing and roadside assistance in Mississauga and across the GTA. Emergency tow trucks, battery boosts, lockouts and upfront quotes. Call (647) 892-5167."
-  ],
-  [
-    "Local 24/7 tow truck in Mississauga, ON. Local towing, boosts, lockouts and accident recovery. Port Credit to Malton. Call (647) 892-5167.",
-    "24/7 local tow truck in Mississauga and across the GTA. Towing, boosts, lockouts and accident recovery. Port Credit to Malton. Call (647) 892-5167."
   ],
   [
     "ABR Pro Towing provides 24/7 towing and roadside assistance in Mississauga, Brampton, Oakville, Etobicoke, Milton, Toronto.",
@@ -1159,10 +1160,6 @@ GTA_COPY = dict([
     "24/7 Towing &amp; Roadside Assistance in <em>Mississauga &amp; the GTA</em>"
   ],
   [
-    "Towing Mississauga 24/7 | Tow Truck Near You | ABR Pro Towing",
-    "Tow Truck Near You in Mississauga | GTA Towing 24/7 | ABR Pro Towing"
-  ],
-  [
     "24/7 towing and roadside assistance in Mississauga, Ontario:",
     "24/7 towing and roadside assistance in Mississauga and across the Greater Toronto Area (GTA), Ontario:"
   ],
@@ -1237,10 +1234,6 @@ GTA_COPY = dict([
   [
     "Need a tow right now? Call — we answer 24/7.",
     "Need a tow in Mississauga or the GTA? Call — we answer 24/7."
-  ],
-  [
-    "Towing in Mississauga, ON — 24 Hours a Day",
-    "Mississauga Towing & GTA Roadside Help — 24/7"
   ],
   [
     "Accident Towing & Recovery in Mississauga",
@@ -1371,7 +1364,7 @@ Sitemap: {DOMAIN}/sitemap.xml
 svc_lines = "\n".join(f"- [{s['name']}]({DOMAIN}/services/{s['slug']}.html): {html.unescape(s['short'])}" for s in SERVICES)
 write("llms.txt", f"""# {NAME}
 
-> {NAME} is a 24/7 towing and roadside assistance company based in {CITY}, {S['region_full']}, Canada. Phone: {PHONE}. Email: {EMAIL}. Open 24 hours, 7 days a week. Service area: {', '.join(AREAS)}. Services are available within our authorized operating areas. Restricted towing zones are excluded.
+> {NAME} provides towing and roadside assistance in {CITY} and authorized locations across the Greater Toronto Area (GTA), Ontario, Canada. Call or text dispatch at {PHONE} 24/7, including holidays. Email: {EMAIL}. Service and equipment availability depend on pickup and vehicle. Restricted towing zones are excluded.
 
 ## Services
 {svc_lines}

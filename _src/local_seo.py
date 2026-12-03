@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATE = "2026-11-28"
+SERVICE_DATE = "2026-12-03"
 DOMAIN = "https://abrprotowing.com"
 DATA = json.loads((ROOT / "_src/local_seo.json").read_text(encoding="utf-8"))
 e = html.escape
@@ -23,7 +24,7 @@ def one(s, a, b):
 
 def render(base, d):
     old_title = "Roadside Assistance Mississauga &amp; GTA | ABR Pro Towing"
-    old_desc = "24/7 roadside assistance in Mississauga and the GTA: battery boosts, car lockouts and flat tire changes. Often no tow needed. Call or text (647) 892-5167."
+    old_desc = "Roadside assistance in Mississauga and the GTA. Call or text (647) 892-5167 any time to check availability for battery boosts, lockouts or tire changes."
     old_url = DOMAIN + "/services/roadside-assistance.html"
     url = DOMAIN + path(d)
     h = base.replace(old_title, e(d["title"])).replace(old_desc, e(d["desc"]))
@@ -69,7 +70,11 @@ def apply():
     h = "<h2>Battery boost (jump start)</h2>"
     write("services/roadside-assistance.html", one(base, h, "<h2>Choose the roadside help you need</h2>\n" + LINKS + "\n" + h))
     changed = {"/", "/towing-mississauga.html", "/services/roadside-assistance.html"}
-    sm = re.sub(r'(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)[^<]+', lambda m: m.group(1) + DATE if m.group(2) in changed else m.group(0), read("sitemap.xml"))
-    sm = one(sm, "</urlset>", "".join(f'  <url><loc>{DOMAIN}{path(d)}</loc><lastmod>{DATE}</lastmod></url>\n' for d in DATA) + "</urlset>")
+    sm = re.sub(
+        r'(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)([^<]+)',
+        lambda m: m.group(1) + max(m.group(3), DATE) if m.group(2) in changed else m.group(0),
+        read("sitemap.xml"),
+    )
+    sm = one(sm, "</urlset>", "".join(f'  <url><loc>{DOMAIN}{path(d)}</loc><lastmod>{SERVICE_DATE}</lastmod></url>\n' for d in DATA) + "</urlset>")
     write("sitemap.xml", sm)
     write("llms.txt", one(read("llms.txt"), "\n## Key pages", "\n" + "\n".join(f'- [{d["name"]}]({DOMAIN}{path(d)}): {d["short"]}' for d in DATA) + "\n\n## Key pages"))
