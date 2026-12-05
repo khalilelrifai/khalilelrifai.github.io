@@ -14,6 +14,7 @@ import re
 import sys
 from pathlib import Path
 
+import commercial_offers
 import towing_rates
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +29,8 @@ PAGE_UPDATED.update(dict.fromkeys((
 PAGE_UPDATED.update(dict.fromkeys(("/", "/towing-mississauga.html"), "2026-12-05"))
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(Path(ROOT))
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
-RATES_RELEASED = RATES_CONFIG["publication"] is not None
+RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
+COMMERCIAL_OFFERS = commercial_offers.load(Path(ROOT), RATES_PREVIEW)
 if RATES_RELEASED:
     PAGE_UPDATED[towing_rates.PATH] = RATES_CONFIG["publication"]["release_on"]
 
@@ -461,6 +463,8 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     og_img = f'<meta property="og:image" content="{OG_URL}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' if HAS_OG else ""
     touch = '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">\n' if HAS_TOUCH else ""
     rates_style = '<link rel="stylesheet" href="/css/towing-rates.css">\n' if path == towing_rates.PATH else ""
+    if path == towing_rates.PATH and COMMERCIAL_OFFERS:
+        rates_style += commercial_offers.STYLE
     rates_footer = "        " + towing_rates.FOOTER_LINK + "\n" if RATES_RELEASED or RATES_PREVIEW else ""
     year = int(TODAY[:4])
 
@@ -1328,6 +1332,7 @@ if RATES_RELEASED or RATES_PREVIEW:
     rates_body = towing_rates.content(
         RATES_CONFIG, RATE_GROUPS, call_btn(label="Call for an upfront quote"),
         text_btn(label="Text pickup details"), preview=RATES_PREVIEW and not RATES_RELEASED,
+        offers={commercial_offers.SERVICES[key][0]: commercial_offers.card(key, offer) for key, offer in COMMERCIAL_OFFERS.items()},
     )
     add(rates_path, rates_path.lstrip("/"), layout(
         rates_path, towing_rates.TITLE, towing_rates.DESCRIPTION, rates_body, noindex=not RATES_RELEASED,
@@ -1395,5 +1400,6 @@ write("llms.txt", f"""# {NAME}
 
 from local_seo import apply as apply_local_seo
 apply_local_seo()
+commercial_offers.apply(Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"), text_btn(label="Text pickup details"))
 
 print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")

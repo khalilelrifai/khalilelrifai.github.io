@@ -1,6 +1,7 @@
 """Render the regulatory disclosure and its separate customer quote section."""
 
 from datetime import date
+import hashlib
 from html import escape
 import json
 import os
@@ -12,7 +13,7 @@ RECORD = "https://www.clientinformation.mto.gov.on.ca/tssea/view-rates/TO/230263
 CONSENT = "https://www.ontario.ca/page/know-your-rights-when-getting-tow"
 TOWING_RULES = "https://www.ontario.ca/laws/regulation/230167"
 RATE_RULES = "https://www.ontario.ca/laws/regulation/230162"
-TITLE = "Towing Rates & Upfront Quotes | ABR Pro Towing"
+TITLE = "Towing Rates & Pricing | ABR Pro Towing"
 DESCRIPTION = "View the Ontario maximum-rate disclosure and request an upfront towing or roadside assistance quote in Mississauga and authorized GTA locations."
 FOOTER_LINK = '<li><a href="/towing-rates.html">Ontario Operator Information &amp; Maximum Rates</a></li>'
 QUOTE_ITEMS = (
@@ -25,7 +26,12 @@ QUOTE_ITEMS = (
     ("Underground towing", "Tell us the posted height clearance, level, access and space available."),
     ("Winch-out and recovery", "Describe the vehicle position, access and surface. An onward tow is a separate scope to discuss."),
 )
-CONTACT_FIELDS = {"business_address", "telephone", "email", "certificate_asset", "schedule_effective_on", "release_on"}
+CONTACT_FIELDS = {"business_address", "telephone", "email", "certificate_asset", "certificate_sha256", "release_on"}
+CERTIFICATE_PATH = r"/img/ontario-tow-operator-certificate\.(?:png|webp|jpg)"
+
+
+def is_certificate_asset(path):
+    return bool(re.fullmatch(CERTIFICATE_PATH, path))
 
 def preview_requested(local):
     if os.environ.get("CF_PAGES") != "1":
@@ -46,17 +52,22 @@ def load(root):
             raise ValueError("Invalid Ontario maximum-rate row")
     publication = config["publication"]
     if publication is not None:
-        if not isinstance(publication, dict) or set(publication) != CONTACT_FIELDS or not all(
+        if not isinstance(publication, dict) or set(publication) - {"schedule_effective_on"} != CONTACT_FIELDS or not all(
             isinstance(value, str) and value.strip() for value in publication.values()
         ):
-            raise ValueError("The approved R1 record requires official contacts, dates and the issued certificate asset")
-        confirmed_dates = [date.fromisoformat(publication[key]) for key in ("schedule_effective_on", "release_on")]
-        if confirmed_dates[0] > confirmed_dates[1] or confirmed_dates[1] > date.fromisoformat(config["certificate_expiry"]):
-            raise ValueError("R1 dates do not match the effective schedule and certificate validity window")
-        if not re.fullmatch(r"/img/ontario-tow-operator-certificate\.(?:png|webp|jpg)", publication["certificate_asset"]):
+            raise ValueError("The approved R1 record requires operator contacts, a release date and the issued certificate asset")
+        released_on = date.fromisoformat(publication["release_on"])
+        verified_on = date.fromisoformat(config["observed_on"])
+        effective_on = date.fromisoformat(publication.get("schedule_effective_on", publication["release_on"]))
+        if not max(verified_on, effective_on) <= released_on <= date.fromisoformat(config["certificate_expiry"]):
+            raise ValueError("R1 dates do not match the verified schedule and certificate validity window")
+        if not is_certificate_asset(publication["certificate_asset"]):
             raise ValueError("Provide the approved image of the issued Ontario certificate panel")
-        if not (root / publication["certificate_asset"].lstrip("/")).is_file():
+        asset = root / publication["certificate_asset"].lstrip("/")
+        if not asset.is_file():
             raise ValueError("Approved issued certificate panel is missing")
+        if hashlib.sha256(asset.read_bytes()).hexdigest() != publication["certificate_sha256"]:
+            raise ValueError("Issued certificate bytes differ from the approved asset")
         if not re.fullmatch(r"\+[1-9]\d{7,14}", publication["telephone"]) or not re.fullmatch(
             r"[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+", publication["email"]
         ):
@@ -81,7 +92,7 @@ def schedule_tables(groups):
     return "\n".join(sections)
 
 
-def content(config, rates, call_button, text_button, preview):
+def content(config, rates, call_button, text_button, preview, offers=None):
     operator = escape(config["legal_name"])
     business = escape(config["operating_name"])
     certificate = escape(config["certificate"])
@@ -89,19 +100,18 @@ def content(config, rates, call_button, text_button, preview):
     observed_on = escape(config["observed_on"])
     release = config["publication"]
     if preview:
-        status = ('<p class="rates-status"><strong>Review preview.</strong> The official operator contact details, '
-                  'schedule effective date and acceptable certificate publication format are under verification. '
-                  'The information below is a dated schedule snapshot.</p>')
+        status = ('<p class="rates-status"><strong>Review preview.</strong> The dated rate snapshot is shown below. '
+                  'The operator contact disclosure and certificate copy are held for the approved release.</p>')
         contacts = ""
         certificate_image = ""
-        effective = f"Ontario record viewed <time datetime=\"{observed_on}\">{observed_on}</time>."
     else:
         status = ""
-        address, email, phone, asset, effective_on = (
-            escape(release[k]) for k in ("business_address", "email", "telephone", "certificate_asset", "schedule_effective_on")
+        address, email, phone, asset = (
+            escape(release[k]) for k in ("business_address", "email", "telephone", "certificate_asset")
         )
+        phone_display = f"({phone[2:5]}) {phone[5:8]}-{phone[8:]}" if re.fullmatch(r"\+1\d{10}", phone) else phone
         contacts = (
-            f'<dt>Business address</dt><dd>{address}</dd><dt>Operator telephone</dt><dd><a href="tel:{phone}">{phone}</a></dd>'
+            f'<dt>Business address</dt><dd>{address}</dd><dt>Operator telephone</dt><dd><a href="tel:{phone}">{phone_display}</a></dd>'
             f'<dt>Operator email</dt><dd><a href="mailto:{email}">{email}</a></dd>'
         )
         certificate_image = (
@@ -109,16 +119,20 @@ def content(config, rates, call_button, text_button, preview):
             f'alt="Issued Ontario Tow Operator Certificate {certificate} for {operator}"></a>'
             '<figcaption><a href="' + asset + '">Open the issued certificate at full size</a></figcaption></figure>'
         )
-        effective = f'Schedule effective <time datetime="{effective_on}">{effective_on}</time>.'
+    verified = f'Ontario record checked <time datetime="{observed_on}">{observed_on}</time>.'
+    if not preview and "schedule_effective_on" in release:
+        effective_on = escape(release["schedule_effective_on"])
+        verified += f' Schedule effective <time datetime="{effective_on}">{effective_on}</time>.'
+    offers = offers or {}
     cards = "".join(
-        f'<article class="card"><h3>{escape(service)}</h3><p><strong>Request a quote</strong></p>'
+        offers.get(service) or f'<article class="card"><h3>{escape(service)}</h3><p><strong>Request a quote</strong></p>'
         f'<p>{escape(copy)}</p></article>' for service, copy in QUOTE_ITEMS
     )
     return f"""
 <section class="hero rates-hero">
   <div class="wrap rates-copy">
     <p class="kicker">Mississauga and authorized GTA locations</p>
-    <h1>Towing Rates &amp; Upfront Quotes</h1>
+    <h1>Towing Rates &amp; Pricing</h1>
     <p>Dispatch is available 24/7. Share the pickup, vehicle details and destination. We'll explain your quote, the items it includes and any work that needs an on-site assessment.</p>
     <div class="btn-row">{call_button}{text_button}</div>
     <p><a href="#ontario-maximums">Ontario operator information and maximum rates</a></p>
@@ -132,7 +146,7 @@ def content(config, rates, call_button, text_button, preview):
 <section class="section wrap" aria-labelledby="ontario-maximums">
   <h2 id="ontario-maximums">Ontario maximum-rate disclosure</h2>
   {status}
-  <p>These figures are the operator's Ontario-published maximums for applicable regulated work. The amount you pay depends on the work agreed to. A zero-value entry may indicate a service is unavailable, and it does not permit an alternate charge. Ask dispatch to confirm the service and price.</p>
+  <p>These figures are the operator's Ontario-published maximums for applicable regulated work. Your quote depends on the agreed work. A zero-value entry gives no basis for charging a substitute amount. Ask dispatch to confirm the work and your quote.</p>
   <dl class="rates-identity">
     <dt>Legal operator</dt><dd>{operator}</dd>
     <dt>Operating name</dt><dd>{business}</dd>
@@ -141,7 +155,7 @@ def content(config, rates, call_button, text_button, preview):
     {contacts}
   </dl>
   {certificate_image}
-  <p>{effective} <a href="{RECORD}">View the official Ontario operator record</a>.</p>
+  <p>{verified} <a href="{RECORD}">View the official Ontario operator record</a>.</p>
   {schedule_tables(rates)}
 </section>
 <section class="section wrap rates-copy" aria-labelledby="towing-rights">

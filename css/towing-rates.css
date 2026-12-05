@@ -19,6 +19,9 @@
 .rate-table caption { padding: .5rem; text-align: left; font-weight: 750; }
 .rate-table th, .rate-table td { padding: .45rem .28rem; border-bottom: 1px solid #cbd0d8; text-align: left; overflow-wrap: anywhere; }
 .rate-table thead { background: #eef0f3; }
-.rate-table td:last-child, .rate-table th:last-child { width: 22%; text-align: right; }
-.rate-table thead th:first-child { width: 55%; }
-@media (max-width: 480px) { .rate-table th, .rate-table td { font-size: .8rem; } }
+.rate-table td:last-child, .rate-table th:last-child { width: 25%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rate-table thead th:first-child { width: 52%; }
+@media (max-width: 480px) {
+  .rate-table { padding-inline: .35rem; }
+  .rate-table th, .rate-table td { font-size: .875rem; line-height: 1.4; padding-inline: .2rem; }
+}

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-from towing_rates import PATH as RATES_PATH, preview_requested
+from towing_rates import PATH as RATES_PATH, is_certificate_asset, preview_requested
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -47,7 +47,10 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(html, encoding="utf-8")
     for name in ["css", "js", "img"]:
-        shutil.copytree(ROOT / name, DIST / name)
+        excluded = None
+        if name == "img" and (rates_preview or RATES_PATH.lstrip("/") not in paths):
+            excluded = lambda _, names: [file for file in names if is_certificate_asset("/img/" + file)]
+        shutil.copytree(ROOT / name, DIST / name, ignore=excluded)
     if RATES_PATH.lstrip("/") not in paths:
         (DIST / "css/towing-rates.css").unlink(missing_ok=True)
     for name in ["favicon.svg", "robots.txt", "sitemap.xml", "llms.txt", "BingSiteAuth.xml"]:
