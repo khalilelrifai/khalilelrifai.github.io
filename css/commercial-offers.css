@@ -1,0 +1,6 @@
+.commercial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+.commercial-card.card { border-top: .25rem solid var(--yellow); padding: 1rem; }
+.commercial-card h3 a { text-decoration: underline; text-underline-offset: .15em; }
+.commercial-card p { margin-block: .45rem; }
+.commercial-card .commercial-amount { font-variant-numeric: tabular-nums; }
+.commercial-amount strong { font-size: 1.85rem; line-height: 1.2; }

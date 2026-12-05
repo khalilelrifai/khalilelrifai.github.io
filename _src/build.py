@@ -11,6 +11,11 @@ import html
 import json
 import os
 import re
+import sys
+from pathlib import Path
+
+import commercial_offers
+import towing_rates
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
@@ -22,6 +27,12 @@ PAGE_UPDATED.update(dict.fromkeys((
     "/services/roadside-assistance.html", "/services/accident-recovery.html", "/service-areas.html",
 ), "2026-12-03"))
 PAGE_UPDATED.update(dict.fromkeys(("/", "/towing-mississauga.html"), "2026-12-05"))
+RATES_CONFIG, RATE_GROUPS = towing_rates.load(Path(ROOT))
+RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
+RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
+COMMERCIAL_OFFERS = commercial_offers.load(Path(ROOT), RATES_PREVIEW)
+if RATES_RELEASED:
+    PAGE_UPDATED[towing_rates.PATH] = RATES_CONFIG["publication"]["release_on"]
 
 NAME = S["name"]
 DOMAIN = S["domain"].rstrip("/")
@@ -451,6 +462,10 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     robots = "noindex, follow" if noindex else "index, follow, max-image-preview:large"
     og_img = f'<meta property="og:image" content="{OG_URL}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' if HAS_OG else ""
     touch = '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">\n' if HAS_TOUCH else ""
+    rates_style = '<link rel="stylesheet" href="/css/towing-rates.css">\n' if path == towing_rates.PATH else ""
+    if path == towing_rates.PATH and COMMERCIAL_OFFERS:
+        rates_style += commercial_offers.STYLE
+    rates_footer = "        " + towing_rates.FOOTER_LINK + "\n" if RATES_RELEASED or RATES_PREVIEW else ""
     year = int(TODAY[:4])
 
     return f"""<!doctype html>
@@ -475,7 +490,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/img/abr-pro-logo.webp" type="image/webp">
 {touch}<link rel="stylesheet" href="/css/site.css?v={CSS_VERSION}">
-<script type="application/ld+json">
+{rates_style}<script type="application/ld+json">
 {ld}
 </script>
 </head>
@@ -515,7 +530,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
         <li><a href="/reviews.html">Reviews</a></li>
         <li><a href="/contact.html">Contact</a></li>
         <li><a href="/contact.html#request">Request a tow</a></li>
-      </ul></div>
+{rates_footer}      </ul></div>
     </div>
     <div class="footer-bottom">
       <span>&copy; {year} {e(NAME)}. All rights reserved.</span>
@@ -1312,6 +1327,19 @@ def write(rel, content):
         f.write(content)
 
 
+if RATES_RELEASED or RATES_PREVIEW:
+    rates_path = towing_rates.PATH
+    rates_body = towing_rates.content(
+        RATES_CONFIG, RATE_GROUPS, call_btn(label="Call for an upfront quote"),
+        text_btn(label="Text pickup details"), preview=RATES_PREVIEW and not RATES_RELEASED,
+        offers={commercial_offers.SERVICES[key][0]: commercial_offers.card(key, offer) for key, offer in COMMERCIAL_OFFERS.items()},
+    )
+    add(rates_path, rates_path.lstrip("/"), layout(
+        rates_path, towing_rates.TITLE, towing_rates.DESCRIPTION, rates_body, noindex=not RATES_RELEASED,
+    ), sitemap=RATES_RELEASED)
+else:
+    Path(ROOT, towing_rates.PATH.lstrip("/")).unlink(missing_ok=True)
+
 for path, filename, out, _, _ in PAGES:
     write(filename, out)
 for f, t in REDIRECTS.items():
@@ -1372,5 +1400,6 @@ write("llms.txt", f"""# {NAME}
 
 from local_seo import apply as apply_local_seo
 apply_local_seo()
+commercial_offers.apply(Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"), text_btn(label="Text pickup details"))
 
 print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")

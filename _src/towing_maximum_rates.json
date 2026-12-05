@@ -1,0 +1,342 @@
+[
+  {
+    "category": "Basic towing",
+    "rows": [
+      [
+        "Basic tow: Towed vehicle up to 4,536 kg GVWR",
+        "flat rate",
+        "$950.00"
+      ],
+      [
+        "Basic tow: Towed vehicle from 4,536.1 to 11,793 kg GVWR",
+        "flat rate",
+        "$1,150.00"
+      ],
+      [
+        "Basic tow: Towed vehicle more than 11,793 kg GVWR",
+        "flat rate",
+        "$0.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle up to 4,536 kg GVWR",
+        "per kilometre",
+        "$7.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle from 4,536.1 kg to 11,793 kg GVWR",
+        "per kilometre",
+        "$8.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle more than 11,793 kg GVWR",
+        "per kilometre",
+        "$10.00"
+      ],
+      [
+        "International border crossing",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tolls and permits",
+        "percentage of cost",
+        "30.00%"
+      ],
+      [
+        "Time of day premium",
+        "per event",
+        "$0.00"
+      ]
+    ]
+  },
+  {
+    "category": "Intermediate towing",
+    "rows": [
+      [
+        "Intermediate tow: Towed vehicle up to 4,536 kg GVWR",
+        "flat rate",
+        "$0.00"
+      ],
+      [
+        "Intermediate tow: Towed vehicle from 4,536.1 to 11,793 kg GVWR",
+        "flat rate",
+        "$0.00"
+      ],
+      [
+        "Intermediate tow: Towed vehicle more than 11,793 kg GVWR",
+        "flat rate",
+        "$0.00"
+      ],
+      [
+        "Consumables",
+        "percentage of cost",
+        "0.00%"
+      ],
+      [
+        "Clearing debris or safe loading and securement",
+        "per hour",
+        "$150.00"
+      ],
+      [
+        "Stand-by time",
+        "per hour",
+        "$200.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle up to 4,536 kg GVWR",
+        "per kilometre",
+        "$7.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle from 4,536.1 kg to 11,793 kg GVWR",
+        "per kilometre",
+        "$8.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle more than 11,793 kg GVWR",
+        "per kilometre",
+        "$10.00"
+      ],
+      [
+        "International border crossing",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tolls and permits",
+        "percentage of cost",
+        "30.00%"
+      ],
+      [
+        "Time of day premium",
+        "per event",
+        "$0.00"
+      ]
+    ]
+  },
+  {
+    "category": "Advanced towing",
+    "rows": [
+      [
+        "Tow Trucks: Fixed boom, 30 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 25 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 20 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 15 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 10 tons",
+        "per hour",
+        "$550.00"
+      ],
+      [
+        "Tow Trucks: Tow truck – no certified capacity, boom capacity less than 10 tons, or flatbed that can tilt to load",
+        "per hour",
+        "$550.00"
+      ],
+      [
+        "Equipment: Air cushions",
+        "per event",
+        "$0.00"
+      ],
+      [
+        "Equipment: Lighting/light stand",
+        "per event",
+        "$0.00"
+      ],
+      [
+        "Equipment: Roll-off bin",
+        "per event",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Backhoe loader",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Front-end loader",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Fork-lift",
+        "per hour",
+        "$500.00"
+      ],
+      [
+        "Specialized vehicles: Skid-steer",
+        "per hour",
+        "$500.00"
+      ],
+      [
+        "Specialized vehicles: Underground extraction vehicle",
+        "per hour",
+        "$500.00"
+      ],
+      [
+        "Specialized vehicles: Dump truck",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Truck tractor",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Flatbed trailer",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Float trailer",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Specialized vehicles: Van trailer",
+        "per hour",
+        "$350.00"
+      ],
+      [
+        "Specialized vehicles: Incident response vehicle with tools and materials",
+        "per hour",
+        "$325.00"
+      ],
+      [
+        "Specialized vehicles: Response vehicle with a 360 beacon/lamp",
+        "per hour",
+        "$325.00"
+      ],
+      [
+        "Labour: Casual labour",
+        "per hour",
+        "$250.00"
+      ],
+      [
+        "Labour: Specialized labour, scene supervisor/recovery/coordinator/health and safety coordinator",
+        "per hour",
+        "$300.00"
+      ],
+      [
+        "Labour: Specialized labour, mechanic",
+        "per hour",
+        "$350.00"
+      ],
+      [
+        "Labour: Specialized labour, rigger",
+        "per hour",
+        "$250.00"
+      ],
+      [
+        "Third party services",
+        "percentage of cost",
+        "0.00%"
+      ],
+      [
+        "Kilometres travelled, towed vehicle up to 4,536 kg GVWR",
+        "per kilometre",
+        "$0.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle from 4,536.1 kg to 11,793 kg GVWR",
+        "per kilometre",
+        "$0.00"
+      ],
+      [
+        "Kilometres travelled, towed vehicle more than 11,793 kg GVWR",
+        "per kilometre",
+        "$0.00"
+      ],
+      [
+        "Tolls and permits",
+        "percentage of cost",
+        "0.00%"
+      ],
+      [
+        "Time of day premium",
+        "per event",
+        "$0.00"
+      ],
+      [
+        "Consumables",
+        "percentage of cost",
+        "0.00%"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 75 tons or higher",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 70 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 65 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 60 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 55 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 50 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 45 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Rotator boom, 40 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 50 tons or higher",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 45 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 40 tons",
+        "per hour",
+        "$0.00"
+      ],
+      [
+        "Tow Trucks: Fixed boom, 35 tons",
+        "per hour",
+        "$0.00"
+      ]
+    ]
+  }
+]

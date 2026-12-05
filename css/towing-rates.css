@@ -1,0 +1,27 @@
+.rates-hero { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.rates-hero .rates-copy { display: block; }
+.rates-hero .rates-copy > p:not(.kicker) { max-width: 66ch; }
+.rates-hero a:any-link { text-underline-offset: .2em; }
+.rates-hero .btn-row { margin-block: 1.5rem; }
+.rates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; margin-top: 1.1rem; }
+.rates-grid .card { border-top: 4px solid var(--yellow); padding: 1.2rem; }
+.rates-copy > p, .rates-identity { max-width: 74ch; }
+.rates-status { padding: .8rem 1rem; border-left: 4px solid var(--yellow); background: #fff4cd; color: #15171a; }
+.rates-identity dt { font-weight: 750; }
+.rates-identity dd { margin: 0 0 .6rem; }
+.rates-certificate { margin: 1rem 0; }
+.rates-certificate img { width: min(100%, 44rem); height: auto; }
+.rate-group { margin-top: .8rem; border: 1px solid #cbd0d8; border-radius: 8px; }
+.rate-group > summary { padding: .7rem .9rem; cursor: pointer; font-weight: 750; }
+.rate-group summary:focus-visible { outline: 3px solid #1f609d; outline-offset: 3px; }
+.rate-table { padding: 0 .7rem .6rem; }
+.rate-table table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.rate-table caption { padding: .5rem; text-align: left; font-weight: 750; }
+.rate-table th, .rate-table td { padding: .45rem .28rem; border-bottom: 1px solid #cbd0d8; text-align: left; overflow-wrap: anywhere; }
+.rate-table thead { background: #eef0f3; }
+.rate-table td:last-child, .rate-table th:last-child { width: 25%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rate-table thead th:first-child { width: 52%; }
+@media (max-width: 480px) {
+  .rate-table { padding-inline: .35rem; }
+  .rate-table th, .rate-table td { font-size: .875rem; line-height: 1.4; padding-inline: .2rem; }
+}
