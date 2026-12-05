@@ -21,6 +21,7 @@ PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
     "/services/roadside-assistance.html", "/services/accident-recovery.html", "/service-areas.html",
 ), "2026-12-03"))
+PAGE_UPDATED.update(dict.fromkeys(("/", "/towing-mississauga.html"), "2026-12-05"))
 
 NAME = S["name"]
 DOMAIN = S["domain"].rstrip("/")
@@ -545,8 +546,8 @@ def add(path, filename, html_out, sitemap=True, priority="0.7"):
 HOME_FAQ = [
     ("How fast can a tow truck get to me in Mississauga?",
      "We dispatch as soon as you call and give you an honest arrival time on the phone based on where you are, traffic and the time of day. Restricted towing zones are excluded. Call 911 if there is immediate danger."),
-    ("How much does a tow cost in Mississauga?",
-     "The price depends on the distance, your vehicle and the situation (for example a simple breakdown versus an accident or a car stuck in a ditch). Call or text us with your location and destination and we'll quote you <strong>before</strong> we send a truck — no surprises."),
+    ("How can I compare cheap towing quotes in Mississauga and the GTA?",
+     "Looking for affordable towing in Mississauga or the GTA? Compare the total quoted price, towing distance, vehicle type, equipment requirements and applicable charges. Call or text ABR Pro Towing for a competitive upfront quote based on your pickup location, vehicle condition and destination. We'll explain what is included before dispatch and identify any work requiring an on-site assessment."),
     ("Are you really open 24 hours?",
      f"Yes. {NAME} answers calls 24 hours a day, 7 days a week, including nights, weekends and holidays."),
     ("Can you tow my car to my own mechanic or body shop?",
@@ -679,7 +680,7 @@ miss_body = page_hero(
 
       <h2 id="towing-quote">How much does towing cost in Mississauga?</h2>
       <p>Call or text <a href="{TEL}"><strong>{PHONE}</strong></a> for an upfront quote. Share your pickup and destination, the vehicle make and condition, and whether it rolls and steers. Tell us if it’s underground, stuck in snow or mud, or damaged in a collision. Access, distance and the equipment needed affect the price.</p>
-      <p>If you’re looking for affordable towing, compare the full quote for the same pickup, vehicle and destination. Ask what the quote includes and what needs an on-site assessment. If the problem is a dead battery, a lockout or a flat tire, roadside assistance may be enough.</p>
+      <p>Comparing affordable towing in Mississauga? Ask for the total for the same pickup, vehicle and destination. Check what mileage, equipment and any applicable tax are included. If a battery boost, lockout service or spare tire change can solve the problem, ask about roadside help at the pickup.</p>
       <div class="btn-row">{call_btn(label="Call for a quote")}{text_btn("btn btn-outline", "Text your pickup details")}</div>
 
       <h2>Towing services we provide in Mississauga</h2>
@@ -1064,10 +1065,6 @@ REDIRECTS = {"service.html": "/services/", "booking.html": "/contact.html", "tea
 # Centralized GTA copy updates shared by all generated pages.
 GTA_COPY = dict([
   [
-    "The price depends on the distance, your vehicle and the situation (for example a simple breakdown versus an accident or a car stuck in a ditch). Call or text us with your location and destination and we'll quote you",
-    "If you're looking for the cheapest towing option, compare the full quoted cost, distance, vehicle type and any extra charges. For affordable towing and transparent pricing, call or text ABR Pro Towing with your pickup and destination and we'll quote you"
-  ],
-  [
     "Need a tow on a local street or in a parking lot near Square One? ABR Pro Towing sends a tow truck to you — day or night. One call gets you a clear price and an honest arrival time.",
     "Looking for a tow truck near you in Mississauga or across the Greater Toronto Area (GTA)? ABR Pro Towing provides 24/7 emergency towing and roadside assistance in authorized locations. Call or text for an upfront quote and an estimated arrival time."
   ],
@@ -1250,10 +1247,6 @@ GTA_COPY = dict([
   [
     "for 24/7 towing in Mississauga, or email",
     "for 24/7 towing in Mississauga and the GTA, or email"
-  ],
-  [
-    "How much does a tow cost in Mississauga?",
-    "How can I compare cheap towing quotes in Mississauga and the GTA?"
   ],
   [
     "Local Mississauga towing company</li>",
