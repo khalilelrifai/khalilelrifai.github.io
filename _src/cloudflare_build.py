@@ -7,12 +7,16 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+from towing_rates import PATH as RATES_PATH, preview_requested
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 KEY_PATTERN = re.compile(rb"AIza[0-9A-Za-z_-]{35}")
 
 def main():
-    subprocess.run([sys.executable, str(ROOT / "_src/build.py")], check=True)
+    preview = "--rates-preview" in sys.argv
+    rates_preview = preview_requested(preview)
+    subprocess.run([sys.executable, str(ROOT / "_src/build.py"), *(["--rates-preview"] if preview else [])], check=True)
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
@@ -24,6 +28,8 @@ def main():
         path = url.removeprefix("https://abrprotowing.com/")
         paths.add(path + "index.html" if not path or path.endswith("/") else path)
     paths.update({"404.html", "thank-you.html"})
+    if rates_preview:
+        paths.add(RATES_PATH.lstrip("/"))
     paths.update(p.name for p in ROOT.glob("google*.html") if re.fullmatch(r"google[0-9a-zA-Z]+\.html", p.name))
     if not any(p.startswith("google") for p in paths):
         raise RuntimeError("Google verification file missing")
@@ -42,6 +48,8 @@ def main():
         dest.write_text(html, encoding="utf-8")
     for name in ["css", "js", "img"]:
         shutil.copytree(ROOT / name, DIST / name)
+    if RATES_PATH.lstrip("/") not in paths:
+        (DIST / "css/towing-rates.css").unlink(missing_ok=True)
     for name in ["favicon.svg", "robots.txt", "sitemap.xml", "llms.txt", "BingSiteAuth.xml"]:
         shutil.copy2(ROOT / name, DIST / name)
     keys = [p for p in ROOT.glob("*.txt") if re.fullmatch(r"[a-f0-9]{32}\.txt", p.name)]
