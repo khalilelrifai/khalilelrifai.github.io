@@ -26,6 +26,85 @@ function headers(response, url, api=false) {
 }
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store, private"}});
 const error=(status)=>json({error:"Reviews temporarily unavailable"},status);
+const CONTACT_ENDPOINT = "/api/contact-interaction";
+const CONTACT_LIMIT = 300;
+const CONTACT_BODY_LIMIT = 256;
+const CONTACT_RETENTION_DAYS = 120;
+const CONTACT_ACTIONS = new Set(["phone_cta_click","sms_cta_click"]);
+const CONTACT_PLACEMENTS = new Set(["header","sticky","content","footer"]);
+let contactSchema;
+let contactPrunedOn;
+
+function contactStore(db) {
+  contactSchema ??= db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS abr_contact_interactions (id TEXT PRIMARY KEY, day TEXT NOT NULL, action TEXT NOT NULL, path TEXT NOT NULL, placement TEXT NOT NULL)"),
+    db.prepare("CREATE INDEX IF NOT EXISTS abr_contact_interactions_day ON abr_contact_interactions(day)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS abr_contact_budget (day TEXT PRIMARY KEY, used INTEGER NOT NULL)"),
+    db.prepare(`CREATE TRIGGER IF NOT EXISTS abr_contact_cap BEFORE INSERT ON abr_contact_interactions
+      WHEN COALESCE((SELECT used FROM abr_contact_budget WHERE day=NEW.day),0) >= ${CONTACT_LIMIT}
+      BEGIN SELECT RAISE(IGNORE); END`),
+    db.prepare(`CREATE TRIGGER IF NOT EXISTS abr_contact_count AFTER INSERT ON abr_contact_interactions
+      BEGIN INSERT INTO abr_contact_budget(day,used) VALUES (NEW.day,1)
+      ON CONFLICT(day) DO UPDATE SET used=used+1; END`)
+  ]).catch(err=>{ contactSchema=undefined; throw err; });
+  return contactSchema;
+}
+
+async function contactPayload(request) {
+  const reader=request.body?.getReader();
+  if (!reader) return null;
+  const decoder=new TextDecoder("utf-8",{fatal:true});
+  let buffer="", length=0;
+  try {
+    for (;;) {
+      const {done,value}=await reader.read();
+      if (done) break;
+      length+=value.byteLength;
+      if (length>CONTACT_BODY_LIMIT) { await reader.cancel(); return null; }
+      buffer+=decoder.decode(value,{stream:true});
+    }
+    return JSON.parse(buffer+decoder.decode());
+  } catch { return null; }
+}
+
+async function contactInteraction(request, env, url) {
+  const reply=(status)=>new Response(null,{status});
+  if (url.origin!==`https://${HOST}` || url.search) return reply(404);
+  if (request.method==="HEAD") {
+    try { if (!env.REVIEWS_DB) return reply(503); await contactStore(env.REVIEWS_DB); return reply(204); }
+    catch { return reply(503); }
+  }
+  if (request.method!=="POST") return new Response(null,{status:405,headers:{Allow:"HEAD, POST"}});
+  const fetchSite=request.headers.get("Sec-Fetch-Site");
+  if (request.headers.get("Origin")!==url.origin || (fetchSite && fetchSite!=="same-origin")) return reply(403);
+  if (request.headers.get("Content-Type")!=="application/json" || Number(request.headers.get("Content-Length"))>CONTACT_BODY_LIMIT) return reply(400);
+  const event=await contactPayload(request);
+  if (!event || typeof event!=="object" || Object.keys(event).length!==4 ||
+      typeof event.id!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(event.id) ||
+      !CONTACT_ACTIONS.has(event.action) || !CONTACT_PLACEMENTS.has(event.placement) ||
+      typeof event.path!=="string" ||
+      !(event.path==="/" || event.path==="/services/" ||
+        (Object.hasOwn(ALIASES,event.path) && event.path!=="/thank-you.html" && !event.path.startsWith("/google")))) return reply(400);
+  const db=env.REVIEWS_DB;
+  if (!db) return reply(503);
+  try {
+    await contactStore(db);
+    const today=new Date();
+    const day=today.toISOString().slice(0,10);
+    if (contactPrunedOn!==day) {
+      const firstAllowedDay=new Date(today.valueOf()-CONTACT_RETENTION_DAYS*86400000).toISOString().slice(0,10);
+      await db.batch([
+        db.prepare("DELETE FROM abr_contact_interactions WHERE day < ?").bind(firstAllowedDay),
+        db.prepare("DELETE FROM abr_contact_budget WHERE day < ?").bind(firstAllowedDay)
+      ]);
+      contactPrunedOn=day;
+    }
+    await db.prepare("INSERT OR IGNORE INTO abr_contact_interactions(id,day,action,path,placement) VALUES (?,?,?,?,?)")
+      .bind(event.id,day,event.action,event.path,event.placement).run();
+    return reply(204);
+  } catch { return reply(503); }
+}
+
 async function reserve(env) {
   // Atomic global daily cap across all locations, including previews. Fail closed.
   if (!env.REVIEWS_DB) return false;
@@ -71,6 +150,7 @@ export default {
     const path=url.pathname;
     if(url.hostname==="www."+HOST){url.hostname=HOST;return Response.redirect(url.href,301);}
     if(path==="/api/reviews") return headers(await reviews(request,env,url),url,true);
+    if(path===CONTACT_ENDPOINT) return headers(await contactInteraction(request,env,url),url,true);
     if(path.startsWith("/api/") || path.startsWith(INTERNAL) || path.startsWith("/_src/") || path.startsWith("/.git")) return headers(new Response("Not found",{status:404}),url);
     if(!["GET","HEAD"].includes(request.method)) return headers(new Response(null,{status:405,headers:{Allow:"GET, HEAD"}}),url);
     const legacy = path.endsWith(".html") ? path.slice(0, -5) : path;

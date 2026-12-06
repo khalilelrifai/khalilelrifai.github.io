@@ -26,7 +26,7 @@ PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
     "/services/roadside-assistance.html", "/services/accident-recovery.html", "/service-areas.html",
 ), "2026-12-03"))
-PAGE_UPDATED.update(dict.fromkeys(("/", "/towing-mississauga.html"), "2026-12-05"))
+PAGE_UPDATED.update({"/": "2026-12-05", "/towing-mississauga.html": "2026-12-06", "/privacy.html": "2026-12-06"})
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(Path(ROOT))
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -696,7 +696,16 @@ miss_body = page_hero(
       <h2 id="towing-quote">How much does towing cost in Mississauga?</h2>
       <p>Call or text <a href="{TEL}"><strong>{PHONE}</strong></a> for an upfront quote. Share your pickup and destination, the vehicle make and condition, and whether it rolls and steers. Tell us if it’s underground, stuck in snow or mud, or damaged in a collision. Access, distance and the equipment needed affect the price.</p>
       <p>Comparing affordable towing in Mississauga? Ask for the total for the same pickup, vehicle and destination. Check what mileage, equipment and any applicable tax are included. If a battery boost, lockout service or spare tire change can solve the problem, ask about roadside help at the pickup.</p>
+      {f'<p>For a regulated tow, see our <a href="{towing_rates.PATH}">Ontario maximum-rate disclosure and consent information</a>.</p>' if RATES_RELEASED or RATES_PREVIEW else ""}
       <div class="btn-row">{call_btn(label="Call for a quote")}{text_btn("btn btn-outline", "Text your pickup details")}</div>
+
+      <h2>What to send for a Mississauga pickup</h2>
+      <p>Start with a map pin and the vehicle’s location within the property. A parking-lot entrance on a different street can matter more than the building’s mailing address.</p>
+      <ul>
+        <li><strong>City Centre or Square One:</strong> Give the closest entrance, lot or garage level, and the posted height limit. Dispatch can check whether the vehicle can be reached before quoting.</li>
+        <li><strong>Dixie or Mavis commercial properties:</strong> Share the nearest driveway, unit or gate and any access restrictions. Tell us if the vehicle rolls, steers and can be shifted into neutral.</li>
+        <li><strong>Port Credit or Streetsville streets:</strong> Give the nearest cross street and say which side the vehicle is on. If it just won’t start, describe the lights or clicking you hear so dispatch can check whether a <a href="/services/battery-boost.html">battery boost</a> is suitable.</li>
+      </ul>
 
       <h2>Towing services we provide in Mississauga</h2>
       <ul>
@@ -743,8 +752,8 @@ miss_body = page_hero(
 {cta_band(f"Broken down in {CITY}?", "Call with your location to confirm availability and request a quote.")}
 """
 add("/towing-mississauga.html", "towing-mississauga.html", layout(
-    "/towing-mississauga.html", f"24/7 Towing Mississauga & Tow Truck Service | {NAME}",
-    f"Need a tow truck in Mississauga? Call or text {PHONE} for an upfront quote. Dispatch is available 24/7 to confirm towing or roadside help at your location.",
+    "/towing-mississauga.html", f"24/7 Towing in Mississauga | {NAME}",
+    f"Car broken down in Mississauga? Call or text {PHONE} for an upfront quote and to check 24/7 tow truck, battery boost or lockout availability.",
     miss_body, schema=[breadcrumb_schema(trail), faq_schema(MISS_FAQ)], active="/towing-mississauga.html"), priority="0.9")
 
 
@@ -1045,6 +1054,7 @@ privacy_body = page_hero([("Home", "/"), ("Privacy", "/privacy.html")], "Privacy
 <section class="section"><div class="wrap narrow prose">
   <p>When you send our request form, we receive your name, phone number, optional email, locations and the details you type. We use this only to respond to your request, arrange your tow or service, and keep a record of the job.</p>
   <p>Form messages are delivered to our email through the FormSubmit service. We don't sell or share your information for marketing.</p>
+  <p>We count call and text button clicks to learn which pages help people contact us. Each count includes the page, button location, date and a random one-use reference to prevent duplicate counting. The click record excludes your phone number, message and pickup address. We clear records older than 120 days when the site next records a click.</p>
   <p>Google Maps and optional Google review requests may transmit data to Google under its privacy policy and terms of service. We do not store Google review content.</p>
   <p>To ask about or delete your information, email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
   <p class="muted">Last updated {fmt_date(TODAY)}.</p>

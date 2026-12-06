@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import {DatabaseSync} from "node:sqlite";
+import {randomUUID} from "node:crypto";
 const code=fs.readFileSync("dist/_worker.js","utf8");
 const {default:worker}=await import("data:text/javascript;base64,"+Buffer.from(code).toString("base64"));
 const host="https://abrprotowing.com";
@@ -38,3 +40,45 @@ try{
   assert.equal((await worker.fetch(api(),env)).status,429);assert.equal(upstream,2);
   console.log("PASS: canonical URLs, verification route, preview noindex, endpoint guards, global cap and response mapping");
 }finally{globalThis.fetch=realFetch;}
+
+const sqlite=new DatabaseSync(":memory:");
+const statement=(query,values=[])=>({
+  bind:(...params)=>statement(query,params),
+  run:async()=>sqlite.prepare(query).run(...values)
+});
+const db={prepare:statement,batch:async commands=>{
+  sqlite.exec("BEGIN");
+  try {
+    for (const command of commands) await command.run();
+    sqlite.exec("COMMIT");
+  } catch (err) { sqlite.exec("ROLLBACK"); throw err; }
+}};
+const metricEnv={...env,REVIEWS_DB:db};
+const path="/api/contact-interaction";
+const metricHeaders={Origin:host,"Sec-Fetch-Site":"same-origin","Content-Type":"application/json"};
+const click={id:randomUUID(),action:"phone_cta_click",path:"/towing-mississauga.html",placement:"sticky"};
+const post=(payload,headers=metricHeaders)=>req(path,{method:"POST",headers,body:JSON.stringify(payload)});
+const head=await worker.fetch(req(path,{method:"HEAD"}),metricEnv);
+assert.equal(head.status,204);
+assert.equal(head.headers.get("x-robots-tag"),"noindex, nofollow");
+assert.equal(head.headers.get("cache-control"),"no-store, private");
+assert.equal((await worker.fetch(req(path),metricEnv)).status,405);
+assert.equal((await worker.fetch(new Request("https://abr-pro-towing.pages.dev"+path,{method:"HEAD"}),metricEnv)).status,404);
+assert.equal((await worker.fetch(post(click,{...metricHeaders,Origin:"https://example.org"}),metricEnv)).status,403);
+assert.equal((await worker.fetch(post(click,{...metricHeaders,"Sec-Fetch-Site":"cross-site"}),metricEnv)).status,403);
+assert.equal((await worker.fetch(post({...click,phone:"private"}),metricEnv)).status,400);
+assert.equal((await worker.fetch(post({...click,path:"/?private=1"}),metricEnv)).status,400);
+assert.equal((await worker.fetch(post({...click,path:"x".repeat(300)}),metricEnv)).status,400);
+assert.equal((await worker.fetch(post({...click,action:"form_success"}),metricEnv)).status,400);
+sqlite.prepare("INSERT INTO abr_contact_interactions VALUES (?,?,?,?,?)")
+  .run("old-fixture","2020-01-01","phone_cta_click","/","header");
+assert.equal((await worker.fetch(post(click),{...metricEnv,REVIEWS_DB:null})).status,503);
+assert.equal((await worker.fetch(post(click),metricEnv)).status,204);
+assert.equal((await worker.fetch(post(click),metricEnv)).status,204);
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM abr_contact_interactions").get().n,1);
+assert.equal(sqlite.prepare("SELECT used FROM abr_contact_budget").get().used,1);
+for(let n=0;n<310;n++){assert.equal((await worker.fetch(post({...click,id:randomUUID(),action:"sms_cta_click"}),metricEnv)).status,204);}
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM abr_contact_interactions").get().n,300);
+assert.equal(sqlite.prepare("SELECT used FROM abr_contact_budget").get().used,300);
+sqlite.close();
+console.log("PASS: contact metrics accept two click types only, reject extra data and other origins, deduplicate, prune old rows and enforce the daily SQLite cap");

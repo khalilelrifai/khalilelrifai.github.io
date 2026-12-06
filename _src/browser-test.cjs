@@ -78,5 +78,51 @@ const base = "http://127.0.0.1:8000";
   await page.getByRole("heading",{name:"Mock form received"}).waitFor();
   assert.deepEqual(errors,[]);
   console.log("PASS: "+urls.length+" pages at 4 widths, mobile menu, phone CTA, Google fallback, mocked review rendering/XSS safety, intercepted contact form");
+
+  const contact=await browser.newPage({viewport:{width:390,height:900}});
+  const origin="https://abrprotowing.com";
+  const cityPath="/towing-mississauga.html";
+  const events=[];
+  await contact.addInitScript(()=>{
+    document.addEventListener("click",event=>{
+      if(event.target.closest('a[href^="tel:"], a[href^="sms:"]')) event.preventDefault();
+    },true);
+  });
+  await contact.route("**/*",async route=>{
+    const req=route.request();
+    const url=new URL(req.url());
+    if(url.origin!==origin)return route.abort();
+    if(url.pathname==="/api/contact-interaction"){
+      const h=await req.allHeaders();
+      assert.equal(h.origin,origin);
+      assert.equal(h["sec-fetch-site"] ?? "same-origin","same-origin");
+      assert.equal(h.referer,origin+"/");
+      assert.ok(!h.cookie);
+      events.push(req.postDataJSON());
+      return route.fulfill({status:204});
+    }
+    if([cityPath,"/js/site.js","/css/site.css"].includes(url.pathname)){
+      return route.fulfill({path:"."+url.pathname});
+    }
+    return route.abort();
+  });
+  await contact.goto(origin+cityPath+"?test=not-sent");
+  await Promise.all([
+    contact.waitForResponse(origin+"/api/contact-interaction"),
+    contact.locator('.callbar a[href^="tel:"]').dblclick()
+  ]);
+  await Promise.all([
+    contact.waitForResponse(origin+"/api/contact-interaction"),
+    contact.locator('.callbar a[href^="sms:"]').click()
+  ]);
+  assert.deepEqual(events.map(({id,...payload})=>{
+    assert.match(id,/^[a-f0-9-]{36}$/);
+    return payload;
+  }),[
+    {action:"phone_cta_click",path:cityPath,placement:"sticky"},
+    {action:"sms_cta_click",path:cityPath,placement:"sticky"}
+  ]);
+  assert.notEqual(events[0].id,events[1].id);
+  console.log("PASS: real browser click payloads, duplicate blocking and no personal fields, cookies or query strings");
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
