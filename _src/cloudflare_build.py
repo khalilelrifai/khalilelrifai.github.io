@@ -55,6 +55,8 @@ def main():
         (DIST / "css/towing-rates.css").unlink(missing_ok=True)
     for name in ["favicon.svg", "robots.txt", "sitemap.xml", "llms.txt", "BingSiteAuth.xml"]:
         shutil.copy2(ROOT / name, DIST / name)
+    # Publish the same branded fallback at both paths requested by crawlers.
+    shutil.copy2(DIST / "img/favicon.ico", DIST / "favicon.ico")
     keys = [p for p in ROOT.glob("*.txt") if re.fullmatch(r"[a-f0-9]{32}\.txt", p.name)]
     if not keys:
         raise RuntimeError("IndexNow verification key missing")
