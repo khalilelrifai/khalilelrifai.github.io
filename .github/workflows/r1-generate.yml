@@ -1,0 +1,40 @@
+name: R1 temporary generated-output build
+on:
+  push:
+    branches:
+      - feat/r1-operator-disclosure-activation-20261206
+permissions:
+  contents: write
+jobs:
+  generate:
+    if: "!startsWith(github.event.head_commit.message, 'build: generate R1 output')"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and validate
+        run: |
+          python _src/build.py
+          python _src/validate.py
+          python _src/test_towing_rates.py
+          python _src/test_indexnow.py
+          python _src/cloudflare_build.py
+          node _src/cloudflare-test.mjs
+      - name: Commit generated production pages
+        run: |
+          git add -u
+          git add '*.html' services/ sitemap.xml robots.txt llms.txt
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "build: generate R1 output"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
