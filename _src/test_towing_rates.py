@@ -90,12 +90,16 @@ class RatesReleaseTests(unittest.TestCase):
             config.write_text(json.dumps({"release_on": None, "offers": []}))
             self.assertEqual(commercial.load(root, preview=False), {})
             offer = {"service": "battery-boost", "price_cents": 1234, "inclusions": "Fixture scope",
-                     "availability": "Fixture window", "charges": "Fixture taxes"}
-            config.write_text(json.dumps({"release_on": "2026-12-05", "offers": [offer]}))
+                     "eligibility": "Fixture vehicle", "availability": "Fixture window", "charges": "Fixture taxes"}
+            pending = {"publication_enabled": False, "release_on": "2026-12-05", "offers": [offer]}
+            config.write_text(json.dumps(pending))
+            self.assertEqual(commercial.load(root, preview=False), {})
+            config.write_text(json.dumps(dict(pending, publication_enabled=True)))
             self.assertEqual(commercial.load(root, preview=True), {})
             approved = commercial.load(root, preview=False)
             self.assertIn("$12.34", commercial.card("battery-boost", approved["battery-boost"]))
             self.assertIn("Fixture taxes", commercial.card("battery-boost", approved["battery-boost"]))
+            self.assertIn("Fixture vehicle", commercial.content(approved, "", "", rates.PATH))
 
 
 if __name__ == "__main__":

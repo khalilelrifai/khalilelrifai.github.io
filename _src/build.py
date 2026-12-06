@@ -30,7 +30,10 @@ PAGE_UPDATED.update({"/": "2026-12-05", "/towing-mississauga.html": "2026-12-06"
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(Path(ROOT))
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
-COMMERCIAL_OFFERS = commercial_offers.load(Path(ROOT), RATES_PREVIEW)
+COMMERCIAL_PREVIEW = RATES_PREVIEW or (
+    os.environ.get("CF_PAGES") == "1" and os.environ.get("CF_PAGES_BRANCH") != "main"
+)
+COMMERCIAL_OFFERS = commercial_offers.load(Path(ROOT), COMMERCIAL_PREVIEW)
 if RATES_RELEASED:
     PAGE_UPDATED[towing_rates.PATH] = RATES_CONFIG["publication"]["release_on"]
 
@@ -463,7 +466,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     og_img = f'<meta property="og:image" content="{OG_URL}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' if HAS_OG else ""
     touch = '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">\n' if HAS_TOUCH else ""
     rates_style = '<link rel="stylesheet" href="/css/towing-rates.css">\n' if path == towing_rates.PATH else ""
-    if path == towing_rates.PATH and COMMERCIAL_OFFERS:
+    if path == commercial_offers.PATH:
         rates_style += commercial_offers.STYLE
     rates_footer = "        " + towing_rates.FOOTER_LINK + "\n" if RATES_RELEASED or RATES_PREVIEW else ""
     year = int(TODAY[:4])
@@ -1342,13 +1345,27 @@ if RATES_RELEASED or RATES_PREVIEW:
     rates_body = towing_rates.content(
         RATES_CONFIG, RATE_GROUPS, call_btn(label="Call for an upfront quote"),
         text_btn(label="Text pickup details"), preview=RATES_PREVIEW and not RATES_RELEASED,
-        offers={commercial_offers.SERVICES[key][0]: commercial_offers.card(key, offer) for key, offer in COMMERCIAL_OFFERS.items()},
     )
     add(rates_path, rates_path.lstrip("/"), layout(
         rates_path, towing_rates.TITLE, towing_rates.DESCRIPTION, rates_body, noindex=not RATES_RELEASED,
     ), sitemap=RATES_RELEASED)
 else:
     Path(ROOT, towing_rates.PATH.lstrip("/")).unlink(missing_ok=True)
+
+pricing_path = commercial_offers.PATH
+if COMMERCIAL_OFFERS:
+    if not RATES_RELEASED:
+        raise ValueError("Commercial pricing requires the published Ontario rates disclosure")
+    PAGE_UPDATED[pricing_path] = json.loads(Path(ROOT, commercial_offers.CONFIG).read_text(encoding="utf-8"))["release_on"]
+    pricing_body = commercial_offers.content(
+        COMMERCIAL_OFFERS, call_btn(label="Call for an upfront quote"),
+        text_btn(label="Text pickup details"), towing_rates.PATH,
+    )
+    add(pricing_path, pricing_path.lstrip("/"), layout(
+        pricing_path, commercial_offers.TITLE, commercial_offers.DESCRIPTION, pricing_body,
+    ))
+else:
+    Path(ROOT, pricing_path.lstrip("/")).unlink(missing_ok=True)
 
 for path, filename, out, _, _ in PAGES:
     write(filename, out)
