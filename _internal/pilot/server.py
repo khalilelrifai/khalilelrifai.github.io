@@ -113,7 +113,7 @@ def create_server(port, settings, state, password):
     if len(password) < 16:
         raise ValueError("Set a unique password with at least 16 characters.")
     state = state.expanduser().resolve()
-    project = HERE.parents[1]
+    project = HERE.parents[1] if HERE.parent.name == "_internal" else HERE
     if state.is_relative_to(project):
         raise ValueError("Keep the pilot database outside the Git checkout.")
     state.mkdir(mode=0o700, parents=True,exist_ok=True)

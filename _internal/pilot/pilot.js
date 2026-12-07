@@ -181,6 +181,11 @@ $("traffic-form").addEventListener("submit",async event=>{
     for (const p of setup.periods) appendOption($("period-filter"),p.id,p.id+" · "+p.start+" to "+p.end);
     $("traffic-form").elements.day.value=setup.day;
     resetJob();
-    refresh();
+    await refresh();
   } catch(error) { $("error").textContent=error.message; $("error").hidden=false; }
+  finally {
+    $("boot-status").hidden=true;
+    $("main").hidden=false;
+    $("pilot-footer").hidden=false;
+  }
 })();

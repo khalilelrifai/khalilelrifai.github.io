@@ -6,7 +6,9 @@ standard Python tzdata package if America/Toronto is unavailable. Use a private
 Windows user folder with access restricted to that operator. On POSIX the app
 checks directory mode 700 and database mode 600.
 
-Run `python server.py --config /private/path/pilot-settings.json`. Open
+Extract the starter ZIP into a dedicated folder. Open a terminal in that
+folder and run `python server.py --config pilot-settings.json` (or use the
+Windows `py` launcher in place of `python`). Open
 `http://127.0.0.1:8765/`, enter user `dispatch` and the unique password
 entered privately at startup. A strong password is required for every request.
 Terminate the process and close the browser session after use on shared systems.
