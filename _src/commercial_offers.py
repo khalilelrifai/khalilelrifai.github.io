@@ -18,16 +18,33 @@ SERVICES = {
     "car-lockout": ("Car lockout", "/services/car-lockout.html"),
     "spare-tire": ("Spare tire installation", "/services/flat-tire-change.html"),
 }
+DETAILS = {
+    "battery-boost": (
+        "One standard jump-start attempt for a compatible 12 V passenger car or light SUV.",
+        "Safe access to manufacturer-approved jump points. Up to 20 minutes on-site. "
+        "Battery replacement, diagnosis and towing require separate quotes.",
+    ),
+    "car-lockout": (
+        "Standard nondestructive entry when the keys are inside a passenger car or light SUV.",
+        "Show that you are authorized to access the vehicle. Safe access and up to 20 minutes on-site. "
+        "Excludes specialist entry, locksmith work, key cutting and programming.",
+    ),
+    "spare-tire": (
+        "Installation of one compatible, usable spare that you supply.",
+        "Safe, level ground and a wheel-lock key if needed. Up to 25 minutes on-site. "
+        "Excludes puncture repair, damaged wheels and seized hardware.",
+    ),
+}
 OFFER_SCOPE = (
     '<aside class="commercial-scope" aria-label="Fixed-price eligibility">'
     '<p><strong>Fixed-price offers are for Mississauga pickups only.</strong> '
     'Monday–Friday, 9 a.m.–4 p.m. Eastern, excluding Ontario public holidays. '
-    'The pickup must be safe and within 5 road kilometres of an available ABR unit.</p>'
+    'The pickup must be safe and no more than 5 kilometres by road from an available ABR vehicle.</p>'
     '<p><strong>Dispatch is available 24/7.</strong> '
     'Request an upfront quote outside offer hours, outside these pickup conditions '
     'or elsewhere in our authorized GTA service area.</p></aside>'
 )
-TAX_TREATMENTS = {"hst-extra", "hst-included", "no-hst"}
+TAX_TREATMENTS = ("hst-extra", "hst-included", "no-hst")
 
 
 def iso_date(value):
@@ -44,19 +61,28 @@ def load(root, preview):
     tax = data.get("tax")
     if not isinstance(tax, dict) or tax.get("treatment") not in TAX_TREATMENTS:
         raise ValueError("Commercial publication requires owner-confirmed tax treatment")
+    if tax.get("owner_authorized") is not True:
+        raise ValueError("Commercial tax publication requires explicit owner authorization")
     if iso_date(tax.get("owner_confirmed_on")) > release:
         raise ValueError("Tax confirmation must be dated on or before commercial release")
+    status, rate = tax.get("status"), tax.get("rate_bps")
+    if type(rate) is not int:
+        raise ValueError("A confirmed tax rate is required")
+    if tax["treatment"] == "no-hst":
+        if status != "not-registered-not-required" or rate != 0 or tax.get("effective_on") is not None:
+            raise ValueError("The no-HST treatment requires confirmation that registration is not required")
+    elif status != "registered" or rate != 1300 or iso_date(tax.get("effective_on")) > release:
+        raise ValueError("HST treatment requires verified Ontario registration, rate and effective date")
     if not data["offers"]:
         raise ValueError("Commercial publication requires at least one approved offer")
     offers = {}
     for offer in data["offers"]:
+        if not isinstance(offer, dict) or set(offer) != {"service", "price_cents"}:
+            raise ValueError("An approved offer needs exactly a service and a price")
         key = offer["service"]
         amount = offer["price_cents"]
         if key not in SERVICES or key in offers or type(amount) is not int or amount <= 0:
             raise ValueError("Invalid or duplicate approved offer")
-        for name in ("inclusions", "eligibility"):
-            if not isinstance(offer[name], str) or not offer[name].strip():
-                raise ValueError(f"Approved offer requires {name}")
         offers[key] = {**offer, "tax_treatment": tax["treatment"]}
     return offers
 
@@ -68,6 +94,7 @@ def cad(cents):
 
 def card(key, offer):
     name, path = SERVICES[key]
+    inclusions, eligibility = DETAILS[key]
     cents = offer["price_cents"]
     treatment = offer["tax_treatment"]
     tax_label = {
@@ -79,8 +106,8 @@ def card(key, offer):
         f'<article class="card commercial-card"><h3><a href="{path}">{escape(name)}</a></h3>'
         f'<p class="commercial-amount"><strong>{cad(cents)}</strong> CAD</p>'
         f'<p class="commercial-tax">{tax_label} No additional dispatch or mileage fee for a qualifying job.</p>'
-        f'<p>{escape(offer["inclusions"])}</p>'
-        f'<p><strong>Eligibility</strong> {escape(offer["eligibility"])}</p></article>'
+        f'<p>{escape(inclusions)}</p>'
+        f'<p><strong>Eligibility</strong> {escape(eligibility)}</p></article>'
     )
 
 
