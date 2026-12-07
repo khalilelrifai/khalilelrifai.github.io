@@ -9,23 +9,43 @@ import re
 CONFIG = "_src/commercial_offers.json"
 PATH = "/pricing.html"
 TITLE = "Towing & Roadside Assistance Pricing | Mississauga & GTA | ABR Pro Towing"
-DESCRIPTION = "Compare eligible roadside service offers in Mississauga and the GTA. See what's included and call or text for an upfront towing quote."
+DESCRIPTION = "See fixed prices for eligible weekday roadside assistance in Mississauga. Call or text 24/7 for a quote in Mississauga and authorized GTA locations."
 HEADING = "Affordable Towing & Roadside Assistance Pricing — Mississauga & GTA"
-STYLE = '<link rel="stylesheet" href="/css/commercial-offers.css">\n'
+STYLESHEET = "css/roadside-pricing.css"
+STYLE = f'<link rel="stylesheet" href="/{STYLESHEET}">\n'
 SERVICES = {
     "battery-boost": ("Battery boost", "/services/battery-boost.html"),
     "car-lockout": ("Car lockout", "/services/car-lockout.html"),
     "spare-tire": ("Spare tire installation", "/services/flat-tire-change.html"),
-    "basic-tow": ("Basic local towing", "/towing-mississauga.html"),
-    "fuel-delivery": ("Fuel delivery", "/services/roadside-assistance.html"),
 }
+OFFER_SCOPE = (
+    '<aside class="commercial-scope" aria-label="Fixed-price eligibility">'
+    '<p><strong>Fixed-price offers are for Mississauga pickups only.</strong> '
+    'Monday–Friday, 9 a.m.–4 p.m. Eastern, excluding Ontario public holidays. '
+    'The pickup must be safe and within 5 road kilometres of an available ABR unit.</p>'
+    '<p><strong>Dispatch is available 24/7.</strong> '
+    'Request an upfront quote outside offer hours, outside these pickup conditions '
+    'or elsewhere in our authorized GTA service area.</p></aside>'
+)
+TAX_TREATMENTS = {"hst-extra", "hst-included", "no-hst"}
+
+
+def iso_date(value):
+    if not isinstance(value, str) or date.fromisoformat(value).isoformat() != value:
+        raise ValueError("Expected a YYYY-MM-DD date for commercial publication")
+    return value
 
 
 def load(root, preview):
     data = json.loads((root / CONFIG).read_text(encoding="utf-8"))
     if preview or data.get("publication_enabled") is not True:
         return {}
-    date.fromisoformat(data["release_on"])
+    release = iso_date(data["release_on"])
+    tax = data.get("tax")
+    if not isinstance(tax, dict) or tax.get("treatment") not in TAX_TREATMENTS:
+        raise ValueError("Commercial publication requires owner-confirmed tax treatment")
+    if iso_date(tax.get("owner_confirmed_on")) > release:
+        raise ValueError("Tax confirmation must be dated on or before commercial release")
     if not data["offers"]:
         raise ValueError("Commercial publication requires at least one approved offer")
     offers = {}
@@ -34,25 +54,33 @@ def load(root, preview):
         amount = offer["price_cents"]
         if key not in SERVICES or key in offers or type(amount) is not int or amount <= 0:
             raise ValueError("Invalid or duplicate approved offer")
-        for name in ("inclusions", "eligibility", "availability", "charges"):
+        for name in ("inclusions", "eligibility"):
             if not isinstance(offer[name], str) or not offer[name].strip():
                 raise ValueError(f"Approved offer requires {name}")
-        offers[key] = offer
+        offers[key] = {**offer, "tax_treatment": tax["treatment"]}
     return offers
+
+
+def cad(cents):
+    dollars, remainder = divmod(cents, 100)
+    return f"${dollars:,}" + (f".{remainder:02d}" if remainder else "")
 
 
 def card(key, offer):
     name, path = SERVICES[key]
-    dollars, cents = divmod(offer["price_cents"], 100)
-    amount = f"${dollars:,}" + (f".{cents:02d}" if cents else "")
-    suffix = " + actual fuel" if key == "fuel-delivery" else ""
+    cents = offer["price_cents"]
+    treatment = offer["tax_treatment"]
+    tax_label = {
+        "hst-extra": f"With 13% Ontario HST: {cad(cents + (cents * 13 + 50) // 100)} CAD.",
+        "hst-included": "Price includes Ontario HST.",
+        "no-hst": "No HST charged.",
+    }[treatment]
     return (
         f'<article class="card commercial-card"><h3><a href="{path}">{escape(name)}</a></h3>'
-        f'<p class="commercial-amount"><strong>{amount}</strong> CAD{suffix}</p>'
+        f'<p class="commercial-amount"><strong>{cad(cents)}</strong> CAD</p>'
+        f'<p class="commercial-tax">{tax_label} No additional dispatch or mileage fee for a qualifying job.</p>'
         f'<p>{escape(offer["inclusions"])}</p>'
-        f'<p><strong>Eligibility</strong> {escape(offer["eligibility"])}</p>'
-        f'<p><strong>Availability</strong> {escape(offer["availability"])}</p>'
-        f'<p><strong>Tax and charges</strong> {escape(offer["charges"])}</p></article>'
+        f'<p><strong>Eligibility</strong> {escape(offer["eligibility"])}</p></article>'
     )
 
 
@@ -60,6 +88,8 @@ def content(offers, call_button, text_button, rates_link):
     cards = "".join(card(key, offers[key]) for key in SERVICES if key in offers)
     quote_options = [(name, path) for key, (name, path) in SERVICES.items() if key not in offers]
     quote_options.extend([
+        ("Basic local towing", "/towing-mississauga.html"),
+        ("Fuel delivery enquiries", "/services/roadside-assistance.html"),
         ("Emergency towing", "/services/emergency-towing.html"),
         ("Accident recovery", "/services/accident-recovery.html"),
     ])
@@ -72,8 +102,8 @@ def content(offers, call_button, text_button, rates_link):
   <div class="btn-row">{call_button}{text_button}</div>
 </div></section>
 <section class="section soft" aria-labelledby="commercial-offers"><div class="wrap">
-  <h2 id="commercial-offers">Prices for eligible roadside and towing jobs</h2>
-  <p>Dispatch answers 24/7. Offer hours and conditions are shown on each card.</p>
+  <h2 id="commercial-offers">Prices for eligible roadside assistance services</h2>
+  {OFFER_SCOPE}
   <div class="commercial-grid">{cards}</div>
 </div></section>
 <section class="section" aria-labelledby="commercial-quotes"><div class="wrap commercial-details">
@@ -94,7 +124,7 @@ def content(offers, call_button, text_button, rates_link):
 def apply(root, offers, call_button, text_button):
     if not offers:
         return
-    placements = {"/": [key for key in SERVICES if key in offers and key != "fuel-delivery"][:3],
+    placements = {"/": [key for key in SERVICES if key in offers],
                   "/towing-mississauga.html": []}
     for key in offers:
         placements[SERVICES[key][1]] = [key]
@@ -111,7 +141,7 @@ def apply(root, offers, call_button, text_button):
         section = (
             '<section class="section" aria-labelledby="commercial-pricing"><div class="wrap">'
             f'<h2 id="commercial-pricing">{title}</h2>'
-            '<p>Dispatch answers 24/7. Call or text with your pickup so we can check offer eligibility and confirm your total before work starts.</p>'
+            f'{OFFER_SCOPE}'
             f'{grid}<p><a href="{PATH}">View service prices and eligibility</a></p>'
             f'<div class="btn-row">{call_button}{text_button}</div>'
             '</div></section>\n'

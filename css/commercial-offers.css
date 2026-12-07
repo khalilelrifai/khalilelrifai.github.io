@@ -4,13 +4,3 @@
 .commercial-card p { margin-block: .45rem; }
 .commercial-card .commercial-amount { font-variant-numeric: tabular-nums; }
 .commercial-amount strong { font-size: 1.85rem; line-height: 1.2; }
-.commercial-hero { background: #151515; color: #fff; }
-.commercial-hero h1 { color: #fff; max-width: 24ch; }
-.commercial-hero p { color: #fff; max-width: 63ch; }
-.commercial-hero .commercial-kicker { color: var(--yellow); font-weight: 700; }
-.commercial-hero .btn-ghost { color: #fff; border-color: #fff; }
-.commercial-hero .btn-ghost:hover, .commercial-hero .btn-ghost:focus-visible { color: #151515; background: #fff; }
-.commercial-card h3 { margin-block: 0 .5rem; }
-.commercial-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; align-items: start; }
-.commercial-disclosure { border-inline-start: .25rem solid var(--yellow); background: #f5f5f5; color: #171717; padding: 1rem; }
-.commercial-disclosure a { text-decoration: underline; text-underline-offset: .15em; }
