@@ -214,7 +214,7 @@ def cta_band(title="Need a tow right now?", sub="Call or text dispatch 24/7 to c
 </section>"""
 
 
-def tow_form(heading="Request a tow", intro="For non-urgent bookings and quotes. <strong>If you're stranded, call — it's faster.</strong>"):
+def tow_form(heading="Request a tow", intro="Use this form for planned tows or non-urgent quotes. <strong>Need help now? Call dispatch.</strong>"):
     opts = "".join(f"<option>{e(s['name'])}</option>" for s in SERVICES)
     return f"""
 <div class="form-card" id="request">
@@ -680,7 +680,7 @@ MISS_FAQ = [
     ("Do you tow near Pearson Airport and Malton?",
      "Yes. Toronto Pearson is inside Mississauga, and we regularly work the Airport Road, Malton and Northeast industrial area."),
     ("Where can you take my vehicle?",
-     "Anywhere you choose — your home, a mechanic, a dealership, a body shop, a scrapyard or a Collision Reporting Centre. In Ontario you have the right to choose where your vehicle is towed unless police direct otherwise."),
+     "For a tow you request, tell dispatch where you want the vehicle taken. Common destinations include your home, a repair shop, a dealership or a body shop. An authorized official may direct the tow in some situations. Confirm that the destination can receive the vehicle, especially after hours."),
     ("How do I pay?",
      "Ask when you call and we'll confirm the payment options for your tow before we dispatch."),
 ]
@@ -698,7 +698,7 @@ miss_body = page_hero(
       <p>If your car breaks down near Square One or gets a flat on Mavis Road, call with the nearest intersection or a map pin. We serve authorized locations across {CITY}, from Port Credit to Meadowvale and Malton. For pickups outside the city, see our <a href="/service-areas.html">GTA service areas</a> and call to confirm dispatch availability.</p>
 
       <h2 id="towing-quote">How much does towing cost in Mississauga?</h2>
-      <p>Call or text <a href="{TEL}"><strong>{PHONE}</strong></a> for an upfront quote. Share your pickup and destination, the vehicle make and condition, and whether it rolls and steers. Tell us if it’s underground, stuck in snow or mud, or damaged in a collision. Access, distance and the equipment needed affect the price.</p>
+      <p>Call or text <strong>{PHONE}</strong> for an upfront quote. Have your pickup location or map pin, the drop-off address and the vehicle make ready. Tell dispatch if the vehicle can roll and steer, and if it’s underground, stuck or damaged. Those details help dispatch confirm access, equipment and the total for the agreed work before you approve the tow.</p>
       <p>Comparing affordable towing in Mississauga? Ask for the total for the same pickup, vehicle and destination. Check what mileage, equipment and any applicable tax are included. If a battery boost, lockout service or spare tire change can solve the problem, ask about roadside help at the pickup.</p>
       {f'<p>For a regulated tow, see our <a href="{towing_rates.PATH}">Ontario maximum-rate disclosure and consent information</a>.</p>' if RATES_RELEASED or RATES_PREVIEW else ""}
       <div class="btn-row">{call_btn(label="Call for a quote")}{text_btn("btn btn-outline", "Text your pickup details")}</div>
@@ -733,7 +733,7 @@ miss_body = page_hero(
         <li><strong>Note your location.</strong> The nearest local intersection or a landmark helps — or text us a map pin from your phone.</li>
         <li><strong>Know your rights.</strong> In Ontario you choose where your vehicle goes. Always confirm the price before a tow, and ask for an itemized invoice.</li>
       </ol>
-      <div class="callout"><p><strong>Minor collision, no injuries?</strong> Peel Regional Police may ask you to report it at a Collision Reporting Centre. We can tow your vehicle there, and then on to the body shop of your choice.</p></div>
+      <div class="callout"><p><strong>Minor collision, no injuries?</strong> Check the reporting instructions from the responding authority. If you need a tow, tell dispatch whether you’ve been directed to a Collision Reporting Centre and where you want the vehicle taken afterward. Ask dispatch what the quote covers.</p></div>
 
       <h2>Frequently asked questions</h2>
       {faq_block(MISS_FAQ)}
