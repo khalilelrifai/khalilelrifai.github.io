@@ -930,14 +930,90 @@ add("/services/", "services/index.html", layout(
     svc_index, schema=[breadcrumb_schema(trail)], active="/services/"), priority="0.8")
 
 
+# ---------- GTA city pages
+GTA_CITY_PAGES = {
+    "Brampton": (
+        "City",
+        "Need a tow truck in Brampton? Call or text for towing or roadside assistance. Share the pickup entrance, vehicle condition and repair shop address.",
+        "If your vehicle breaks down in Brampton, tell dispatch what happened, where the vehicle is parked, and where you want it taken. We provide towing and roadside assistance in Brampton, with dispatch available 24/7.",
+        (
+            ("Find the right entrance in Bramalea or Mount Pleasant",
+             "In a shopping lot or at a multi-entrance property, send the entrance street, nearest storefront and parking row. A pin at the vehicle is more useful than the address of the whole property."),
+            ("Arrange a repair shop drop-off",
+             "Confirm which driveway or service bay the shop wants used. For an after-hours drop-off, ask how the shop receives keys. Tell dispatch if a wheel is locked, the car cannot shift into neutral, or you do not have the key."),
+        ),
+    ),
+    "Etobicoke": (
+        "AdministrativeArea",
+        "Need towing or roadside assistance in Etobicoke? Call or text with the pickup entrance, vehicle details and destination for an upfront quote.",
+        "ABR Pro Towing provides towing and roadside assistance in Etobicoke. Call or text dispatch 24/7 and tell us which street or driveway gives access to your vehicle.",
+        (
+            ("Share the vehicle entrance, especially at condos",
+             "Near Humber Bay or Mimico, a building address can lead to the lobby while the vehicle is in a garage off another street. Send the driveway or entrance pin, parking level and stall. If the gate needs concierge access, tell dispatch who can open it."),
+            ("Let dispatch check garage access",
+             "Share the lowest posted clearance you know, whether the vehicle can roll and steer, and whether the keys are available. Dispatch checks access and equipment before confirming a garage pickup."),
+        ),
+    ),
+    "Oakville": (
+        "City",
+        "Need roadside assistance or a tow in Oakville? Call or text with your pickup location and destination for availability and an upfront quote.",
+        "ABR Pro Towing provides towing and roadside assistance in Oakville. Call or text dispatch 24/7 and tell us whether you need help now or are planning a vehicle move.",
+        (
+            ("Identify the driveway and unit around Speers Road",
+             "At a business park or dealership with several entrances, share the unit or service department and mark the driveway used for vehicle access. Tell dispatch where the vehicle is parked and whether there is room to load it."),
+            ("Plan a scheduled move or dealership handoff",
+             "Give the pickup and receiving addresses, the vehicle make and model, and whether it starts, rolls and steers. Confirm the service department’s hours and how someone can receive the vehicle. If the car has just stopped running, explain what happened so dispatch can check whether roadside help is appropriate."),
+        ),
+    ),
+}
+
+
+def city_page_path(city):
+    return f"/towing-{city.lower()}.html"
+
+
+for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
+    path = city_page_path(city)
+    title = f"{city} Towing & Roadside Assistance"
+    trail = [("Home", "/"), ("Service Areas", "/service-areas.html"), (city, path)]
+    dispatch_guidance = "".join(f"<h2>{e(heading)}</h2><p>{e(copy)}</p>" for heading, copy in sections)
+    body = page_hero(trail, f"Towing and Roadside Assistance in {city}", lead) + f"""
+<section class="section">
+  <div class="wrap narrow prose">
+    {dispatch_guidance}
+    <h2>Choose the help you need</h2>
+    <p>For a breakdown or a vehicle that needs to move, ask about <a href="/services/emergency-towing.html">emergency towing</a> or <a href="/services/vehicle-transport.html">scheduled vehicle transport</a>. If the problem may be resolved where you’re parked, see <a href="/services/roadside-assistance.html">roadside assistance</a> for <a href="/services/battery-boost.html">battery boosts</a>, <a href="/services/car-lockout.html">car lockout help</a> and <a href="/services/flat-tire-change.html">spare tire installation</a>.</p>
+    <h2>Get a complete quote for your pickup</h2>
+    <p>Send your pickup and destination, vehicle condition and any access restrictions. Dispatch confirms the equipment, availability and what the quote covers. {('<a href="/pricing.html">See what affects your towing or roadside quote</a>.' if CATALOGUE_RELEASE else 'Ask dispatch what affects the total.')}</p>
+  </div>
+</section>
+{cta_band(sub="Call or text with your pickup details to check availability and get an upfront quote.")}
+"""
+    service = {
+        "@type": "Service",
+        "@id": DOMAIN + path + "#service",
+        "name": title,
+        "serviceType": "Towing and roadside assistance",
+        "provider": {"@id": DOMAIN + "/#business"},
+        "areaServed": {"@type": place_type, "name": f"{city}, ON"},
+    }
+    PAGE_UPDATED[path] = "2026-12-07"
+    add(path, path.lstrip("/"), layout(
+        path, f"{title} | {NAME}", description, body,
+        schema=[breadcrumb_schema(trail), service], active="/service-areas.html",
+    ))
+
+
 # ---------- Service areas
 trail = [("Home", "/"), ("Service Areas", "/service-areas.html")]
 blocks = f"""<article class="card" id="{CITY.lower()}"><span class="kicker">Home base</span><h3>{CITY}</h3>
 <p class="muted">Local streets and accessible properties from Port Credit to Malton, subject to availability.</p>
 <a class="more" href="/towing-mississauga.html">Towing in {CITY} {icon('arrow')}</a></article>"""
 for a in OTHER_AREAS:
+    href, label = (city_page_path(a), f"Towing in {a}") if a in GTA_CITY_PAGES else (TEL, f"Call {PHONE}")
     blocks += f"""<article class="card" id="{a.lower()}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}</p>
-<a class="more" href="{TEL}">Call {PHONE} {icon('arrow')}</a></article>"""
+<a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
+PAGE_UPDATED["/service-areas.html"] = "2026-12-07"
 areas_body = page_hero(trail, "Service Areas",
                        f"Based in {CITY}, we tow and help drivers across Peel, Halton and the west GTA — 24/7.") + f"""
 <section class="section">
