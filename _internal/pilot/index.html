@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ABR · Roadside pilot dashboard</title>
+<link rel="stylesheet" href="/pilot.css">
+<script src="/pilot.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to dashboard</a>
+<header><div class="wrap"><strong>ABR PRO TOWING</strong><span>Private dispatch dashboard</span></div></header>
+<main id="main" class="wrap">
+<div class="intro">
+  <div><p class="kicker">Commercial operations</p><h1>Roadside pilot dashboard</h1><p>Review completed jobs, actual costs and offer limits.</p></div>
+  <a class="action" href="#job-form">Record a job</a>
+</div>
+<div id="error" role="alert" hidden></div>
+<form id="filters" class="surface form-row" aria-label="Dashboard filters">
+  <label>From<input name="start" id="start" type="date" required></label>
+  <label>Through<input name="end" id="end" type="date" required></label>
+  <label>Service<select name="service" id="service-filter"><option value="all">All services</option></select></label>
+  <label>Offer period<select name="period" id="period-filter"><option value="all">All periods</option><option value="baseline">Baseline / quoted</option></select></label>
+  <button type="submit">Apply filters</button>
+</form>
+<section aria-labelledby="results-heading">
+  <h2 id="results-heading">Actual results</h2>
+  <p id="actual-note" class="muted" role="status"></p>
+  <div id="actual" class="metrics"></div>
+</section>
+<div class="columns">
+  <section class="surface" aria-labelledby="service-heading"><h2 id="service-heading">Service performance</h2><div id="services"></div></section>
+  <section class="surface" aria-labelledby="limits-heading"><h2 id="limits-heading">Pilot limits</h2><p class="muted">Reviewed across every recorded job, independent of dashboard filters.</p><div id="limits"></div></section>
+</div>
+<div class="columns">
+  <section class="surface" aria-labelledby="places-heading"><h2 id="places-heading">By municipality and offer period</h2><div id="breakdown"></div></section>
+  <section class="surface" aria-labelledby="funnel-heading"><h2 id="funnel-heading">Website and dispatch funnel</h2><div id="funnel"></div><p class="muted">Website totals are all-service counts for the date range. Dispatch counts follow the selected job filters. Calls and texts here are link clicks.</p></section>
+</div>
+<section class="surface" aria-labelledby="model-heading"><h2 id="model-heading">Expected and high-cost scenarios</h2><p class="muted">Planning figures only. Actual contribution per completed job is reported separately above.</p><div id="models"></div></section>
+<section class="surface" aria-labelledby="records-heading"><h2 id="records-heading">Job records</h2><p class="muted">Open a reference to update its status or correct the recorded costs.</p><div id="records"></div></section>
+<div class="columns forms">
+<section class="surface" aria-labelledby="entry-heading">
+  <h2 id="entry-heading">Record or update a job</h2>
+  <form id="job-form">
+    <input name="revision" type="hidden" value="0">
+    <div class="form-fields">
+      <label>Internal reference<input name="reference" readonly required></label>
+      <label>Toronto-local job date<input name="day" type="date" required></label>
+      <label>Service<select name="service" id="entry-service" required></select></label>
+      <label>Municipality<select name="municipality" id="municipality" required></select></label>
+      <label>Status<select name="stage"><option value="enquiry">Confirmed enquiry</option><option value="accepted">Quote accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
+      <label>Dispatch time (Eastern)<input name="dispatch" type="time"></label>
+    </div>
+    <fieldset><legend>Offer eligibility</legend>
+      <label class="check"><input name="pilot" type="checkbox"> Pilot offer was presented or attempted</label>
+      <label class="check"><input name="eligible" type="checkbox"> Pickup, available vehicle, safety and service fit were confirmed</label>
+      <label class="check"><input name="scope_honoured" type="checkbox"> Dispatch could honour the quoted offer conditions</label>
+      <label class="check"><input name="quote_accepted" type="checkbox"> Customer accepted the quote before cancellation, if applicable</label>
+    </fieldset>
+    <fieldset><legend>Receipt and distance</legend>
+      <div class="form-fields" id="receipt"></div>
+    </fieldset>
+    <fieldset><legend>Actual variable costs in CAD</legend><p class="muted">Enter zero only for an observed zero cost. Use vehicle allocation for wear and routing costs excluding fuel and labour.</p><div class="form-fields" id="cost-fields"></div></fieldset>
+    <p id="job-status" role="status"></p>
+    <div class="buttons"><button type="submit">Save job</button><button type="button" id="new-job" class="secondary">New reference</button></div>
+  </form>
+</section>
+<section class="surface" aria-labelledby="traffic-heading">
+  <h2 id="traffic-heading">Record observed website totals</h2>
+  <p class="muted">Enter daily aggregate counts for the pricing page. Use one reporting day per entry. Saving a date again replaces its counts.</p>
+  <form id="traffic-form" class="entry">
+    <label>Reporting date<input name="day" type="date" required></label>
+    <label>Pricing-page views<input name="views" type="number" min="0" step="1" required></label>
+    <label>Telephone link clicks<input name="phone" type="number" min="0" step="1" required></label>
+    <label>SMS link clicks<input name="sms" type="number" min="0" step="1" required></label>
+    <button type="submit">Save website totals</button><p id="traffic-status" role="status"></p>
+  </form>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Keep customer identifiers, addresses and payment details in the approved dispatch system.</div></footer>
+</body>
+</html>
