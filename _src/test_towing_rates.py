@@ -90,12 +90,38 @@ class RatesReleaseTests(unittest.TestCase):
             config.write_text(json.dumps({"release_on": None, "offers": []}))
             self.assertEqual(commercial.load(root, preview=False), {})
             offer = {"service": "battery-boost", "price_cents": 1234, "inclusions": "Fixture scope",
-                     "availability": "Fixture window", "charges": "Fixture taxes"}
-            config.write_text(json.dumps({"release_on": "2026-12-05", "offers": [offer]}))
+                     "eligibility": "Fixture vehicle"}
+            pending = {"publication_enabled": False, "release_on": "2026-12-05", "offers": [offer]}
+            config.write_text(json.dumps(pending))
+            self.assertEqual(commercial.load(root, preview=False), {})
+            config.write_text(json.dumps(dict(pending, publication_enabled=True)))
             self.assertEqual(commercial.load(root, preview=True), {})
-            approved = commercial.load(root, preview=False)
-            self.assertIn("$12.34", commercial.card("battery-boost", approved["battery-boost"]))
-            self.assertIn("Fixture taxes", commercial.card("battery-boost", approved["battery-boost"]))
+            with self.assertRaisesRegex(ValueError, "owner-confirmed tax treatment"):
+                commercial.load(root, preview=False)
+            enabled = dict(pending, publication_enabled=True)
+            for treatment, label in [
+                ("hst-extra", "With 13% Ontario HST: $13.94 CAD."),
+                ("hst-included", "Price includes Ontario HST."),
+                ("no-hst", "No HST charged."),
+            ]:
+                tax = {"treatment": treatment, "owner_confirmed_on": "2026-12-04"}
+                config.write_text(json.dumps(dict(enabled, tax=tax)))
+                approved = commercial.load(root, preview=False)
+                document = commercial.content(approved, "", "", rates.PATH)
+                self.assertIn("$12.34", document)
+                self.assertIn(label, document)
+                self.assertIn("Fixture vehicle", document)
+                self.assertIn("Mississauga pickups only", document)
+                self.assertIn("Dispatch is available 24/7", document)
+            config.write_text(json.dumps(dict(enabled, tax={"treatment": "hst-extra"})))
+            with self.assertRaisesRegex(ValueError, "YYYY-MM-DD"):
+                commercial.load(root, preview=False)
+            config.write_text(json.dumps(dict(enabled, tax=dict(tax, owner_confirmed_on="2026-12-06"))))
+            with self.assertRaisesRegex(ValueError, "on or before"):
+                commercial.load(root, preview=False)
+            config.write_text(json.dumps(dict(enabled, tax=tax, offers=[dict(offer, service="basic-tow")])))
+            with self.assertRaisesRegex(ValueError, "Invalid or duplicate"):
+                commercial.load(root, preview=False)
 
 
 if __name__ == "__main__":

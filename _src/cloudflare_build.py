@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 from towing_rates import PATH as RATES_PATH, is_certificate_asset, preview_requested
+from commercial_offers import PATH as PRICING_PATH, STYLESHEET as PRICING_STYLESHEET
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -53,6 +54,8 @@ def main():
         shutil.copytree(ROOT / name, DIST / name, ignore=excluded)
     if RATES_PATH.lstrip("/") not in paths:
         (DIST / "css/towing-rates.css").unlink(missing_ok=True)
+    if PRICING_PATH.lstrip("/") not in paths:
+        (DIST / PRICING_STYLESHEET).unlink(missing_ok=True)
     for name in ["favicon.svg", "robots.txt", "sitemap.xml", "llms.txt", "BingSiteAuth.xml"]:
         shutil.copy2(ROOT / name, DIST / name)
     # Publish the same branded fallback at both paths requested by crawlers.
