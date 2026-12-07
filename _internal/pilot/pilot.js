@@ -1,11 +1,12 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const serviceNames = {"battery-boost":"Battery boost","car-lockout":"Car lockout","spare-tire":"Spare tire installation"};
+let serviceNames;
+let sourceNames;
 const jobs = $("job-form");
-const fields = ["reference","revision","day","service","municipality","stage","dispatch","quoted","collected","tax","tax_paid","approach_km","total_km","travel_min","onsite_min","processing","labour","fuel","vehicle","equipment","other","pilot","eligible","scope_honoured","quote_accepted"];
+const fields = ["reference","revision","day","service","source","municipality","stage","dispatch","advertised_start","quoted","collected","tax","tax_paid","approach_km","total_km","travel_min","onsite_min","processing","labour","fuel","vehicle","equipment","other","pilot","eligible","scope_honoured","quote_accepted"];
 const flags = ["pilot","eligible","scope_honoured","quote_accepted"];
-const measurement = ["quoted","collected","tax_paid","approach_km","total_km","processing","labour","fuel","vehicle","equipment","other"];
-const observations = [...measurement, "travel_min", "onsite_min"];
+const measurement = ["advertised_start","quoted","collected","tax_paid","approach_km","total_km","processing","labour","fuel","vehicle","equipment","other"];
+const observations = [...measurement.filter(key=>key!=="advertised_start"), "travel_min", "onsite_min"];
 const currency = new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD"});
 const money = value => value === null ? "Pending receipt tax" : currency.format(value/100);
 const element = (tag, text, cls) => {
@@ -26,13 +27,9 @@ function numberField(parent, name, label, step) {
   container.append(input);
   parent.append(container);
 }
-for (const [key,label] of Object.entries(serviceNames)) {
-  appendOption($("service-filter"),key,label);
-  appendOption($("entry-service"),key,label);
-}
 for (const city of ["Mississauga","Brampton","Toronto","Oakville","Milton","Burlington","Vaughan","Halton Hills","Other authorized"]) appendOption($("municipality"),city,city);
 for (const [name,label] of [
-  ["quoted","Agreed or quoted total"],["collected","Amount collected"],["tax_paid","Receipt tax amount"],
+  ["advertised_start","Advertised starting price before tax (if applicable)"],["quoted","Agreed or quoted total"],["collected","Amount collected"],["tax_paid","Receipt tax amount"],
   ["approach_km","Approach road km"],["total_km","Total fleet km"],["travel_min","Travel minutes"],["onsite_min","On-site minutes"]
 ]) numberField($("receipt"),name,label,name.endsWith("_min")?"1":"0.01");
 const taxLabel=element("label","Receipt tax treatment");
@@ -113,9 +110,12 @@ function render(result) {
   for (const s of result.stopping) listItem(limits,s.period+" · "+serviceNames[s.service],s.state+" · "+s.completed+" / 20 completed"+(s.reasons.length?" · "+s.reasons.join(" · "):""),s.reasons.length>0);
   const breakdown=$("breakdown");
   breakdown.replaceChildren();
-  for (const [name,rows] of [["Municipalities",result.municipalities],["Offer periods",result.periods]]) {
+  for (const [name,rows] of [["Municipalities",result.municipalities],["Offer periods",result.periods],["Acquisition sources",result.sources]]) {
     breakdown.append(element("h3",name));
-    for (const row of rows.filter(x=>x.enquiries)) listItem(breakdown,row.key,row.completed+" completed · "+money(row.contribution)+" contribution");
+    for (const row of rows.filter(x=>x.enquiries)) {
+      const label = name === "Acquisition sources" ? sourceNames[row.key] : row.key;
+      listItem(breakdown,label,row.accepted+" accepted · "+row.completed+" completed · "+money(row.contribution)+" contribution");
+    }
     if (!rows.some(x=>x.enquiries)) breakdown.append(element("p","No matching records.","muted"));
   }
   const funnel=$("funnel");
@@ -174,6 +174,13 @@ $("traffic-form").addEventListener("submit",async event=>{
 (async()=>{
   try {
     setup=await request("/internal/setup");
+    serviceNames=setup.service_names;
+    sourceNames=setup.sources;
+    for (const [key,label] of Object.entries(serviceNames)) {
+      appendOption($("service-filter"),key,label);
+      appendOption($("entry-service"),key,label);
+    }
+    for (const [key,label] of Object.entries(sourceNames)) appendOption($("entry-source"),key,label);
     $("end").value=setup.day;
     const start=new Date(setup.day+"T00:00:00Z");
     start.setUTCDate(start.getUTCDate()-13);

@@ -32,6 +32,19 @@ def job(**kwargs):
 
 class PilotTests(unittest.TestCase):
     @patch("model.local_day",return_value="2026-12-07")
+    def test_specialist_quote_and_source_are_separate_from_roadside_pilot(self,_today):
+        with tempfile.TemporaryDirectory() as folder, closing(connect(Path(folder)/"test.sqlite")) as db:
+            with self.assertRaisesRegex(ValueError, "outside the roadside pilot"):
+                normalize(job(service="flatbed-towing"),settings())
+            record = normalize(job(service="flatbed-towing", pilot=False, source="referral", labour="72"),settings())
+            save_job(db,record)
+            report = dashboard(db,settings(),"2026-12-07","2026-12-07","flatbed-towing","all")
+            self.assertEqual(report["totals"]["negative"],1)
+            self.assertIn("Negative contribution",report["jobs"][0]["flags"])
+            self.assertIsNone(report["jobs"][0]["advertised_start"])
+            self.assertEqual(next(row for row in report["sources"] if row["key"] == "referral")["accepted"],1)
+
+    @patch("model.local_day",return_value="2026-12-07")
     def test_actual_economics_quote_and_unknown_tax(self,_today):
         row=assess(normalize(job(),settings()),settings())
         self.assertEqual((row["cost"],row["revenue"],row["profit"]),(2850,4000,1150))

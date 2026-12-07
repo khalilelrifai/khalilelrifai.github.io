@@ -34,6 +34,7 @@ COMMERCIAL_PREVIEW = RATES_PREVIEW or (
     os.environ.get("CF_PAGES") == "1" and os.environ.get("CF_PAGES_BRANCH") != "main"
 )
 COMMERCIAL_OFFERS = commercial_offers.load(Path(ROOT), COMMERCIAL_PREVIEW)
+CATALOGUE_RELEASE = commercial_offers.catalogue_release(Path(ROOT), COMMERCIAL_PREVIEW)
 if RATES_RELEASED:
     PAGE_UPDATED[towing_rates.PATH] = RATES_CONFIG["publication"]["release_on"]
 
@@ -1353,16 +1354,18 @@ else:
     Path(ROOT, towing_rates.PATH.lstrip("/")).unlink(missing_ok=True)
 
 pricing_path = commercial_offers.PATH
-if COMMERCIAL_OFFERS:
+if CATALOGUE_RELEASE or COMMERCIAL_OFFERS:
     if not RATES_RELEASED:
         raise ValueError("Commercial pricing requires the published Ontario rates disclosure")
-    PAGE_UPDATED[pricing_path] = json.loads(Path(ROOT, commercial_offers.CONFIG).read_text(encoding="utf-8"))["release_on"]
+    offer_release = json.loads(Path(ROOT, commercial_offers.CONFIG).read_text(encoding="utf-8"))["release_on"] if COMMERCIAL_OFFERS else None
+    PAGE_UPDATED[pricing_path] = max(d for d in (CATALOGUE_RELEASE, offer_release) if d)
     pricing_body = commercial_offers.content(
         COMMERCIAL_OFFERS, call_btn(label="Call for an upfront quote"),
         text_btn(label="Text pickup details"), towing_rates.PATH,
     )
     add(pricing_path, pricing_path.lstrip("/"), layout(
         pricing_path, commercial_offers.TITLE, commercial_offers.DESCRIPTION, pricing_body,
+        schema=[commercial_offers.catalogue_schema(DOMAIN, COMMERCIAL_OFFERS)],
     ))
 else:
     Path(ROOT, pricing_path.lstrip("/")).unlink(missing_ok=True)
@@ -1427,6 +1430,10 @@ write("llms.txt", f"""# {NAME}
 
 from local_seo import apply as apply_local_seo
 apply_local_seo()
-commercial_offers.apply(Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"), text_btn(label="Text pickup details"))
+if CATALOGUE_RELEASE or COMMERCIAL_OFFERS:
+    commercial_offers.apply(
+        Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"),
+        text_btn(label="Text pickup details"), PAGE_UPDATED[pricing_path],
+    )
 
 print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")
