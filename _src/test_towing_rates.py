@@ -97,10 +97,12 @@ class RatesReleaseTests(unittest.TestCase):
             self.assertEqual(commercial.load(root, preview=True), {})
             with self.assertRaisesRegex(ValueError, "owner-confirmed tax treatment"):
                 commercial.load(root, preview=False)
-            enabled = dict(pending, publication_enabled=True)
+            scope = {"owner_verified": True, "area": "Mississauga pickups only.",
+                     "availability": "Weekdays during published offer hours.",
+                     "included_travel": "No extra dispatch or mileage fee for qualifying jobs."}
+            enabled = dict(pending, publication_enabled=True, offer_scope=scope)
             for treatment, label in [
-                ("hst-extra", "With 13% Ontario HST: $13.94 CAD."),
-                ("hst-included", "Price includes Ontario HST."),
+                ("hst-extra", "Before HST. Starting total with 13% Ontario HST: $13.94 CAD."),
                 ("no-hst", "No HST charged."),
             ]:
                 registered = treatment != "no-hst"
@@ -110,11 +112,19 @@ class RatesReleaseTests(unittest.TestCase):
                 config.write_text(json.dumps(dict(enabled, tax=tax)))
                 approved = commercial.load(root, preview=False)
                 document = commercial.content(approved, "", "", rates.PATH)
-                self.assertIn("$12.34", document)
+                self.assertIn('From <strong>$12.34</strong> CAD', document)
                 self.assertIn(label, document)
                 self.assertIn("One standard jump-start attempt", document)
                 self.assertIn("Mississauga pickups only", document)
                 self.assertIn("Dispatch is available 24/7", document)
+                self.assertIn("No extra dispatch or mileage fee", document)
+                self.assertIn("get your approval before dispatch", document)
+                self.assertIn("before doing any additional work", document)
+            config.write_text(json.dumps(dict(enabled, tax=dict(
+                tax, treatment="hst-included", status="registered", rate_bps=1300, effective_on="2026-12-01"
+            ))))
+            with self.assertRaisesRegex(ValueError, "owner-confirmed tax treatment"):
+                commercial.load(root, preview=False)
             config.write_text(json.dumps(dict(enabled, tax=dict(tax, owner_authorized=False))))
             with self.assertRaisesRegex(ValueError, "explicit owner authorization"):
                 commercial.load(root, preview=False)
@@ -135,6 +145,31 @@ class RatesReleaseTests(unittest.TestCase):
             config.write_text(json.dumps(dict(enabled, tax=tax, offers=[dict(offer, service="basic-tow")])))
             with self.assertRaisesRegex(ValueError, "Invalid or duplicate"):
                 commercial.load(root, preview=False)
+            config.write_text(json.dumps(dict(enabled, tax=tax, offer_scope=dict(scope, owner_verified=False))))
+            with self.assertRaisesRegex(ValueError, "verified geography"):
+                commercial.load(root, preview=False)
+
+    def test_catalogue_can_publish_without_numeric_offers(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "_src").mkdir()
+            (root / commercial.CONFIG).write_text(json.dumps({
+                "catalogue_release_on": "2026-12-07", "publication_enabled": False,
+                "offers": [], "release_on": None, "tax": None,
+            }))
+            self.assertEqual(commercial.catalogue_release(root, False), "2026-12-07")
+            self.assertIsNone(commercial.catalogue_release(root, True))
+            offers = commercial.load(root, False)
+            body = commercial.content(offers, "", "", rates.PATH)
+            self.assertFalse(offers)
+            self.assertNotIn('class="commercial-amount"', body)
+            self.assertIn('id="local-towing"', body)
+            self.assertIn(rates.PATH, body)
+            items = commercial.catalogue_schema("https://example.com", offers)["itemListElement"]
+            self.assertEqual(len(items), 17)
+            self.assertEqual(len({item["url"] for item in items}), 17)
+            for item in items:
+                self.assertIn(f'id="{item["url"].split("#")[1]}"', body)
 
 
 if __name__ == "__main__":

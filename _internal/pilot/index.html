@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>ABR · Roadside pilot dashboard</title>
+<title>ABR · Commercial dispatch dashboard</title>
 <link rel="stylesheet" href="/pilot.css">
 <script src="/pilot.js" defer></script>
 </head>
@@ -15,7 +15,7 @@
 <noscript><p class="wrap">Enable JavaScript in this local browser to use the pilot dashboard.</p></noscript>
 <main id="main" class="wrap" hidden>
 <div class="intro">
-  <div><p class="kicker">Commercial operations</p><h1>Roadside pilot dashboard</h1><p>Review completed jobs, actual costs and offer limits.</p></div>
+  <div><p class="kicker">Commercial operations</p><h1>Commercial dispatch dashboard</h1><p>Review quotations, completed jobs, actual costs and offer limits.</p></div>
   <a class="action" href="#job-form">Record a job</a>
 </div>
 <div id="error" role="alert" hidden></div>
@@ -50,6 +50,7 @@
       <label>Internal reference<input name="reference" readonly required></label>
       <label>Toronto-local job date<input name="day" type="date" required></label>
       <label>Service<select name="service" id="entry-service" required></select></label>
+      <label>Acquisition source<select name="source" id="entry-source" required></select></label>
       <label>Municipality<select name="municipality" id="municipality" required></select></label>
       <label>Status<select name="stage"><option value="enquiry">Confirmed enquiry</option><option value="accepted">Quote accepted</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
       <label>Dispatch time (Eastern)<input name="dispatch" type="time"></label>

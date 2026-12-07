@@ -9,8 +9,8 @@ import re
 CONFIG = "_src/commercial_offers.json"
 PATH = "/pricing.html"
 TITLE = "Towing & Roadside Assistance Pricing | Mississauga & GTA | ABR Pro Towing"
-DESCRIPTION = "See fixed prices for eligible weekday roadside assistance in Mississauga. Call or text 24/7 for a quote in Mississauga and authorized GTA locations."
-HEADING = "Affordable Towing & Roadside Assistance Pricing — Mississauga & GTA"
+DESCRIPTION = "Compare what affects towing and roadside assistance costs in Mississauga and authorized GTA areas. Call or text 24/7 for an upfront quote."
+HEADING = "Towing and Roadside Assistance Pricing"
 STYLESHEET = "css/roadside-pricing.css"
 STYLE = f'<link rel="stylesheet" href="/{STYLESHEET}">\n'
 SERVICES = {
@@ -35,16 +35,32 @@ DETAILS = {
         "Excludes puncture repair, damaged wheels and seized hardware.",
     ),
 }
-OFFER_SCOPE = (
-    '<aside class="commercial-scope" aria-label="Fixed-price eligibility">'
-    '<p><strong>Fixed-price offers are for Mississauga pickups only.</strong> '
-    'Monday–Friday, 9 a.m.–4 p.m. Eastern, excluding Ontario public holidays. '
-    'The pickup must be safe and no more than 5 kilometres by road from an available ABR vehicle.</p>'
-    '<p><strong>Dispatch is available 24/7.</strong> '
-    'Request an upfront quote outside offer hours, outside these pickup conditions '
-    'or elsewhere in our authorized GTA service area.</p></aside>'
+ROADSIDE_PAGE = "/services/roadside-assistance.html"
+RECOVERY_PAGE = "/services/accident-recovery.html"
+TRANSPORT_PAGE = "/services/vehicle-transport.html"
+CONTACT_PAGE = "/contact.html"
+QUOTE_SERVICES = (
+    ("local-towing", "Local car towing", "/towing-mississauga.html", "Share both addresses, vehicle type, and whether it rolls and steers. Route and loading affect the quote."),
+    ("emergency-towing", "Emergency towing", "/services/emergency-towing.html", "Provide a safe pickup point, vehicle condition and destination. Dispatch confirms access and availability."),
+    ("long-distance-towing", "Long-distance towing", TRANSPORT_PAGE, "Provide pickup and drop-off addresses, vehicle condition and the requested date."),
+    ("flatbed-towing", "Flatbed towing", TRANSPORT_PAGE, "Tell dispatch the vehicle type and loading needs. Equipment and availability are confirmed for the job."),
+    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE, "Ask about availability. Confirm fuel type, quantity, safe access and whether fuel is included in the total."),
+    ("tire-repair", "Flat tire assessment or tire repair", ROADSIDE_PAGE, "Describe the damage and tell us if you have a usable spare. Dispatch confirms the safe options."),
+    ("motorcycle-towing", "Motorcycle towing", TRANSPORT_PAGE, "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
+    ("underground-towing", "Underground garage towing", "/towing-mississauga.html", "Share the lowest posted clearance, entrance, level and stall. Dispatch checks access before accepting."),
+    ("winch-out", "Winch-out and vehicle recovery", RECOVERY_PAGE, "Send a pin and describe the surface, access and vehicle position. Equipment and recovery scope affect the quote."),
+    ("accident-recovery", "Accident recovery", RECOVERY_PAGE, "Confirm the scene is safe and share any instructions from police or the collision reporting centre."),
+    ("vehicle-transport", "Scheduled vehicle transportation", TRANSPORT_PAGE, "Share both addresses, pickup instructions, timing and whether the vehicle runs."),
+    ("commercial-towing", "Commercial and specialized towing enquiries", CONTACT_PAGE, "Provide the vehicle weight, dimensions and situation so dispatch can confirm equipment and availability."),
+    ("junk-removal", "Junk car removal enquiries", CONTACT_PAGE, "Share the vehicle condition and site access. Confirm collection and operator availability with dispatch."),
+    ("scrap-removal", "Scrap car removal enquiries", CONTACT_PAGE, "Share the year, make, model and pickup location so dispatch can assess the request."),
 )
-TAX_TREATMENTS = ("hst-extra", "hst-included", "no-hst")
+QUOTE_POLICY = (
+    "Call or text with your pickup, vehicle and the help you need. We confirm availability and the complete quote, "
+    "including applicable tax, before you approve dispatch. If the scope changes, we ask for approval of the "
+    "revised price before extra work begins."
+)
+TAX_TREATMENTS = ("hst-extra", "no-hst")
 
 
 def iso_date(value):
@@ -75,6 +91,11 @@ def load(root, preview):
         raise ValueError("HST treatment requires verified Ontario registration, rate and effective date")
     if not data["offers"]:
         raise ValueError("Commercial publication requires at least one approved offer")
+    scope = data.get("offer_scope")
+    if (not isinstance(scope, dict) or scope.get("owner_verified") is not True
+            or not all(isinstance(scope.get(key), str) and scope[key].strip()
+                       for key in ("area", "availability", "included_travel"))):
+        raise ValueError("Starting prices require verified geography, availability and included travel")
     offers = {}
     for offer in data["offers"]:
         if not isinstance(offer, dict) or set(offer) != {"service", "price_cents"}:
@@ -83,13 +104,52 @@ def load(root, preview):
         amount = offer["price_cents"]
         if key not in SERVICES or key in offers or type(amount) is not int or amount <= 0:
             raise ValueError("Invalid or duplicate approved offer")
-        offers[key] = {**offer, "tax_treatment": tax["treatment"]}
+        offers[key] = {**offer, "tax_treatment": tax["treatment"], "scope": scope}
     return offers
+
+
+def catalogue_release(root, preview):
+    value = json.loads((root / CONFIG).read_text(encoding="utf-8")).get("catalogue_release_on")
+    return None if preview or value is None else iso_date(value)
+
+
+def quote_entries(offers):
+    roadside = (
+        (key, name, path, " ".join(DETAILS[key]))
+        for key, (name, path) in SERVICES.items() if key not in offers
+    )
+    return [*roadside, *QUOTE_SERVICES]
+
+
+def catalogue_schema(domain, offers):
+    entries = [(key, SERVICES[key][0]) for key in SERVICES if key in offers]
+    entries.extend((key, name) for key, name, _, _ in quote_entries(offers))
+    return {
+        "@type": "ItemList", "@id": domain + PATH + "#service-catalogue",
+        "name": "Towing and roadside quote catalogue",
+        "itemListElement": [
+            {"@type": "ListItem", "position": position, "name": name, "url": domain + PATH + "#" + key}
+            for position, (key, name) in enumerate(entries, 1)
+        ],
+    }
 
 
 def cad(cents):
     dollars, remainder = divmod(cents, 100)
     return f"${dollars:,}" + (f".{remainder:02d}" if remainder else "")
+
+
+def offer_scope(offers):
+    terms = next(iter(offers.values()))["scope"]
+    return (
+        '<aside class="commercial-scope" aria-label="Starting-price eligibility and quotes">'
+        f'<p><strong>Eligible pickups.</strong> {escape(terms["area"])} {escape(terms["included_travel"])}</p>'
+        f'<p><strong>Dispatch is available 24/7.</strong> {escape(terms["availability"])}</p>'
+        '<p><strong>Know your total before dispatch.</strong> A qualifying job can be booked at the starting price. '
+        'Any equipment or additional work needed will be included in the complete quote. '
+        'We confirm the complete price, including applicable tax, and get your approval before dispatch. '
+        'If the job changes, we get your approval for the revised total before doing any additional work.</p></aside>'
+    )
 
 
 def card(key, offer):
@@ -98,85 +158,99 @@ def card(key, offer):
     cents = offer["price_cents"]
     treatment = offer["tax_treatment"]
     tax_label = {
-        "hst-extra": f"With 13% Ontario HST: {cad(cents + (cents * 13 + 50) // 100)} CAD.",
-        "hst-included": "Price includes Ontario HST.",
+        "hst-extra": f"Before HST. Starting total with 13% Ontario HST: {cad(cents + (cents * 13 + 50) // 100)} CAD.",
         "no-hst": "No HST charged.",
     }[treatment]
     return (
-        f'<article class="card commercial-card"><h3><a href="{path}">{escape(name)}</a></h3>'
-        f'<p class="commercial-amount"><strong>{cad(cents)}</strong> CAD</p>'
-        f'<p class="commercial-tax">{tax_label} No additional dispatch or mileage fee for a qualifying job.</p>'
+        f'<article class="card commercial-card" id="{key}"><h3><a href="{path}">{escape(name)}</a></h3>'
+        f'<p class="commercial-amount">From <strong>{cad(cents)}</strong> CAD</p>'
+        f'<p class="commercial-tax">{tax_label}</p>'
         f'<p>{escape(inclusions)}</p>'
-        f'<p><strong>Eligibility</strong> {escape(eligibility)}</p></article>'
+        f'<p><strong>To qualify</strong> {escape(eligibility)}</p></article>'
     )
 
 
 def content(offers, call_button, text_button, rates_link):
     cards = "".join(card(key, offers[key]) for key in SERVICES if key in offers)
-    quote_options = [(name, path) for key, (name, path) in SERVICES.items() if key not in offers]
-    quote_options.extend([
-        ("Basic local towing", "/towing-mississauga.html"),
-        ("Fuel delivery enquiries", "/services/roadside-assistance.html"),
-        ("Emergency towing", "/services/emergency-towing.html"),
-        ("Accident recovery", "/services/accident-recovery.html"),
-    ])
-    quote_links = "".join(f'<li><a href="{path}">{escape(name)}</a></li>' for name, path in quote_options)
+    offers_section = f"""
+<section class="section soft" aria-labelledby="commercial-offers"><div class="wrap">
+  <h2 id="commercial-offers">Prices for eligible roadside assistance services</h2>
+  {offer_scope(offers)}
+  <div class="commercial-grid">{cards}</div>
+</div></section>""" if cards else ""
+    quote_cards = "".join(
+        f'<article class="card commercial-card" id="{key}"><h3><a href="{path}">{escape(name)}</a></h3>'
+        f'<p><strong>By quote</strong> · {escape(detail)}</p></article>'
+        for key, name, path, detail in quote_entries(offers)
+    )
     return f"""
 <section class="section commercial-hero"><div class="wrap">
   <p class="commercial-kicker">Mississauga and authorized GTA locations</p>
   <h1>{escape(HEADING)}</h1>
-  <p>Get an upfront quote for your pickup, vehicle and destination. For listed offers, dispatch checks eligibility and confirms your total before you agree.</p>
+  <p><strong>Dispatch is available 24/7, including holidays.</strong> {QUOTE_POLICY}</p>
   <div class="btn-row">{call_button}{text_button}</div>
 </div></section>
-<section class="section soft" aria-labelledby="commercial-offers"><div class="wrap">
-  <h2 id="commercial-offers">Prices for eligible roadside assistance services</h2>
-  {OFFER_SCOPE}
-  <div class="commercial-grid">{cards}</div>
+{offers_section}
+<section class="section soft" aria-labelledby="commercial-quotes"><div class="wrap">
+  <h2 id="commercial-quotes">Compare services by quote</h2>
+  <p>Start with what happened. The distance, vehicle, access and equipment determine the complete quote.</p>
+  <div class="commercial-grid">{quote_cards}</div>
 </div></section>
-<section class="section" aria-labelledby="commercial-quotes"><div class="wrap commercial-details">
+<section class="section" aria-labelledby="commercial-faq"><div class="wrap commercial-details">
   <div>
-    <h2 id="commercial-quotes">Services priced by quote</h2>
-    <p>Ask for an upfront quote for flatbed, motorcycle and underground towing, winch-out or longer-distance transport. Share any clearance, wheel or access issues up front.</p>
-    <ul>{quote_links}</ul>
+    <h2 id="commercial-faq">Pricing questions</h2>
+    <h3>How much does a tow cost in Mississauga?</h3>
+    <p>Send the pickup and destination along with the vehicle type and condition. Dispatch will confirm the total before you approve the tow.</p>
+    <h3>How do I compare quotes?</h3>
+    <p>Give each provider the same route and vehicle details, then compare complete totals for the same work, including equipment, mileage and applicable tax.</p>
+    <h3>What if I only need roadside help?</h3>
+    <p>Tell dispatch if you need a jump-start, lockout help or a spare tire change. We can check whether roadside assistance is appropriate for your vehicle and location.</p>
+    <h3>Where can I request service?</h3>
+    <p>Check our <a href="/service-areas.html">Mississauga and GTA service areas</a>, then contact dispatch to confirm your pickup.</p>
   </div>
   <div class="commercial-disclosure">
     <h2>Ontario maximum rates</h2>
-    <p>Ontario's published maximum rates are regulatory limits. The listed offers and the quote for your job describe what you'd pay.</p>
+    <p>Ontario maximum rates set regulatory limits. Your confirmed quote gives the price for your job.</p>
     <p><a href="{rates_link}">Read our Ontario maximum rates, operator certificate and consent information</a></p>
   </div>
 </div></section>
 """
 
 
-def apply(root, offers, call_button, text_button):
-    if not offers:
-        return
-    placements = {"/": [key for key in SERVICES if key in offers],
-                  "/towing-mississauga.html": []}
+def apply(root, offers, call_button, text_button, release):
+    placements = dict.fromkeys((
+        "/", "/towing-mississauga.html", "/service-areas.html", "/services/",
+        "/services/emergency-towing.html", ROADSIDE_PAGE, RECOVERY_PAGE,
+        TRANSPORT_PAGE, *(path for _, path in SERVICES.values()),
+    ), ())
+    placements["/"] = tuple(key for key in SERVICES if key in offers)
     for key in offers:
         placements[SERVICES[key][1]] = [key]
     changed = set()
     for path, keys in placements.items():
-        target = root / ("index.html" if path == "/" else path.lstrip("/"))
+        target = root / (path.lstrip("/") + "index.html" if path.endswith("/") else path.lstrip("/"))
         page = target.read_text(encoding="utf-8")
         anchor = '<section class="section soft" id="reviews">' if path == "/" else "</main>"
         if page.count(anchor) != 1:
             raise ValueError(f"Offer placement is unavailable at {path}")
-        title = escape(HEADING) if path == "/" else "Pricing for eligible jobs"
+        title = "Towing and roadside pricing" if path == "/" else "Upfront pricing and quotes"
         cards = "".join(card(key, offers[key]) for key in keys)
         grid = f'<div class="commercial-grid">{cards}</div>' if cards else ""
+        details = (
+            f'{offer_scope(offers)}{grid}<div class="btn-row">{call_button}{text_button}</div>'
+            if cards else '<p>Compare what affects the price. Dispatch confirms the complete quote before you approve the job.</p>'
+        )
         section = (
             '<section class="section" aria-labelledby="commercial-pricing"><div class="wrap">'
             f'<h2 id="commercial-pricing">{title}</h2>'
-            f'{OFFER_SCOPE}'
-            f'{grid}<p><a href="{PATH}">View service prices and eligibility</a></p>'
-            f'<div class="btn-row">{call_button}{text_button}</div>'
+            f'{details}<p><a href="{PATH}">See towing and roadside pricing</a></p>'
             '</div></section>\n'
         )
-        target.write_text(page.replace("</head>", STYLE + "</head>", 1).replace(anchor, section + anchor, 1), encoding="utf-8")
+        if cards:
+            page = page.replace("</head>", STYLE + "</head>", 1)
+        target.write_text(page.replace(anchor, section + anchor, 1), encoding="utf-8")
         changed.add(path)
     sitemap = root / "sitemap.xml"
-    release = json.loads((root / CONFIG).read_text(encoding="utf-8"))["release_on"]
     xml = sitemap.read_text(encoding="utf-8")
     sitemap.write_text(re.sub(
         r"(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)([^<]+)",

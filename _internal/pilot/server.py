@@ -11,7 +11,7 @@ from pathlib import Path
 import secrets
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
-from model import Conflict, connect, dashboard, local_day, normalize, save_job, save_traffic, validate_settings
+from model import SERVICE_NAMES, SOURCES, Conflict, connect, dashboard, local_day, normalize, save_job, save_traffic, validate_settings
 
 HERE = Path(__file__).resolve().parent
 ASSETS = {"/": ("index.html","text/html; charset=utf-8"), "/pilot.css": ("pilot.css","text/css; charset=utf-8"),
@@ -67,7 +67,8 @@ class Handler(BaseHTTPRequestHandler):
             filename,kind = ASSETS[url.path]
             return self.reply(200,(HERE / filename).read_bytes(),kind)
         if url.path == "/internal/setup" and not url.query:
-            return self.json_reply(200,{"token":self.server.csrf,"day":local_day(),"periods":self.server.settings["periods"]})
+            return self.json_reply(200,{"token":self.server.csrf,"day":local_day(),"periods":self.server.settings["periods"],
+                                        "service_names":SERVICE_NAMES,"sources":SOURCES})
         if url.path == "/internal/dashboard":
             try:
                 query = parse_qs(url.query, max_num_fields=4, strict_parsing=True)
