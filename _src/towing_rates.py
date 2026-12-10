@@ -13,7 +13,7 @@ RECORD = "https://www.clientinformation.mto.gov.on.ca/tssea/view-rates/TO/230263
 CONSENT = "https://www.ontario.ca/page/know-your-rights-when-getting-tow"
 TOWING_RULES = "https://www.ontario.ca/laws/regulation/230167"
 RATE_RULES = "https://www.ontario.ca/laws/regulation/230162"
-TITLE = "Towing Rates & Pricing | ABR Pro Towing"
+TITLE = "Towing Rates & Pricing | ABR PRO Towing - Roadside Assistance"
 DESCRIPTION = "View the Ontario maximum-rate disclosure and request an upfront towing or roadside assistance quote in Mississauga and authorized GTA locations."
 FOOTER_LINK = '<li><a href="/towing-rates.html">Ontario Operator Information &amp; Maximum Rates</a></li>'
 QUOTE_ITEMS = (

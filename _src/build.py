@@ -20,13 +20,13 @@ import towing_rates
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20261203"
+CSS_VERSION = "20261210"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
     "/services/roadside-assistance.html", "/services/accident-recovery.html", "/service-areas.html",
 ), "2026-12-03"))
-PAGE_UPDATED.update({"/": "2026-12-05", "/towing-mississauga.html": "2026-12-06", "/privacy.html": "2026-12-06"})
+PAGE_UPDATED.update({"/": "2026-12-10", "/towing-mississauga.html": "2026-12-06", "/privacy.html": "2026-12-06"})
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(Path(ROOT))
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -39,6 +39,7 @@ if RATES_RELEASED:
     PAGE_UPDATED[towing_rates.PATH] = RATES_CONFIG["publication"]["release_on"]
 
 NAME = S["name"]
+BRAND_NAME, BRAND_SEPARATOR, BRAND_DETAIL = NAME.partition(" - ")
 DOMAIN = S["domain"].rstrip("/")
 TEL = "tel:" + S["phone_e164"]
 SMS = "sms:" + S["phone_e164"]
@@ -89,6 +90,8 @@ def icon(name, cls="icon"):
 
 
 LOGO_SVG = '<img class="brand-logo" src="/img/abr-pro-logo.webp" width="56" height="56" alt="">'
+BRAND_LABEL = f'<span>{e(BRAND_NAME)}<small>{e(BRAND_SEPARATOR + BRAND_DETAIL)}</small></span>' if BRAND_DETAIL else e(NAME)
+
 
 GOOGLE_G = (
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
@@ -327,7 +330,7 @@ def posts_section():
     return f"""
 <section class="section soft" id="updates">
   <div class="wrap">
-    <div class="section-head center"><span class="kicker">Latest updates</span><h2>News from ABR Pro Towing</h2></div>
+    <div class="section-head center"><span class="kicker">Latest updates</span><h2>News from ABR PRO Towing - Roadside Assistance</h2></div>
     <div class="grid grid-3">{cards}</div>
   </div>
 </section>"""
@@ -503,7 +506,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <div class="topline" role="region" aria-label="Service coverage"><div class="wrap"><span>24/7 dispatch · {CITY} &amp; GTA</span><a class="hide-s" href="{TEL}">Call {PHONE}</a></div></div>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="{e(NAME)} — home">{LOGO_SVG}<span>ABR <b>Pro Towing</b></span></a>
+    <a class="brand" href="/" aria-label="{e(NAME)} — home">{LOGO_SVG}{BRAND_LABEL}</a>
     <nav class="nav" id="nav" aria-label="Main">{nav}</nav>
     <a class="btn btn-call header-call" href="{TEL}">{icon("phone")}<span class="num">{PHONE}</span><span class="sr-only">Call us</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu">{icon("menu")}</button>
@@ -517,7 +520,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="brand" href="/">{LOGO_SVG}<span>ABR <b>Pro Towing</b></span></a>
+        <a class="brand" href="/">{LOGO_SVG}{BRAND_LABEL}</a>
         <p style="margin-top:1rem">Towing and roadside assistance in {CITY} and authorized GTA locations.</p>
         <a class="footer-phone" href="{TEL}">{PHONE}</a>
         <ul>
@@ -566,7 +569,7 @@ HOME_FAQ = [
     ("How fast can a tow truck get to me in Mississauga?",
      "We dispatch as soon as you call and give you an honest arrival time on the phone based on where you are, traffic and the time of day. Restricted towing zones are excluded. Call 911 if there is immediate danger."),
     ("How can I compare cheap towing quotes in Mississauga and the GTA?",
-     "Looking for affordable towing in Mississauga or the GTA? Compare the total quoted price, towing distance, vehicle type, equipment requirements and applicable charges. Call or text ABR Pro Towing for a competitive upfront quote based on your pickup location, vehicle condition and destination. We'll explain what is included before dispatch and identify any work requiring an on-site assessment."),
+     "Looking for affordable towing in Mississauga or the GTA? Compare the total quoted price, towing distance, vehicle type, equipment requirements and applicable charges. Call or text ABR PRO Towing - Roadside Assistance for a competitive upfront quote based on your pickup location, vehicle condition and destination. We'll explain what is included before dispatch and identify any work requiring an on-site assessment."),
     ("Are you really open 24 hours?",
      f"Yes. {NAME} answers calls 24 hours a day, 7 days a week, including nights, weekends and holidays."),
     ("Can you tow my car to my own mechanic or body shop?",
@@ -585,6 +588,7 @@ home_body = f"""
       <h1>24/7 Towing &amp; Roadside Assistance in <em>Mississauga</em></h1>
       <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
       <div class="btn-row">{call_btn("btn btn-call btn-lg")}{text_btn("btn btn-ghost btn-lg", "Text your location")}</div>
+      {f'<p class="hero-review-link"><a href="{e(GBP or GBP_SHARE)}">Read our Google reviews</a></p>' if GBP or GBP_SHARE else ""}
       <ul class="ticks">
         <li>{icon("clock")}Dispatch 24/7, including holidays</li>
         <li>{icon("pin")}Local {CITY} towing company</li>
@@ -666,7 +670,7 @@ home_body = f"""
 </section>
 """
 add("/", "index.html", layout(
-    "/", f"24/7 Towing & Roadside Assistance Mississauga & GTA | {NAME}",
+    "/", NAME,
     f"24/7 towing and roadside assistance in Mississauga and authorized GTA locations. Call or text {PHONE} for emergency towing, roadside help and an upfront quote.",
     home_body, schema=[faq_schema(HOME_FAQ)], active=None), priority="1.0")
 
@@ -946,7 +950,7 @@ GTA_CITY_PAGES = {
     "Etobicoke": (
         "AdministrativeArea",
         "Need towing or roadside assistance in Etobicoke? Call or text with the pickup entrance, vehicle details and destination for an upfront quote.",
-        "ABR Pro Towing provides towing and roadside assistance in Etobicoke. Call or text dispatch 24/7 and tell us which street or driveway gives access to your vehicle.",
+        "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Etobicoke. Call or text dispatch 24/7 and tell us which street or driveway gives access to your vehicle.",
         (
             ("Share the vehicle entrance, especially at condos",
              "Near Humber Bay or Mimico, a building address can lead to the lobby while the vehicle is in a garage off another street. Send the driveway or entrance pin, parking level and stall. If the gate needs concierge access, tell dispatch who can open it."),
@@ -957,7 +961,7 @@ GTA_CITY_PAGES = {
     "Oakville": (
         "City",
         "Need roadside assistance or a tow in Oakville? Call or text with your pickup location and destination for availability and an upfront quote.",
-        "ABR Pro Towing provides towing and roadside assistance in Oakville. Call or text dispatch 24/7 and tell us whether you need help now or are planning a vehicle move.",
+        "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Oakville. Call or text dispatch 24/7 and tell us whether you need help now or are planning a vehicle move.",
         (
             ("Identify the driveway and unit around Speers Road",
              "At a business park or dealership with several entrances, share the unit or service department and mark the driveway used for vehicle access. Tell dispatch where the vehicle is parked and whether there is room to load it."),
@@ -1093,7 +1097,7 @@ add("/about.html", "about.html", layout(
 
 # ---------- Contact
 trail = [("Home", "/"), ("Contact", "/contact.html")]
-contact_body = page_hero(trail, "Contact ABR Pro Towing",
+contact_body = page_hero(trail, "Contact ABR PRO Towing - Roadside Assistance",
                          f"Need a tow right now? Call — we answer 24/7. For quotes and planned transports, use the form.") + f"""
 <section class="section">
   <div class="wrap split">
@@ -1128,7 +1132,7 @@ ty_body = f"""
   <div class="btn-row" style="justify-content:center;margin-top:1.5rem">{call_btn("btn btn-call btn-lg")}<a class="btn btn-outline btn-lg" href="/">Back to home</a></div>
 </div></section>"""
 add("/thank-you.html", "thank-you.html", layout("/thank-you.html", f"Request received | {NAME}",
-    "Thanks for contacting ABR Pro Towing.", ty_body, noindex=True), sitemap=False)
+    "Thanks for contacting ABR PRO Towing - Roadside Assistance.", ty_body, noindex=True), sitemap=False)
 
 privacy_body = page_hero([("Home", "/"), ("Privacy", "/privacy.html")], "Privacy note", "How we handle the information you send us.", buttons=False) + f"""
 <section class="section"><div class="wrap narrow prose">
@@ -1170,8 +1174,8 @@ REDIRECTS = {"service.html": "/services/", "booking.html": "/contact.html", "tea
 # Centralized GTA copy updates shared by all generated pages.
 GTA_COPY = dict([
   [
-    "Need a tow on a local street or in a parking lot near Square One? ABR Pro Towing sends a tow truck to you — day or night. One call gets you a clear price and an honest arrival time.",
-    "Looking for a tow truck near you in Mississauga or across the Greater Toronto Area (GTA)? ABR Pro Towing provides 24/7 emergency towing and roadside assistance in authorized locations. Call or text for an upfront quote and an estimated arrival time."
+    "Need a tow on a local street or in a parking lot near Square One? ABR PRO Towing - Roadside Assistance sends a tow truck to you — day or night. One call gets you a clear price and an honest arrival time.",
+    "Looking for a tow truck near you in Mississauga or across the Greater Toronto Area (GTA)? ABR PRO Towing - Roadside Assistance provides 24/7 emergency towing and roadside assistance in authorized locations. Call or text for an upfront quote and an estimated arrival time."
   ],
   [
     "We're based in Mississauga, so we know the roads — Hurontario, Dundas, Eglinton and the busy plazas and condo garages around City Centre. Call to confirm access and availability.",
@@ -1186,8 +1190,8 @@ GTA_COPY = dict([
     "24/7 towing and roadside assistance in Mississauga and across the GTA. Emergency tow trucks, battery boosts, lockouts and upfront quotes. Call (647) 892-5167."
   ],
   [
-    "ABR Pro Towing provides 24/7 towing and roadside assistance in Mississauga, Brampton, Oakville, Etobicoke, Milton, Toronto.",
-    "ABR Pro Towing provides 24/7 towing and roadside assistance in Mississauga and across the GTA, including Brampton, Oakville, Etobicoke, Milton and Toronto."
+    "ABR PRO Towing - Roadside Assistance provides 24/7 towing and roadside assistance in Mississauga, Brampton, Oakville, Etobicoke, Milton, Toronto.",
+    "ABR PRO Towing - Roadside Assistance provides 24/7 towing and roadside assistance in Mississauga and across the GTA, including Brampton, Oakville, Etobicoke, Milton and Toronto."
   ],
   [
     "We're based in Mississauga and cover Mississauga neighbourhoods plus Brampton, Oakville, Etobicoke, Milton and Toronto.",
@@ -1202,16 +1206,16 @@ GTA_COPY = dict([
     "24/7 towing and roadside assistance serving Mississauga and across the Greater Toronto Area (GTA), Ontario."
   ],
   [
-    "ABR Pro Towing is a 24/7 towing and roadside assistance company based in Mississauga, Ontario, Canada.",
-    "ABR Pro Towing is a 24/7 towing and roadside assistance company serving Mississauga and across the Greater Toronto Area (GTA), Ontario, Canada."
+    "ABR PRO Towing - Roadside Assistance is a 24/7 towing and roadside assistance company based in Mississauga, Ontario, Canada.",
+    "ABR PRO Towing - Roadside Assistance is a 24/7 towing and roadside assistance company serving Mississauga and across the Greater Toronto Area (GTA), Ontario, Canada."
   ],
   [
     "Based in Mississauga, we tow and help drivers across Peel, Halton and the west GTA — 24/7.",
     "We provide towing and roadside assistance across the Greater Toronto Area (GTA), including Mississauga, Peel, Halton, Toronto, York and Durham. Call with your location to confirm dispatch availability in authorized areas."
   ],
   [
-    "ABR Pro Towing is a towing and roadside assistance company based in Mississauga, Ontario.",
-    "ABR Pro Towing provides towing and roadside assistance in Mississauga and across the Greater Toronto Area (GTA), Ontario."
+    "ABR PRO Towing - Roadside Assistance is a towing and roadside assistance company based in Mississauga, Ontario.",
+    "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Mississauga and across the Greater Toronto Area (GTA), Ontario."
   ],
   [
     "Mississauga and nearby communities including Brampton, Oakville, Etobicoke and more.",
@@ -1230,12 +1234,12 @@ GTA_COPY = dict([
     "\"areaServed\": [\n    {\n     \"@type\": \"Place\",\n     \"name\": \"Greater Toronto Area, Ontario, Canada\"\n    },\n    {\n     \"@type\": \"City\",\n     \"name\": \"Mississauga, ON\""
   ],
   [
-    "Roadside Assistance Mississauga: Boost &amp; Lockout | ABR Pro Towing",
-    "Roadside Assistance Mississauga &amp; GTA | ABR Pro Towing"
+    "Roadside Assistance Mississauga: Boost &amp; Lockout | ABR PRO Towing - Roadside Assistance",
+    "Roadside Assistance Mississauga &amp; GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
-    "Roadside Assistance Mississauga: Boost & Lockout | ABR Pro Towing",
-    "Roadside Assistance Mississauga & GTA | ABR Pro Towing"
+    "Roadside Assistance Mississauga: Boost & Lockout | ABR PRO Towing - Roadside Assistance",
+    "Roadside Assistance Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "Real reviews from drivers we've helped in Mississauga and nearby,",
@@ -1246,8 +1250,8 @@ GTA_COPY = dict([
     "We serve drivers in Mississauga and across the GTA, subject to location and dispatch availability."
   ],
   [
-    "Service Areas: Mississauga, Brampton, Oakville | ABR Pro Towing",
-    "Towing Service Areas: Mississauga & Greater Toronto Area | ABR Pro Towing"
+    "Service Areas: Mississauga, Brampton, Oakville | ABR PRO Towing - Roadside Assistance",
+    "Towing Service Areas: Mississauga & Greater Toronto Area | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "24/7 towing and roadside assistance company in Mississauga, ON.",
@@ -1266,20 +1270,20 @@ GTA_COPY = dict([
     "24/7 towing and roadside assistance in Mississauga and across the Greater Toronto Area (GTA), Ontario:"
   ],
   [
-    "Accident Towing &amp; Recovery Mississauga | ABR Pro Towing",
-    "Accident Towing Mississauga &amp; GTA | ABR Pro Towing"
+    "Accident Towing &amp; Recovery Mississauga | ABR PRO Towing - Roadside Assistance",
+    "Accident Towing Mississauga &amp; GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "A local Mississauga towing and roadside assistance company,",
     "A towing and roadside assistance company serving Mississauga and the GTA,"
   ],
   [
-    "24/7 Towing Mississauga | ABR Pro Towing | (647) 892-5167",
-    "24/7 Towing Mississauga & GTA | ABR Pro Towing"
+    "24/7 Towing Mississauga | ABR PRO Towing - Roadside Assistance | (647) 892-5167",
+    "24/7 Towing Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
-    "Car Transport &amp; Long-Distance Towing | ABR Pro Towing",
-    "GTA Car Transport &amp; Long-Distance Towing | ABR Pro Towing"
+    "Car Transport &amp; Long-Distance Towing | ABR PRO Towing - Roadside Assistance",
+    "GTA Car Transport &amp; Long-Distance Towing | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "within authorized areas in Mississauga and nearby cities.",
@@ -1287,23 +1291,23 @@ GTA_COPY = dict([
   ],
   [
     "Contact Us | 24/7 Tow Truck Mississauga | (647) 892-5167",
-    "Contact | 24/7 Tow Truck Mississauga & GTA | ABR Pro Towing"
+    "Contact | 24/7 Tow Truck Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
-    "Accident Towing & Recovery Mississauga | ABR Pro Towing",
-    "Accident Towing Mississauga & GTA | ABR Pro Towing"
+    "Accident Towing & Recovery Mississauga | ABR PRO Towing - Roadside Assistance",
+    "Accident Towing Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
-    "About ABR Pro Towing | Local Mississauga Towing Company",
-    "About ABR Pro Towing | Mississauga & GTA Towing"
+    "About ABR PRO Towing - Roadside Assistance | Local Mississauga Towing Company",
+    "About ABR PRO Towing - Roadside Assistance | Mississauga & GTA Towing"
   ],
   [
-    "Car Transport & Long-Distance Towing | ABR Pro Towing",
-    "GTA Car Transport & Long-Distance Towing | ABR Pro Towing"
+    "Car Transport & Long-Distance Towing | ABR PRO Towing - Roadside Assistance",
+    "GTA Car Transport & Long-Distance Towing | ABR PRO Towing - Roadside Assistance"
   ],
   [
-    "24/7 Emergency Towing Mississauga | ABR Pro Towing",
-    "24/7 Emergency Towing Mississauga & GTA | ABR Pro Towing"
+    "24/7 Emergency Towing Mississauga | ABR PRO Towing - Roadside Assistance",
+    "24/7 Emergency Towing Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "How fast can a tow truck get to me in Mississauga?",
@@ -1326,12 +1330,12 @@ GTA_COPY = dict([
     "Towing &amp; Roadside Services in Mississauga and the GTA"
   ],
   [
-    "Reviews | ABR Pro Towing — Mississauga Towing",
-    "Reviews | ABR Pro Towing — Mississauga & GTA"
+    "Reviews | ABR PRO Towing - Roadside Assistance — Mississauga Towing",
+    "Reviews | ABR PRO Towing - Roadside Assistance — Mississauga & GTA"
   ],
   [
-    "Towing Services Mississauga | ABR Pro Towing",
-    "Towing Services Mississauga & GTA | ABR Pro Towing"
+    "Towing Services Mississauga | ABR PRO Towing - Roadside Assistance",
+    "Towing Services Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
   ],
   [
     "Need a tow right now? Call — we answer 24/7.",

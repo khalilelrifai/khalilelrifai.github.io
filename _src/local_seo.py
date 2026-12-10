@@ -23,7 +23,7 @@ def one(s, a, b):
     return s.replace(a, b, 1)
 
 def render(base, d):
-    old_title = "Roadside Assistance Mississauga &amp; GTA | ABR Pro Towing"
+    old_title = "Roadside Assistance Mississauga &amp; GTA | ABR PRO Towing - Roadside Assistance"
     old_desc = "Roadside assistance in Mississauga and the GTA. Call or text (647) 892-5167 any time to check availability for battery boosts, lockouts or tire changes."
     old_url = DOMAIN + "/services/roadside-assistance.html"
     url = DOMAIN + path(d)
@@ -49,7 +49,7 @@ def render(base, d):
     a = h.index("<h2>Battery boost (jump start)</h2>")
     z = h.index('    </div>\n    <aside class="aside-stack">', a)
     content = f'<p>{e(d["intro"])}</p>\n' + "\n".join(f'<h2>{e(q)}</h2>\n<p>{e(a)}</p>' for q,a in d["sections"])
-    content += '\n<h2>Service area and quotes</h2>\n<p>ABR Pro Towing serves Mississauga and the GTA in authorized locations. Restricted towing zones are excluded. Call <a href="tel:+16478925167">(647) 892-5167</a> for a quote and an estimated arrival time. See our <a href="/service-areas.html">service areas</a> and <a href="/reviews.html">Google reviews</a>.</p>\n'
+    content += '\n<h2>Service area and quotes</h2>\n<p>ABR PRO Towing - Roadside Assistance serves Mississauga and the GTA in authorized locations. Restricted towing zones are excluded. Call <a href="tel:+16478925167">(647) 892-5167</a> for a quote and an estimated arrival time. See our <a href="/service-areas.html">service areas</a> and <a href="/reviews.html">Google reviews</a>.</p>\n'
     content += "<p>If towing is needed, read <a href=\"https://www.ontario.ca/page/know-your-rights-when-getting-tow\">Ontario's towing consumer rights</a> before authorizing the tow.</p>\n<h2>Frequently asked questions</h2>\n"
     content += '<div class="faq">' + "".join(f'<details><summary>{e(q)}</summary><div><p>{e(a)}</p></div></details>' for q,a in d["faq"]) + '</div>\n<h2>More roadside assistance services</h2>\n' + LINKS + "\n"
     return h[:a] + content + h[z:]

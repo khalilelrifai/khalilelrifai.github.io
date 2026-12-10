@@ -8,7 +8,7 @@ import re
 
 CONFIG = "_src/commercial_offers.json"
 PATH = "/pricing.html"
-TITLE = "Towing & Roadside Assistance Pricing | Mississauga & GTA | ABR Pro Towing"
+TITLE = "Towing & Roadside Assistance Pricing | Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
 DESCRIPTION = "Compare what affects towing and roadside assistance costs in Mississauga and authorized GTA areas. Call or text 24/7 for an upfront quote."
 HEADING = "Towing and Roadside Assistance Pricing"
 STYLESHEET = "css/roadside-pricing.css"
