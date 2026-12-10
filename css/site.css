@@ -115,6 +115,8 @@ ul { padding-left: 1.2em; }
 .eyebrow .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 4px rgba(61, 220, 132, .2); }
 .lead { font-size: 1.18rem; color: #c9cdd3; max-width: 40em; }
 .hero .btn-row { margin: 1.6rem 0 1.4rem; }
+.hero-review-link { margin: -.5rem 0 1.15rem; }
+.hero-review-link a { color: var(--white); text-underline-offset: .2em; }
 .ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 @media (min-width: 600px) { .ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ticks li { display: flex; gap: .55rem; align-items: flex-start; font-weight: 600; color: #e1e4e8; }
