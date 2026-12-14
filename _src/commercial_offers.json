@@ -1,7 +1,46 @@
 {
   "catalogue_release_on": "2026-12-07",
-  "publication_enabled": false,
-  "release_on": null,
-  "tax": null,
-  "offers": []
+  "publication_enabled": true,
+  "release_on": "2026-12-14",
+  "tax": {
+    "treatment": "if-applicable",
+    "owner_confirmed_on": "2026-12-14",
+    "owner_authorized": true
+  },
+  "offers": [
+    {
+      "service": "battery-boost",
+      "price_cents": 5400
+    },
+    {
+      "service": "car-lockout",
+      "price_cents": 5400
+    },
+    {
+      "service": "spare-tire",
+      "price_cents": 5400
+    },
+    {
+      "service": "fuel-delivery",
+      "price_cents": 5400,
+      "fuel_at_cost": true
+    }
+  ],
+  "offer_scope": {
+    "owner_verified": true,
+    "area": "All nine service areas.",
+    "availability": "Available 24/7.",
+    "included_travel": "Dispatch and travel included.",
+    "eligible_cities": [
+      "Mississauga",
+      "Brampton",
+      "Oakville",
+      "Etobicoke",
+      "Milton",
+      "Toronto",
+      "Burlington",
+      "Vaughan",
+      "Halton Hills"
+    ]
+  }
 }

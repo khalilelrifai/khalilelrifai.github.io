@@ -23,17 +23,17 @@ SERVICES = {
 DETAILS = {
     "battery-boost": (
         "One standard jump-start attempt for a compatible 12 V passenger car or light SUV.",
-        "Safe access to manufacturer-approved jump points. Up to 20 minutes on-site. "
+        "Safe access to manufacturer-approved jump points. "
         "Battery replacement, diagnosis and towing require separate quotes.",
     ),
     "car-lockout": (
         "Standard nondestructive entry when the keys are inside a passenger car or light SUV.",
-        "Show that you are authorized to access the vehicle. Safe access and up to 20 minutes on-site. "
+        "Show that you are authorized to access the vehicle. Safe access is required. "
         "Excludes specialist entry, locksmith work, key cutting and programming.",
     ),
     "spare-tire": (
         "Installation of one compatible, usable spare that you supply.",
-        "Safe, level ground and a wheel-lock key if needed. Up to 25 minutes on-site. "
+        "Safe, level ground and a wheel-lock key if needed. "
         "Excludes puncture repair, damaged wheels and seized hardware.",
     ),
 }
@@ -62,7 +62,15 @@ QUOTE_POLICY = (
     "including applicable tax, before you approve dispatch. If the scope changes, we ask for approval of the "
     "revised price before extra work begins."
 )
-TAX_TREATMENTS = ("hst-extra", "no-hst")
+TAX_TREATMENTS = ("hst-extra", "no-hst", "if-applicable")
+FUEL = "fuel-delivery"
+TOW = "local-towing"
+# Keep the same catalogue links when a service moves between a quote and a price.
+PRICEABLE = SERVICES | {
+    key: (name, path) for key, name, path, _ in QUOTE_SERVICES if key in (FUEL, TOW)
+}
+ROAD_HELP = (*SERVICES, FUEL)
+OFFER_CSS = '<link rel="stylesheet" href="/css/commercial-offers.css">\n'
 
 
 def iso_date(value):
@@ -83,15 +91,19 @@ def load(root, preview):
         raise ValueError("Commercial tax publication requires explicit owner authorization")
     if iso_date(tax.get("owner_confirmed_on")) > release:
         raise ValueError("Tax confirmation must be dated on or before commercial release")
-    status, rate = tax.get("status"), tax.get("rate_bps")
-    if type(rate) is not int:
-        raise ValueError("A confirmed tax rate is required")
-    if tax["treatment"] == "no-hst":
-        if status != "not-registered-not-required" or rate != 0 or tax.get("effective_on") is not None:
-            raise ValueError("The no-HST treatment requires confirmation that registration is not required")
-    elif status != "registered" or rate != 1300 or iso_date(tax.get("effective_on")) > release:
-        raise ValueError("HST treatment requires verified Ontario registration, rate and effective date")
-    if not data["offers"]:
+    if tax["treatment"] == "if-applicable":
+        if set(tax) != {"treatment", "owner_confirmed_on", "owner_authorized"}:
+            raise ValueError("Conditional notice must not assert a tax rate or registration")
+    else:
+        status, rate = tax.get("status"), tax.get("rate_bps")
+        if type(rate) is not int:
+            raise ValueError("A confirmed tax rate is required")
+        if tax["treatment"] == "no-hst":
+            if status != "not-registered-not-required" or rate != 0 or tax.get("effective_on") is not None:
+                raise ValueError("The no-HST treatment requires confirmation that registration is not required")
+        elif status != "registered" or rate != 1300 or iso_date(tax.get("effective_on")) > release:
+            raise ValueError("HST treatment requires verified Ontario registration, rate and effective date")
+    if not isinstance(data.get("offers"), list) or not data["offers"]:
         raise ValueError("Commercial publication requires at least one approved offer")
     scope = data.get("offer_scope")
     if (not isinstance(scope, dict) or scope.get("owner_verified") is not True
@@ -100,13 +112,29 @@ def load(root, preview):
         raise ValueError("Starting prices require verified geography, availability and included travel")
     offers = {}
     for offer in data["offers"]:
-        if not isinstance(offer, dict) or set(offer) != {"service", "price_cents"}:
-            raise ValueError("An approved offer needs exactly a service and a price")
-        key = offer["service"]
+        if not isinstance(offer, dict):
+            raise ValueError("Expected a commercial offer")
+        key = offer.get("service")
+        fields = {"service", "price_cents"}
+        if key == TOW:
+            fields.update(("included_loaded_km", "basic_tow_verified"))
+            km = offer.get("included_loaded_km")
+            if (offer.get("basic_tow_verified") is not True
+                    or type(km) is not int or km <= 0):
+                raise ValueError("Confirm basic tow eligibility and included loaded kilometres")
+        elif key == FUEL:
+            fields.add("fuel_at_cost")
+            if offer.get("fuel_at_cost") is not True:
+                raise ValueError("Fuel delivery requires confirmation of fuel charged at cost")
+        if set(offer) != fields:
+            raise ValueError("Unexpected commercial offer fields")
         amount = offer["price_cents"]
-        if key not in SERVICES or key in offers or type(amount) is not int or amount <= 0:
+        if not isinstance(key, str) or key not in PRICEABLE or key in offers or type(amount) is not int or amount <= 0:
             raise ValueError("Invalid or duplicate approved offer")
         offers[key] = {**offer, "tax_treatment": tax["treatment"], "scope": scope}
+    cities = scope.get("eligible_cities", [])
+    if not isinstance(cities, list) or not all(isinstance(city, str) and city.strip() for city in cities):
+        raise ValueError("Expected a list of eligible cities")
     return offers
 
 
@@ -120,11 +148,15 @@ def quote_entries(offers):
         (key, name, path, " ".join(DETAILS[key]))
         for key, (name, path) in SERVICES.items() if key not in offers
     )
-    return [*roadside, *QUOTE_SERVICES]
+    return list(roadside) + [item for item in QUOTE_SERVICES if item[0] not in offers]
+
+
+def priced_name(key):
+    return "Fuel delivery fee" if key == FUEL else PRICEABLE[key][0]
 
 
 def catalogue_schema(domain, offers):
-    entries = [(key, SERVICES[key][0]) for key in SERVICES if key in offers]
+    entries = [(key, priced_name(key)) for key in PRICEABLE if key in offers]
     entries.extend((key, name) for key, name, _, _ in quote_entries(offers))
     return {
         "@type": "ItemList", "@id": domain + PATH + "#service-catalogue",
@@ -142,43 +174,60 @@ def cad(cents):
 
 
 def offer_scope(offers):
-    terms = next(iter(offers.values()))["scope"]
+    treatment = next(iter(offers.values()))["tax_treatment"]
+    cities = next(iter(offers.values()))["scope"].get("eligible_cities", [])
+    area = ("Pickup areas include " + escape(", ".join(cities)) + ".") if cities else "Check each offer for pickup areas and hours."
+    notice = {"hst-extra": "Prices exclude 13% HST.", "no-hst": "No HST charged.",
+              "if-applicable": "Applicable taxes are extra."}[treatment]
     return (
-        '<aside class="commercial-scope" aria-label="Starting-price eligibility and quotes">'
-        f'<p><strong>Eligible pickups.</strong> {escape(terms["area"])} {escape(terms["included_travel"])}</p>'
-        f'<p><strong>Dispatch is available 24/7.</strong> {escape(terms["availability"])}</p>'
-        '<p><strong>Know your total before dispatch.</strong> A qualifying job can be booked at the starting price. '
-        'Any equipment or additional work needed will be included in the complete quote. '
-        'We confirm the complete price, including applicable tax, and get your approval before dispatch. '
-        'If the job changes, we get your approval for the revised total before doing any additional work.</p></aside>'
+        '<aside class="commercial-scope" id="offer-terms" aria-label="Starting-price eligibility and quotes">'
+        f'<p><strong>Dispatch is available 24/7.</strong> {area}</p>'
+        f'<p class="commercial-tax"><strong>{notice}</strong> We confirm the total, including travel and equipment, '
+        'and get your approval before dispatch. '
+        'If the job changes, we confirm the revised total with you before doing any additional work.</p></aside>'
     )
 
 
-def card(key, offer):
-    name, path = SERVICES[key]
-    inclusions, eligibility = DETAILS[key]
+def service_terms(key, offer):
+    if key == FUEL:
+        return ("Delivery to a safely accessible vehicle. Fuel is extra at the pump price.",
+                "Tell us the fuel type and quantity. We confirm the combined total before dispatch.")
+    if key == TOW:
+        return (f"Standard loading and up to {offer['included_loaded_km']} km of towing for a car that rolls and steers.",
+                "Accessible pickup and drop-off. Flatbed, garage, collision and recovery work require a separate quote.")
+    return DETAILS[key]
+
+
+def card(key, offer, *, catalogue=False):
+    _, path = PRICEABLE[key]
+    inclusions, eligibility = service_terms(key, offer)
     cents = offer["price_cents"]
-    treatment = offer["tax_treatment"]
-    tax_label = {
-        "hst-extra": f"Before HST. Starting total with 13% Ontario HST: {cad(cents + (cents * 13 + 50) // 100)} CAD.",
-        "no-hst": "No HST charged.",
-    }[treatment]
+    fuel = '<span class="commercial-extra"> + fuel at cost</span>' if key == FUEL else ""
+    # The roadside page already uses #fuel-delivery for the dispatch instructions.
+    anchor = key if catalogue else "offer-" + key
+    href = path if catalogue else f"{PATH}#{key}"
+    title = priced_name(key)
+    terms = offer["scope"]
+    conditions = " ".join(escape(terms[k]) for k in ("area", "availability", "included_travel"))
     return (
-        f'<article class="card commercial-card" id="{key}"><h3><a href="{path}">{escape(name)}</a></h3>'
-        f'<p class="commercial-amount">From <strong>{cad(cents)}</strong> CAD</p>'
-        f'<p class="commercial-tax">{tax_label}</p>'
+        f'<article class="card commercial-card commercial-priced" id="{anchor}">'
+        f'<h3><a href="{href}">{escape(title)}</a></h3>'
+        f'<p class="commercial-amount">Starting from <strong>{cad(cents)}</strong> CAD{fuel}</p>'
         f'<p>{escape(inclusions)}</p>'
-        f'<p><strong>To qualify</strong> {escape(eligibility)}</p></article>'
+        f'<p>{escape(eligibility)}</p>'
+        f'<p class="commercial-conditions"><strong>When this price applies</strong> {conditions}</p>'
+        '</article>'
     )
 
 
 def content(offers, call_button, text_button, rates_link):
-    cards = "".join(card(key, offers[key]) for key in SERVICES if key in offers)
+    cards = "".join(card(key, offers[key], catalogue=True) for key in PRICEABLE if key in offers)
+    title = price_heading(offers)
     offers_section = f"""
 <section class="section soft" aria-labelledby="commercial-offers"><div class="wrap">
-  <h2 id="commercial-offers">Prices for eligible roadside assistance services</h2>
+  <h2 id="commercial-offers">{title}</h2>
   {offer_scope(offers)}
-  <div class="commercial-grid">{cards}</div>
+  <div class="commercial-grid commercial-prices">{cards}</div>
 </div></section>""" if cards else ""
     quote_cards = "".join(
         f'<article class="card commercial-card" id="{key}"><h3><a href="{path}">{escape(name)}</a></h3>'
@@ -219,16 +268,33 @@ def content(offers, call_button, text_button, rates_link):
 """
 
 
-def apply(root, offers, call_button, text_button, release):
+def price_heading(keys):
+    if TOW not in keys:
+        return "Roadside assistance starting prices"
+    return "Local towing starting price" if len(keys) == 1 else "Towing and roadside starting prices"
+
+
+def apply(root, offers, call_button, text_button, release, city_pages):
     placements = dict.fromkeys((
         "/", "/towing-mississauga.html", "/service-areas.html", "/services/",
         "/services/emergency-towing.html", ROADSIDE_PAGE, RECOVERY_PAGE,
         TRANSPORT_PAGE, *(path for _, path in SERVICES.values()),
     ), ())
-    placements["/"] = tuple(key for key in SERVICES if key in offers)
-    for key in offers:
-        placements[SERVICES[key][1]] = [key]
-    changed = set()
+    active = tuple(key for key in PRICEABLE if key in offers)
+    # The homepage stays compact. The complete list lives on the pricing page.
+    placements["/"] = active[:4]
+    placements["/service-areas.html"] = active
+    placements[ROADSIDE_PAGE] = tuple(key for key in ROAD_HELP if key in offers)
+    for key in SERVICES:
+        if key in offers:
+            placements[SERVICES[key][1]] = (key,)
+    if offers:
+        scope = next(iter(offers.values()))["scope"]
+        for city in scope.get("eligible_cities", []):
+            if city in city_pages:
+                placements[city_pages[city]] = active
+    changed = {}
+    catalogue_date = catalogue_release(root, False) or release
     for path, keys in placements.items():
         target = root / (path.lstrip("/") + "index.html" if path.endswith("/") else path.lstrip("/"))
         page = target.read_text(encoding="utf-8")
@@ -237,7 +303,9 @@ def apply(root, offers, call_button, text_button, release):
             raise ValueError(f"Offer placement is unavailable at {path}")
         title = "Towing and roadside pricing" if path == "/" else "Upfront pricing and quotes"
         cards = "".join(card(key, offers[key]) for key in keys)
-        grid = f'<div class="commercial-grid">{cards}</div>' if cards else ""
+        grid = f'<div class="commercial-grid commercial-prices">{cards}</div>' if cards else ""
+        if cards:
+            title = price_heading(keys)
         details = (
             f'{offer_scope(offers)}{grid}<div class="btn-row">{call_button}{text_button}</div>'
             if cards else '<p>Compare what affects the price. Dispatch confirms the complete quote before you approve the job.</p>'
@@ -249,13 +317,13 @@ def apply(root, offers, call_button, text_button, release):
             '</div></section>\n'
         )
         if cards:
-            page = page.replace("</head>", STYLE + "</head>", 1)
+            page = page.replace("</head>", STYLE + OFFER_CSS + "</head>", 1)
         target.write_text(page.replace(anchor, section + anchor, 1), encoding="utf-8")
-        changed.add(path)
+        changed[path] = release if cards else catalogue_date
     sitemap = root / "sitemap.xml"
     xml = sitemap.read_text(encoding="utf-8")
     sitemap.write_text(re.sub(
         r"(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)([^<]+)",
-        lambda match: match[1] + max(match[3], release) if match[2] in changed else match[0],
+        lambda match: match[1] + max(match[3], changed[match[2]]) if match[2] in changed else match[0],
         xml,
     ), encoding="utf-8")

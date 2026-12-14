@@ -552,6 +552,8 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     rates_style = '<link rel="stylesheet" href="/css/towing-rates.css">\n' if path == towing_rates.PATH else ""
     if path == commercial_offers.PATH:
         rates_style += commercial_offers.STYLE
+        if COMMERCIAL_OFFERS:
+            rates_style += commercial_offers.OFFER_CSS
     rates_footer = "        " + towing_rates.FOOTER_LINK + "\n" if RATES_RELEASED or RATES_PREVIEW else ""
     year = int(TODAY[:4])
 
@@ -1585,7 +1587,8 @@ apply_local_seo()
 if CATALOGUE_RELEASE or COMMERCIAL_OFFERS:
     commercial_offers.apply(
         Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"),
-        text_btn(label="Text pickup details"), placement_release,
+        text_btn(cls="btn btn-outline", label="Text pickup details"), placement_release,
+        {city: city_page_path(city) for city in (CITY, *GTA_CITY_PAGES)},
     )
 
 print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")
