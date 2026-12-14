@@ -5,6 +5,8 @@ from html import escape
 import json
 import re
 
+import specialty
+
 
 CONFIG = "_src/commercial_offers.json"
 PATH = "/pricing.html"
@@ -43,12 +45,12 @@ QUOTE_SERVICES = (
     ("local-towing", "Local car towing", "/towing-mississauga.html", "Share both addresses, vehicle type, and whether it rolls and steers. Route and loading affect the quote."),
     ("emergency-towing", "Emergency towing", "/services/emergency-towing.html", "Provide a safe pickup point, vehicle condition and destination. Dispatch confirms access and availability."),
     ("long-distance-towing", "Long-distance towing", TRANSPORT_PAGE, "Provide pickup and drop-off addresses, vehicle condition and the requested date."),
-    ("flatbed-towing", "Flatbed towing", TRANSPORT_PAGE, "Tell dispatch the vehicle type and loading needs. Equipment and availability are confirmed for the job."),
-    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE, "Ask about availability. Confirm fuel type, quantity, safe access and whether fuel is included in the total."),
+    ("flatbed-towing", "Flatbed towing", specialty.FLATBED, "Tell dispatch the vehicle type and loading needs. Equipment and availability are confirmed for the job."),
+    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE + "#fuel-delivery", "Ask about availability. Confirm fuel type, quantity, safe access and whether fuel is included in the total."),
     ("tire-repair", "Flat tire assessment or tire repair", ROADSIDE_PAGE, "Describe the damage and tell us if you have a usable spare. Dispatch confirms the safe options."),
-    ("motorcycle-towing", "Motorcycle towing", TRANSPORT_PAGE, "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
-    ("underground-towing", "Underground garage towing", "/towing-mississauga.html", "Share the lowest posted clearance, entrance, level and stall. Dispatch checks access before accepting."),
-    ("winch-out", "Winch-out and vehicle recovery", RECOVERY_PAGE, "Send a pin and describe the surface, access and vehicle position. Equipment and recovery scope affect the quote."),
+    ("motorcycle-towing", "Motorcycle towing", TRANSPORT_PAGE + "#motorcycle-towing", "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
+    ("underground-towing", "Underground garage towing", specialty.GARAGE, "Share the lowest posted clearance, entrance, level and stall. Dispatch checks access before accepting."),
+    ("winch-out", "Winch-out and vehicle recovery", specialty.RECOVERY, "Send a pin and describe the surface, access and vehicle position. Equipment and recovery scope affect the quote."),
     ("accident-recovery", "Accident recovery", RECOVERY_PAGE, "Confirm the scene is safe and share any instructions from police or the collision reporting centre."),
     ("vehicle-transport", "Scheduled vehicle transportation", TRANSPORT_PAGE, "Share both addresses, pickup instructions, timing and whether the vehicle runs."),
     ("commercial-towing", "Commercial and specialized towing enquiries", CONTACT_PAGE, "Provide the vehicle weight, dimensions and situation so dispatch can confirm equipment and availability."),
