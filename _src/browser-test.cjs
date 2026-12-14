@@ -20,6 +20,10 @@ const base = "http://127.0.0.1:8000";
    }});
   });
   const urls = fs.readFileSync("sitemap.xml","utf8").match(/<loc>[^<]+<\/loc>/g).map(s=>s.slice(5,-6).replace("https://abrprotowing.com",base));
+  const guides = ["underground-towing","flatbed-towing","winch-out-recovery"].map(s=>"/services/"+s+".html");
+  const areas = JSON.parse(fs.readFileSync("_src/site.json","utf8")).service_areas;
+  const coverage = ["Greater Toronto Area, Ontario, Canada",...areas.map(a=>a+", ON")];
+  for(const path of guides) assert.ok(urls.includes(base+path),path);
   for (const width of [320,375,768,1280]) {
    await page.setViewportSize({width,height:900});
    for (const url of urls) {
@@ -29,6 +33,31 @@ const base = "http://127.0.0.1:8000";
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
     assert.equal(overflow,false,"Horizontal overflow: "+width+" "+url);
     assert.ok(await page.locator('a[href="tel:+16478925167"]').first().count());
+    assert.ok(await page.locator('a[href="sms:+16478925167"]').count(),url);
+    const path = new URL(url).pathname;
+    if(["/","/services/","/towing-mississauga.html","/towing-oakville.html","/pricing.html"].includes(path)){
+      for(const guide of guides) assert.ok(await page.locator('main a[href="'+guide+'"]').count(),path+" → "+guide);
+    }
+    if(guides.includes(path)){
+      for(const href of ["tel:+16478925167","sms:+16478925167"]){
+        assert.ok(await page.locator('.page-hero a[href="'+href+'"]').isVisible(),path+" "+href);
+      }
+      const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())["@graph"];
+      const service=graph.find(item=>item["@type"]==="Service");
+      assert.equal(service.url,"https://abrprotowing.com"+path);
+      assert.equal(service.provider["@id"],"https://abrprotowing.com/#business");
+      assert.deepEqual(service.areaServed.map(a=>a.name).sort(),[...coverage].sort());
+      const faq=graph.find(item=>item["@type"]==="FAQPage").mainEntity;
+      const sections=page.locator(".faq details");
+      assert.equal(await sections.count(),faq.length);
+      for(const [i,entry] of faq.entries()){
+        assert.equal(await sections.nth(i).locator("summary").textContent(),entry.name);
+        assert.equal(await sections.nth(i).locator("p").textContent(),entry.acceptedAnswer.text);
+      }
+      if(width===375 || width===1280){
+        await page.screenshot({path:"browser-evidence/"+path.split("/").pop().replace(".html","-"+width+".png"),fullPage:true});
+      }
+    }
     if(width<900) assert.ok(await page.locator(".callbar").isVisible());
    }
    await page.goto(base+"/",{waitUntil:"domcontentloaded"});
@@ -41,6 +70,7 @@ const base = "http://127.0.0.1:8000";
    }
    await page.screenshot({path:"browser-evidence/home-"+width+".png",fullPage:true});
   }
+  console.log("PASS: specialty guide discovery, FAQ parity, service coverage and phone/SMS actions");
   await page.goto(base+"/reviews.html");
   assert.ok(await page.locator('a[href="https://share.google/GNsj14FYJZ46z7Qpz"]').count());
   assert.equal(await page.locator(".live-reviews").count(),1,"Live reviews must be configured");

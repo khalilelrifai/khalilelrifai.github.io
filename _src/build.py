@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import commercial_offers
+import specialty
 import towing_rates
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -172,11 +173,19 @@ AREA_BLURBS = {
     "Brampton": "Local breakdown assistance and vehicle transport in Brampton, including Bramalea and Mount Pleasant, subject to availability.",
     "Oakville": "Local service in Oakville, from Bronte to Glen Abbey, subject to availability.",
     "Etobicoke": "Local service in Etobicoke, including commercial areas and hotels, subject to availability.",
-    "Burlington": "For a tow between Burlington and Oakville, share both addresses and the receiving shop’s hours.",
-    "Vaughan": "For roadside help in Vaughan, send the nearest intersection and the driveway or parking entrance to use.",
-    "Halton Hills": "For a pickup in Georgetown or Acton, share the nearest crossroad and tell us whether the vehicle can roll and steer.",
-    "Milton": "Local service in Milton for breakdowns, dealer pickups and long-distance vehicle moves.",
-    "Toronto": "We travel into Toronto for tows to and from Mississauga, dealer transfers and planned vehicle transport.",
+    "Burlington": "For a tow from Burlington to an Oakville repair shop, confirm the receiving entrance, key handoff and whether the shop can accept a non-running car.",
+    "Vaughan": "For a pickup in a Vaughan plaza, give the nearest storefront, parking row and driveway. Mention if the exit is gated or the car has a damaged wheel.",
+    "Halton Hills": "For a car stuck near Georgetown or Acton, name the nearest crossroad and describe the ground between the vehicle and the driveway.",
+    "Milton": "For a dealer or yard pickup in Milton, check the release hours, who holds the keys and which gate a truck can use. Tell us if the car can roll.",
+    "Toronto": "For a condo pickup in Toronto, send the ramp street, parking level and clearance. Tell us whether the concierge needs to arrange vehicle access.",
+}
+
+AREA_HELP = {
+    "Burlington": (specialty.FLATBED, "Flatbed loading and drop-off"),
+    "Vaughan": ("/services/flat-tire-change.html", "Check spare tire options"),
+    "Halton Hills": (specialty.RECOVERY, "Request a winch-out assessment"),
+    "Milton": ("/services/vehicle-transport.html", "Arrange vehicle transport"),
+    "Toronto": (specialty.GARAGE, "Check underground access"),
 }
 
 
@@ -347,7 +356,7 @@ def service_cards(exclude=None):
         lis = "".join(f"<li>{b}</li>" for b in s["bullets"])
         out += f"""<a class="card" href="/services/{s['slug']}.html"><span class="card-icon">{icon(s['icon'])}</span>
 <h3>{s['name']}</h3><p class="muted">{s['short']}</p><ul>{lis}</ul><span class="more">Learn more {icon('arrow')}</span></a>"""
-    cols = "grid-4" if exclude is None else "grid-3"
+    cols = "grid-3" if any(s["slug"] == exclude for s in SERVICES) else "grid-4"
     return f'<div class="grid {cols}">{out}</div>'
 
 
@@ -393,6 +402,22 @@ GTA_CITY_PAGES = {
 
 def city_page_path(city):
     return f"/towing-{area_slug(city)}.html"
+
+
+CITY_PICKUPS = {
+    "Brampton": f"""
+    <h2>Stuck in a downtown parking garage?</h2>
+    <p>For the City Hall garage, the building address is on Wellington Street West but vehicles enter from George Street South. Confirm the garage name on the <a href="https://www.brampton.ca/en/residents/Parking/Pages/municipal-parking-garages.aspx">City of Brampton garage list</a>. Send the level and clearance for an <a href="{specialty.GARAGE}">underground towing assessment</a>.</p>
+    <p>For a car that needs to go from Brampton to a Mississauga mechanic, tell us about any locked wheels and the shop’s receiving hours when requesting a <a href="{specialty.FLATBED}">flatbed quote</a>.</p>""",
+    "Etobicoke": f"""
+    <h2>How much does a tow truck cost in Etobicoke?</h2>
+    <p>For a no-start in a Mimico visitor stall, ask if a <a href="/services/battery-boost.html">jump start at the stall</a> could save a trip to the shop. If the car needs to leave, ask what the <a href="{specialty.GARAGE}">garage pickup</a> includes.</p>
+    <p>For a trip to a shop in Mississauga, compare quotes for the same destination. Check whether moving the car from the stall to a loading point, the <a href="{specialty.FLATBED}">flatbed trip</a> and applicable tax are all in the total.</p>""",
+    "Oakville": f"""
+    <h2>Need a tow truck in a downtown Oakville lot?</h2>
+    <p>Send the lot number from the sign and the side street you used to enter. The <a href="https://www.oakville.ca/transportation-roads/parking/find-parking/parking-lots-and-garages/">Town of Oakville parking guide</a> lists numbered lots. If you’re below ground, include the level and check the <a href="{specialty.GARAGE}">garage access details</a>.</p>
+    <p>For a low car going to a Speers Road shop, ask about <a href="{specialty.FLATBED}">flatbed towing</a> and describe the available loading space. If a plow bank has trapped your car in a driveway, ask about a <a href="{specialty.RECOVERY}">winch-out</a> before booking a trip to the shop.</p>""",
+}
 
 
 def area_slug(city):
@@ -660,6 +685,8 @@ home_body = f"""
     <div class="section-head"><span class="kicker">Our services</span><h2>Towing and roadside help for every situation</h2>
     <p class="muted">From a dead battery in your driveway to a breakdown on a local street — one number, any time.</p></div>
     {service_cards()}
+    <h3 style="margin-top:1.5rem">Garage, flatbed or vehicle recovery?</h3>
+    {specialty.links()}
   </div>
 </section>
 
@@ -765,9 +792,12 @@ miss_body = page_hero(
       <h2>What to send for a Mississauga pickup</h2>
       <p>Start with a map pin and the vehicle’s location within the property. A parking-lot entrance on a different street can matter more than the building’s mailing address.</p>
       <ul>
-        <li><strong>City Centre or Square One:</strong> If your car won’t start in a garage, text the entrance street, level, nearest pillar number and lowest posted clearance. Tell us whether the dash lights come on and the car can roll and steer. We’ll check access for a <a href="/services/battery-boost.html">battery boost</a> or a <a href="/services/emergency-towing.html">tow</a> and confirm the quote before dispatch.</li>
+        <li><strong>City Centre or Square One:</strong> If your car won’t start in a garage, text the entrance street, level, nearest pillar number and lowest posted clearance. Tell us whether the dash lights come on and the car can roll and steer. We’ll check access for a <a href="/services/battery-boost.html">battery boost</a> or <a href="{specialty.GARAGE}">underground garage towing</a> and confirm the quote before dispatch.</li>
         <li><strong>Dixie or Mavis commercial properties:</strong> Share the nearest driveway, unit or gate and any access restrictions. Tell us if the vehicle rolls, steers and can be shifted into neutral.</li>
         <li><strong>Port Credit or Streetsville streets:</strong> Give the nearest cross street and say which side the vehicle is on. If it just won’t start, describe the lights or clicking you hear so dispatch can check whether a <a href="/services/battery-boost.html">battery boost</a> is suitable.</li>
+        <li><strong>Erin Mills or Meadowvale:</strong> If a snowbank has trapped the car at a driveway entrance, describe where the wheels are and whether the car is damaged. Ask whether a <a href="{specialty.RECOVERY}">winch-out</a> alone may be enough.</li>
+        <li><strong>Malton or Heartland:</strong> For a loading yard or a plaza, share the gate or nearest storefront and the parking row. Tell us if the car sits low or has locked wheels so we can check <a href="{specialty.FLATBED}">flatbed loading space</a>.</li>
+        <li><strong>Clarkson or Lorne Park:</strong> For a trip to an <a href="/towing-oakville.html">Oakville repair shop</a>, share the service entrance and confirm where the keys can be left if the shop is closed.</li>
       </ul>
 
       <h2>Towing services we provide in Mississauga</h2>
@@ -834,12 +864,13 @@ SERVICE_PAGES = {
   <li>Engines that stall, overheat or won't start</li>
   <li>Transmission, brake or steering problems that make the car unsafe to drive</li>
   <li>Warning lights and strange noises you don't want to risk driving on</li>
-  <li>Vehicles stuck in accessible local areas, in a ditch or in a snowbank</li>
+  <li>Vehicles stuck in a ditch or snowbank that may need a <a href="{specialty.RECOVERY}">winch-out</a></li>
   <li>Cars that need to get to a mechanic first thing in the morning</li>
 </ul>
 <h2>What's included</h2>
 <p>Every emergency tow includes a phone quote before we dispatch, an arrival estimate, proper securing of your vehicle, and delivery to the address you choose — your home, your mechanic, a dealership or a body shop. We tow cars, SUVs, minivans and light-duty trucks.</p>
 <h2>Local roadside towing</h2>
+<p>In a condo or a parking structure? Check <a href="{specialty.GARAGE}">garage access and clearance</a>. If your car needs to travel with all four wheels off the road, ask about <a href="{specialty.FLATBED}">flatbed towing</a>.</p>
 <p>We assist with breakdowns on authorized local streets and accessible private property. Restricted towing zones are excluded. In a restricted zone, call Ontario 511 if safe, or 911 in an emergency.</p>
 <h2>Where we'll take your car</h2>
 <p>You decide. In Ontario you have the right to choose where your vehicle is towed (unless police direct otherwise). If you don't have a mechanic, we can suggest some nearby options — the choice is always yours.</p>
@@ -862,6 +893,10 @@ SERVICE_PAGES = {
 <p>Blown or flat tire? We'll safely put on your spare so you can drive to a tire shop. No usable spare, or a damaged wheel? We'll tow you to the tire shop or mechanic of your choice.</p>
 <h2>Car lockout service</h2>
 <p>Keys locked inside, or locked in the trunk? We'll help you get back in. For your protection we'll ask you to show proof that the vehicle is yours.</p>
+<h2 id="fuel-delivery">Ran out of fuel?</h2>
+<p>For emergency fuel delivery, share your location, vehicle model and fuel type. If you’re unsure which fuel it takes, say so when you call. Confirm availability, quantity and the total for delivery and fuel before dispatch.</p>
+<h2>Will you need a tow?</h2>
+<p>If the vehicle is stuck in snow or mud, describe the ground so dispatch can assess a <a href="{specialty.RECOVERY}">winch-out</a>. If the car still won’t start in a parking garage, share the level and <a href="{specialty.GARAGE}">garage entrance details</a> before booking a tow.</p>
 <h2>Where we provide roadside help</h2>
 <p>Authorized locations in {CITY} — home driveways, condo and office parking, plazas, and authorized local streets — plus {", ".join(OTHER_AREAS)}.</p>
 """,
@@ -917,6 +952,9 @@ SERVICE_PAGES = {
 </ul>
 <h2>Local and long-distance</h2>
 <p>We handle short moves inside {CITY} and Peel, trips across the GTA — {", ".join(OTHER_AREAS)} — and longer runs across Ontario. Tell us the pickup and drop-off addresses and we'll quote the trip before we book.</p>
+<p>For a low sports car or a vehicle that needs all wheels off the ground, review <a href="{specialty.FLATBED}">flatbed towing requirements</a>. For a basement pickup, check <a href="{specialty.GARAGE}">underground garage access</a> before scheduling transport.</p>
+<h2 id="motorcycle-towing">Motorcycle towing and transport</h2>
+<p>Share the bike’s make and model, whether it rolls and steers, and whether the keys are available. Tell us about damage or an enclosed pickup area. Dispatch checks the loading and securing requirements, suitable equipment and the total for the trip before confirming.</p>
 <h2>How booking works</h2>
 <ol>
   <li>Call, text or <a href="/contact.html#request">send the request form</a> with the pickup, drop-off and vehicle details.</li>
@@ -932,30 +970,34 @@ SERVICE_PAGES = {
     },
 }
 
-for s in SERVICES:
-    sp = SERVICE_PAGES[s["slug"]]
-    path = f"/services/{s['slug']}.html"
-    trail = [("Home", "/"), ("Services", "/services/"), (sp["h1"].replace(" in Mississauga", ""), path)]
+def add_service(path, name, bullets, sp, *, guide=False):
+    label = name if guide else sp["h1"].replace(" in Mississauga", "")
+    trail = [("Home", "/"), ("Services", "/services/"), (label, path)]
     svc_schema = {
         "@type": "Service",
         "@id": DOMAIN + path + "#service",
         "name": html.unescape(sp["h1"]),
-        "serviceType": s["name"],
+        "serviceType": name,
         "provider": {"@id": DOMAIN + "/#business"},
         "areaServed": [{"@type": "City", "name": f"{a}, {S['region']}"} for a in AREAS],
         "url": DOMAIN + path,
         "description": sp["desc"],
     }
+    related = service_cards(exclude=path.rsplit("/", 1)[-1].removesuffix(".html"))
+    quote = ""
+    if guide:
+        quote_link = ' <a href="/pricing.html">See how quotes work</a>.' if CATALOGUE_RELEASE else ""
+        quote = f'<p>Call or text dispatch 24/7 for authorized pickups in Mississauga and the GTA. We confirm availability and the total for the agreed work before dispatch.{quote_link}</p>'
     body = page_hero(trail, sp["h1"], sp["lead"]) + f"""
 <section class="section">
   <div class="wrap split">
     <div class="prose">
-      {sp["body"]}
+      {sp["body"]}{quote}
       <h2>Frequently asked questions</h2>
       {faq_block(sp["faq"])}
     </div>
     <aside class="aside-stack">
-      <div class="card"><h3>{s["name"]}</h3><ul class="checks">{"".join(f"<li>{icon('check')}<span>{b}</span></li>" for b in s["bullets"])}</ul>
+      <div class="card"><h3>{name}</h3><ul class="checks">{"".join(f"<li>{icon('check')}<span>{b}</span></li>" for b in bullets)}</ul>
         <div class="btn-row">{call_btn("btn btn-call")}{text_btn("btn btn-outline", "Text us")}</div></div>
       <div class="card"><h3>Serving</h3><p class="muted">Based in <a href="/towing-mississauga.html">{CITY}</a>, also covering:</p>{area_chips()}</div>
     </aside>
@@ -964,14 +1006,21 @@ for s in SERVICES:
 <section class="section soft">
   <div class="wrap">
     <div class="section-head"><h2>Other services</h2></div>
-    {service_cards(exclude=s["slug"])}
+    {related}
   </div>
 </section>
 {cta_band()}
 """
-    add(path, f"services/{s['slug']}.html", layout(
-        path, sp["title"], sp["desc"], body,
+    title = f'{sp["title"]} | {NAME}' if guide else sp["title"]
+    add(path, path.lstrip("/"), layout(
+        path, title, sp["desc"], body,
         schema=[svc_schema, breadcrumb_schema(trail), faq_schema(sp["faq"])], active="/services/"), priority="0.8")
+
+
+for s in SERVICES:
+    add_service(f"/services/{s['slug']}.html", s["name"], s["bullets"], SERVICE_PAGES[s["slug"]])
+for path, guide in specialty.GUIDES.items():
+    add_service(path, guide["name"], guide["bullets"], guide, guide=True)
 
 # ---------- Services index
 trail = [("Home", "/"), ("Services", "/services/")]
@@ -980,6 +1029,7 @@ svc_index = page_hero(trail, "Towing &amp; Roadside Services in Mississauga",
 <section class="section">
   <div class="wrap"><div class="section-head"><h2>Choose a service</h2></div>{service_cards()}</div>
 </section>
+{specialty.cards()}
 {reviews_section()}
 {cta_band()}
 """
@@ -997,7 +1047,7 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     body = page_hero(trail, f"Towing and Roadside Assistance in {city}", lead) + f"""
 <section class="section">
   <div class="wrap narrow prose">
-    {dispatch_guidance}
+    {dispatch_guidance}{CITY_PICKUPS[city]}
     <h2>Choose the help you need</h2>
     <p>For a breakdown or a vehicle that needs to move, ask about <a href="/services/emergency-towing.html">emergency towing</a> or <a href="/services/vehicle-transport.html">scheduled vehicle transport</a>. If the problem may be resolved where you’re parked, see <a href="/services/roadside-assistance.html">roadside assistance</a> for <a href="/services/battery-boost.html">battery boosts</a>, <a href="/services/car-lockout.html">car lockout help</a> and <a href="/services/flat-tire-change.html">spare tire installation</a>.</p>
     <h2>Get a complete quote for your pickup</h2>
@@ -1014,7 +1064,7 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
         "provider": {"@id": DOMAIN + "/#business"},
         "areaServed": {"@type": place_type, "name": f"{city}, ON"},
     }
-    PAGE_UPDATED[path] = "2026-12-07"
+    PAGE_UPDATED[path] = "2026-12-14"
     add(path, path.lstrip("/"), layout(
         path, f"{title} | {NAME}", description, body,
         schema=[breadcrumb_schema(trail), service], active="/service-areas.html",
@@ -1028,14 +1078,19 @@ blocks = f"""<article class="card" id="{CITY.lower()}"><span class="kicker">Home
 <a class="more" href="/towing-mississauga.html">Towing in {CITY} {icon('arrow')}</a></article>"""
 for a in OTHER_AREAS:
     href, label = (city_page_path(a), f"Towing in {a}") if a in GTA_CITY_PAGES else (TEL, f"Call {PHONE}")
-    blocks += f"""<article class="card" id="{area_slug(a)}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}</p>
+    help_link = ""
+    if a in AREA_HELP:
+        target, link_text = AREA_HELP[a]
+        help_link = f' <a href="{target}">{e(link_text)}</a>'
+    blocks += f"""<article class="card" id="{area_slug(a)}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}{help_link}</p>
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
 PAGE_UPDATED.update(dict.fromkeys((
-    "/", "/service-areas.html", "/towing-mississauga.html", "/towing-oakville.html",
+    "/", "/service-areas.html", "/towing-mississauga.html", "/services/",
+    "/services/emergency-towing.html", *specialty.GUIDES,
     "/services/roadside-assistance.html", "/services/vehicle-transport.html",
 ), "2026-12-14"))
 areas_body = page_hero(trail, "Service Areas",
-                       f"Based in {CITY}, we tow and help drivers across Peel, Halton and the west GTA — 24/7.") + f"""
+                       f"Call or text dispatch 24/7 for towing and roadside assistance in {CITY} and the GTA. Share the exact pickup so we can check access, equipment and availability.") + f"""
 <section class="section">
   <div class="wrap"><div class="section-head"><h2>Cities we serve</h2></div><div class="grid grid-3">{blocks}</div>
   <p class="muted" style="margin-top:2rem">Not sure if we cover your location? Call or text <a href="{TEL}">{PHONE}</a> — if we can get to you, we will.</p></div>
@@ -1043,7 +1098,7 @@ areas_body = page_hero(trail, "Service Areas",
 {cta_band()}
 """
 add("/service-areas.html", "service-areas.html", layout(
-    "/service-areas.html", f"Service Areas: Mississauga, {', '.join(OTHER_AREAS[:2])} | {NAME}",
+    "/service-areas.html", f"Towing Service Areas in Mississauga & the GTA | {NAME}",
     f"Explore {NAME}'s Mississauga and GTA service areas. Call or text {PHONE} 24/7 to confirm pickup coverage and equipment availability.",
     areas_body, schema=[breadcrumb_schema(trail)], active="/service-areas.html"), priority="0.7")
 
@@ -1450,7 +1505,9 @@ if CATALOGUE_RELEASE or COMMERCIAL_OFFERS:
     if not RATES_RELEASED:
         raise ValueError("Commercial pricing requires the published Ontario rates disclosure")
     offer_release = json.loads(Path(ROOT, commercial_offers.CONFIG).read_text(encoding="utf-8"))["release_on"] if COMMERCIAL_OFFERS else None
-    PAGE_UPDATED[pricing_path] = max(d for d in (CATALOGUE_RELEASE, offer_release) if d)
+    placement_release = max(d for d in (CATALOGUE_RELEASE, offer_release) if d)
+    # Changing catalogue links alone does not update offer blocks on other pages.
+    PAGE_UPDATED[pricing_path] = max("2026-12-14", placement_release)
     pricing_body = commercial_offers.content(
         COMMERCIAL_OFFERS, call_btn(label="Call for an upfront quote"),
         text_btn(label="Text pickup details"), towing_rates.PATH,
@@ -1505,6 +1562,8 @@ Sitemap: {DOMAIN}/sitemap.xml
 """)
 
 svc_lines = "\n".join(f"- [{s['name']}]({DOMAIN}/services/{s['slug']}.html): {html.unescape(s['short'])}" for s in SERVICES)
+svc_lines += "".join(f"\n- [{g['name']}]({DOMAIN}{path}): {g['short']}" for path, g in specialty.GUIDES.items())
+city_lines = "\n".join(f"- [Towing in {city}]({DOMAIN}{city_page_path(city)})" for city in GTA_CITY_PAGES)
 write("llms.txt", f"""# {NAME}
 
 > {NAME} provides towing and roadside assistance in {CITY} and authorized locations across the Greater Toronto Area (GTA), Ontario, Canada. Call or text dispatch at {PHONE} 24/7, including holidays. Email: {EMAIL}. Service and equipment availability depend on pickup and vehicle. Restricted towing zones are excluded.
@@ -1514,6 +1573,7 @@ write("llms.txt", f"""# {NAME}
 
 ## Key pages
 - [Towing in Mississauga]({DOMAIN}/towing-mississauga.html): neighbourhoods, local roads, FAQs
+{city_lines}
 - [Service areas]({DOMAIN}/service-areas.html)
 - [Reviews]({DOMAIN}/reviews.html)
 - [About]({DOMAIN}/about.html)
@@ -1525,7 +1585,7 @@ apply_local_seo()
 if CATALOGUE_RELEASE or COMMERCIAL_OFFERS:
     commercial_offers.apply(
         Path(ROOT), COMMERCIAL_OFFERS, call_btn(label="Call for a quote"),
-        text_btn(label="Text pickup details"), PAGE_UPDATED[pricing_path],
+        text_btn(label="Text pickup details"), placement_release,
     )
 
 print(f"Built {len(PAGES)} core pages + 3 roadside pages + {len(REDIRECTS)} redirects, sitemap.xml, robots.txt, llms.txt")
