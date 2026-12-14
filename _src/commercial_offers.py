@@ -65,9 +65,16 @@ QUOTE_POLICY = (
 TAX_TREATMENTS = ("hst-extra", "no-hst", "if-applicable")
 FUEL = "fuel-delivery"
 TOW = "local-towing"
+TOW_TERMS = {
+    TOW: "Accessible car that rolls and steers. Flatbed or garage pickups have their own starting prices.",
+    "emergency-towing": "Accessible breakdown car that rolls and steers. Restricted towing zones are excluded.",
+    "flatbed-towing": "A rolling, steerable car with enough room for standard flatbed loading and unloading.",
+    "motorcycle-towing": "An upright motorcycle that rolls and steers. Standard securement included. Confirm equipment before dispatch.",
+    "underground-towing": "Rolling, steerable car with direct truck access. Confirm clearance, entrance and parking level first. Special extraction is separate.",
+}
 # Keep the same catalogue links when a service moves between a quote and a price.
 PRICEABLE = SERVICES | {
-    key: (name, path) for key, name, path, _ in QUOTE_SERVICES if key in (FUEL, TOW)
+    key: (name, path) for key, name, path, _ in QUOTE_SERVICES if key == FUEL or key in TOW_TERMS
 }
 ROAD_HELP = (*SERVICES, FUEL)
 OFFER_CSS = '<link rel="stylesheet" href="/css/commercial-offers.css">\n'
@@ -116,7 +123,7 @@ def load(root, preview):
             raise ValueError("Expected a commercial offer")
         key = offer.get("service")
         fields = {"service", "price_cents"}
-        if key == TOW:
+        if key in TOW_TERMS:
             fields.update(("included_loaded_km", "basic_tow_verified"))
             km = offer.get("included_loaded_km")
             if (offer.get("basic_tow_verified") is not True
@@ -192,9 +199,9 @@ def service_terms(key, offer):
     if key == FUEL:
         return ("Delivery to a safely accessible vehicle. Fuel is extra at the pump price.",
                 "Tell us the fuel type and quantity. We confirm the combined total before dispatch.")
-    if key == TOW:
-        return (f"Standard loading and up to {offer['included_loaded_km']} km of towing for a car that rolls and steers.",
-                "Accessible pickup and drop-off. Flatbed, garage, collision and recovery work require a separate quote.")
+    if key in TOW_TERMS:
+        return (f"Dispatch, standard loading and up to {offer['included_loaded_km']} km of towing from pickup to drop-off.",
+                TOW_TERMS[key])
     return DETAILS[key]
 
 
@@ -209,6 +216,9 @@ def card(key, offer, *, catalogue=False):
     title = priced_name(key)
     terms = offer["scope"]
     conditions = " ".join(escape(terms[k]) for k in ("area", "availability", "included_travel"))
+    if key in TOW_TERMS:
+        conditions = (f'{escape(terms["area"])} 24/7 dispatch. Travel to pickup included. '
+                      'Longer trips, collisions and recovery require separate quotes.')
     return (
         f'<article class="card commercial-card commercial-priced" id="{anchor}">'
         f'<h3><a href="{href}">{escape(title)}</a></h3>'
@@ -269,9 +279,11 @@ def content(offers, call_button, text_button, rates_link):
 
 
 def price_heading(keys):
-    if TOW not in keys:
+    if not set(keys).intersection(TOW_TERMS):
         return "Roadside assistance starting prices"
-    return "Local towing starting price" if len(keys) == 1 else "Towing and roadside starting prices"
+    if len(keys) == 1:
+        return "Towing starting price"
+    return "Towing and roadside starting prices" if set(keys).intersection(ROAD_HELP) else "Towing starting prices"
 
 
 def apply(root, offers, call_button, text_button, release, city_pages):
@@ -282,7 +294,10 @@ def apply(root, offers, call_button, text_button, release, city_pages):
     ), ())
     active = tuple(key for key in PRICEABLE if key in offers)
     # The homepage stays compact. The complete list lives on the pricing page.
-    placements["/"] = active[:4]
+    placements["/"] = (TOW, *[k for k in active if k in ROAD_HELP][:3]) if TOW in active else active[:4]
+    for key in TOW_TERMS:
+        if key in offers and key != TOW:
+            placements[PRICEABLE[key][1].split("#")[0]] = (key,)
     placements["/service-areas.html"] = active
     placements[ROADSIDE_PAGE] = tuple(key for key in ROAD_HELP if key in offers)
     for key in SERVICES:

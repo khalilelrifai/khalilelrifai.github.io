@@ -24,6 +24,36 @@
       "service": "fuel-delivery",
       "price_cents": 5400,
       "fuel_at_cost": true
+    },
+    {
+      "service": "local-towing",
+      "price_cents": 6800,
+      "included_loaded_km": 3,
+      "basic_tow_verified": true
+    },
+    {
+      "service": "emergency-towing",
+      "price_cents": 6800,
+      "included_loaded_km": 3,
+      "basic_tow_verified": true
+    },
+    {
+      "service": "flatbed-towing",
+      "price_cents": 9400,
+      "included_loaded_km": 3,
+      "basic_tow_verified": true
+    },
+    {
+      "service": "motorcycle-towing",
+      "price_cents": 11900,
+      "included_loaded_km": 3,
+      "basic_tow_verified": true
+    },
+    {
+      "service": "underground-towing",
+      "price_cents": 14900,
+      "included_loaded_km": 3,
+      "basic_tow_verified": true
     }
   ],
   "offer_scope": {

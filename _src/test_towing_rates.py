@@ -176,7 +176,8 @@ class RatesReleaseTests(unittest.TestCase):
                     path.write_text(json.dumps(dict(config, offers=invalid)))
                     with self.assertRaises(ValueError):
                         commercial.load(root, preview=False)
-            for batch in ([tow], [fuel], standard[:2], [*standard, tow, fuel]):
+            towing = [dict(tow, service=key) for key in commercial.TOW_TERMS]
+            for batch in ([tow], [fuel], standard[:2], [*standard, *towing, fuel]):
                 path.write_text(json.dumps(dict(config, offers=batch)))
                 self.assertEqual(commercial.load(root, preview=True), {})
                 active = commercial.load(root, preview=False)
@@ -188,6 +189,12 @@ class RatesReleaseTests(unittest.TestCase):
                     for catalogue in (True, False):
                         card = commercial.card(key, offer, catalogue=catalogue)
                         self.assertIn("Starting from <strong>", card)
+                        if key in commercial.TOW_TERMS:
+                            self.assertIn("7 km of towing from pickup to drop-off", card)
+                            self.assertIn("Travel to pickup included", card)
+                            self.assertIn("Longer trips", card)
+                            self.assertIn("Example area.", card)
+                            continue
                         for condition in ("Example area.", "Test hours.", "Travel included."):
                             self.assertIn(condition, card)
                 items = commercial.catalogue_schema("https://example.com", active)["itemListElement"]
