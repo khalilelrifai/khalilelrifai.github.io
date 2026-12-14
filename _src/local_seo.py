@@ -75,6 +75,6 @@ def apply():
         lambda m: m.group(1) + max(m.group(3), DATE) if m.group(2) in changed else m.group(0),
         read("sitemap.xml"),
     )
-    sm = one(sm, "</urlset>", "".join(f'  <url><loc>{DOMAIN}{path(d)}</loc><lastmod>{SERVICE_DATE}</lastmod></url>\n' for d in DATA) + "</urlset>")
+    sm = one(sm, "</urlset>", "".join(f'  <url><loc>{DOMAIN}{path(d)}</loc><lastmod>{d.get("updated", SERVICE_DATE)}</lastmod></url>\n' for d in DATA) + "</urlset>")
     write("sitemap.xml", sm)
     write("llms.txt", one(read("llms.txt"), "\n## Key pages", "\n" + "\n".join(f'- [{d["name"]}]({DOMAIN}{path(d)}): {d["short"]}' for d in DATA) + "\n\n## Key pages"))

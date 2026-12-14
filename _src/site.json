@@ -17,7 +17,10 @@
     "Oakville",
     "Etobicoke",
     "Milton",
-    "Toronto"
+    "Toronto",
+    "Burlington",
+    "Vaughan",
+    "Halton Hills"
   ],
   "_gbp_TODO": "Confirm official GBP URL, review link, exact public name, hours and service areas. Owner-provided share link is a fallback, not verified schema identity.",
   "gbp_url": "",

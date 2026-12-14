@@ -172,6 +172,9 @@ AREA_BLURBS = {
     "Brampton": "Local breakdown assistance and vehicle transport in Brampton, including Bramalea and Mount Pleasant, subject to availability.",
     "Oakville": "Local service in Oakville, from Bronte to Glen Abbey, subject to availability.",
     "Etobicoke": "Local service in Etobicoke, including commercial areas and hotels, subject to availability.",
+    "Burlington": "For a tow between Burlington and Oakville, share both addresses and the receiving shop’s hours.",
+    "Vaughan": "For roadside help in Vaughan, send the nearest intersection and the driveway or parking entrance to use.",
+    "Halton Hills": "For a pickup in Georgetown or Acton, share the nearest crossroad and tell us whether the vehicle can roll and steer.",
     "Milton": "Local service in Milton for breakdowns, dealer pickups and long-distance vehicle moves.",
     "Toronto": "We travel into Toronto for tows to and from Mississauga, dealer transfers and planned vehicle transport.",
 }
@@ -348,13 +351,65 @@ def service_cards(exclude=None):
     return f'<div class="grid {cols}">{out}</div>'
 
 
+# ---------- GTA city pages
+GTA_CITY_PAGES = {
+    "Brampton": (
+        "City",
+        "Need a tow truck in Brampton? Call or text for towing or roadside assistance. Share the pickup entrance, vehicle condition and repair shop address.",
+        "If your vehicle breaks down in Brampton, tell dispatch what happened, where the vehicle is parked, and where you want it taken. We provide towing and roadside assistance in Brampton, with dispatch available 24/7.",
+        (
+            ("Find the right entrance in Bramalea or Mount Pleasant",
+             "In a shopping lot or at a multi-entrance property, send the entrance street, nearest storefront and parking row. A pin at the vehicle is more useful than the address of the whole property."),
+            ("Arrange a repair shop drop-off",
+             "Confirm which driveway or service bay the shop wants used. For an after-hours drop-off, ask how the shop receives keys. Tell dispatch if a wheel is locked, the car cannot shift into neutral, or you do not have the key."),
+        ),
+    ),
+    "Etobicoke": (
+        "AdministrativeArea",
+        "Need towing or roadside assistance in Etobicoke? Call or text with the pickup entrance, vehicle details and destination for an upfront quote.",
+        "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Etobicoke. Call or text dispatch 24/7 and tell us which street or driveway gives access to your vehicle.",
+        (
+            ("Share the vehicle entrance, especially at condos",
+             "Near Humber Bay or Mimico, a building address can lead to the lobby while the vehicle is in a garage off another street. Send the driveway or entrance pin, parking level and stall. If the gate needs concierge access, tell dispatch who can open it."),
+            ("Let dispatch check garage access",
+             "Share the lowest posted clearance you know, whether the vehicle can roll and steer, and whether the keys are available. Dispatch checks access and equipment before confirming a garage pickup."),
+        ),
+    ),
+    "Oakville": (
+        "City",
+        "Need roadside assistance or a tow in Oakville? Call or text with your pickup location and destination for availability and an upfront quote.",
+        "Need a tow truck in Oakville or help where you’re parked? Call or text dispatch 24/7 to check availability and get an upfront quote.",
+        (
+            ("Car won’t start or have a flat tire?",
+             "For a no-start in Glen Abbey or a flat tire in Bronte, send the nearest intersection and the entrance to use. Tell us what happens when you turn the key or whether you have a usable spare. We’ll check if roadside assistance can save you a tow."),
+            ("Identify the driveway and unit around Speers Road",
+             "At a business park or dealership with several entrances, share the unit or service department and mark the driveway used for vehicle access. Tell dispatch where the vehicle is parked and whether there is room to load it."),
+            ("Plan a scheduled move or dealership handoff",
+             "Give the pickup and receiving addresses, the vehicle make and model, and whether it starts, rolls and steers. For a tow to a shop on Speers Road, check if it accepts after-hours drop-offs and where the driver should leave the keys."),
+        ),
+    ),
+}
+
+
+def city_page_path(city):
+    return f"/towing-{area_slug(city)}.html"
+
+
+def area_slug(city):
+    return city.lower().replace(" ", "-")
+
+
+def area_href(city):
+    if city == CITY or city in GTA_CITY_PAGES:
+        return city_page_path(city)
+    return f"/service-areas.html#{area_slug(city)}"
+
+
 def area_chips(link=True):
     items = ""
     for a in AREAS:
-        if link and a == CITY:
-            items += f'<li><a href="/towing-mississauga.html">{e(a)}</a></li>'
-        elif link:
-            items += f'<li><a href="/service-areas.html#{a.lower()}">{e(a)}</a></li>'
+        if link:
+            items += f'<li><a href="{area_href(a)}">{e(a)}</a></li>'
         else:
             items += f"<li>{e(a)}</li>"
     return f'<ul class="chips">{items}</ul>'
@@ -462,7 +517,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     socials = f'<div class="socials">{social_links}</div>' if social_links else ""
     svc_links = "".join(f'<li><a href="/services/{slug}.html">{name}</a></li>' for slug, name in service_names.items())
     area_links = "".join(
-        f'<li><a href="{"/towing-mississauga.html" if a == CITY else "/service-areas.html#" + a.lower()}">Towing {e(a)}</a></li>'
+        f'<li><a href="{area_href(a)}">Towing {e(a)}</a></li>'
         for a in AREAS
     )
     wa_bar = f'<a class="cb-text" href="{WA}">{icon("whatsapp")}WhatsApp</a>' if S.get("whatsapp") else ""
@@ -577,7 +632,7 @@ HOME_FAQ = [
     ("Do you help if I just need a boost, a tire change or a lockout?",
      "Yes. Our <a href=\"/services/roadside-assistance.html\">roadside assistance</a> covers battery boosts, flat tire changes using your spare, and car lockouts — often no tow is needed."),
     ("Which areas do you cover?",
-     f"We're based in {CITY} and cover Mississauga neighbourhoods plus {', '.join(OTHER_AREAS[:-1])} and {OTHER_AREAS[-1]}. See our <a href=\"/service-areas.html\">service areas</a>." if len(OTHER_AREAS) > 1 else f"We cover all of {CITY}."),
+     f"We serve {CITY} and authorized GTA locations, including {', '.join(OTHER_AREAS[:-1])} and {OTHER_AREAS[-1]}. Call to confirm availability for your pickup. See our <a href=\"/service-areas.html\">service areas</a>." if len(OTHER_AREAS) > 1 else f"We cover all of {CITY}."),
 ]
 
 home_body = f"""
@@ -710,7 +765,7 @@ miss_body = page_hero(
       <h2>What to send for a Mississauga pickup</h2>
       <p>Start with a map pin and the vehicle’s location within the property. A parking-lot entrance on a different street can matter more than the building’s mailing address.</p>
       <ul>
-        <li><strong>City Centre or Square One:</strong> Give the closest entrance, lot or garage level, and the posted height limit. Dispatch can check whether the vehicle can be reached before quoting.</li>
+        <li><strong>City Centre or Square One:</strong> If your car won’t start in a garage, text the entrance street, level, nearest pillar number and lowest posted clearance. Tell us whether the dash lights come on and the car can roll and steer. We’ll check access for a <a href="/services/battery-boost.html">battery boost</a> or a <a href="/services/emergency-towing.html">tow</a> and confirm the quote before dispatch.</li>
         <li><strong>Dixie or Mavis commercial properties:</strong> Share the nearest driveway, unit or gate and any access restrictions. Tell us if the vehicle rolls, steers and can be shifted into neutral.</li>
         <li><strong>Port Credit or Streetsville streets:</strong> Give the nearest cross street and say which side the vehicle is on. If it just won’t start, describe the lights or clicking you hear so dispatch can check whether a <a href="/services/battery-boost.html">battery boost</a> is suitable.</li>
       </ul>
@@ -934,48 +989,6 @@ add("/services/", "services/index.html", layout(
     svc_index, schema=[breadcrumb_schema(trail)], active="/services/"), priority="0.8")
 
 
-# ---------- GTA city pages
-GTA_CITY_PAGES = {
-    "Brampton": (
-        "City",
-        "Need a tow truck in Brampton? Call or text for towing or roadside assistance. Share the pickup entrance, vehicle condition and repair shop address.",
-        "If your vehicle breaks down in Brampton, tell dispatch what happened, where the vehicle is parked, and where you want it taken. We provide towing and roadside assistance in Brampton, with dispatch available 24/7.",
-        (
-            ("Find the right entrance in Bramalea or Mount Pleasant",
-             "In a shopping lot or at a multi-entrance property, send the entrance street, nearest storefront and parking row. A pin at the vehicle is more useful than the address of the whole property."),
-            ("Arrange a repair shop drop-off",
-             "Confirm which driveway or service bay the shop wants used. For an after-hours drop-off, ask how the shop receives keys. Tell dispatch if a wheel is locked, the car cannot shift into neutral, or you do not have the key."),
-        ),
-    ),
-    "Etobicoke": (
-        "AdministrativeArea",
-        "Need towing or roadside assistance in Etobicoke? Call or text with the pickup entrance, vehicle details and destination for an upfront quote.",
-        "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Etobicoke. Call or text dispatch 24/7 and tell us which street or driveway gives access to your vehicle.",
-        (
-            ("Share the vehicle entrance, especially at condos",
-             "Near Humber Bay or Mimico, a building address can lead to the lobby while the vehicle is in a garage off another street. Send the driveway or entrance pin, parking level and stall. If the gate needs concierge access, tell dispatch who can open it."),
-            ("Let dispatch check garage access",
-             "Share the lowest posted clearance you know, whether the vehicle can roll and steer, and whether the keys are available. Dispatch checks access and equipment before confirming a garage pickup."),
-        ),
-    ),
-    "Oakville": (
-        "City",
-        "Need roadside assistance or a tow in Oakville? Call or text with your pickup location and destination for availability and an upfront quote.",
-        "ABR PRO Towing - Roadside Assistance provides towing and roadside assistance in Oakville. Call or text dispatch 24/7 and tell us whether you need help now or are planning a vehicle move.",
-        (
-            ("Identify the driveway and unit around Speers Road",
-             "At a business park or dealership with several entrances, share the unit or service department and mark the driveway used for vehicle access. Tell dispatch where the vehicle is parked and whether there is room to load it."),
-            ("Plan a scheduled move or dealership handoff",
-             "Give the pickup and receiving addresses, the vehicle make and model, and whether it starts, rolls and steers. Confirm the service department’s hours and how someone can receive the vehicle. If the car has just stopped running, explain what happened so dispatch can check whether roadside help is appropriate."),
-        ),
-    ),
-}
-
-
-def city_page_path(city):
-    return f"/towing-{city.lower()}.html"
-
-
 for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     path = city_page_path(city)
     title = f"{city} Towing & Roadside Assistance"
@@ -1015,9 +1028,12 @@ blocks = f"""<article class="card" id="{CITY.lower()}"><span class="kicker">Home
 <a class="more" href="/towing-mississauga.html">Towing in {CITY} {icon('arrow')}</a></article>"""
 for a in OTHER_AREAS:
     href, label = (city_page_path(a), f"Towing in {a}") if a in GTA_CITY_PAGES else (TEL, f"Call {PHONE}")
-    blocks += f"""<article class="card" id="{a.lower()}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}</p>
+    blocks += f"""<article class="card" id="{area_slug(a)}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}</p>
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
-PAGE_UPDATED["/service-areas.html"] = "2026-12-07"
+PAGE_UPDATED.update(dict.fromkeys((
+    "/", "/service-areas.html", "/towing-mississauga.html", "/towing-oakville.html",
+    "/services/roadside-assistance.html", "/services/vehicle-transport.html",
+), "2026-12-14"))
 areas_body = page_hero(trail, "Service Areas",
                        f"Based in {CITY}, we tow and help drivers across Peel, Halton and the west GTA — 24/7.") + f"""
 <section class="section">
@@ -1192,10 +1208,6 @@ GTA_COPY = dict([
   [
     "ABR PRO Towing - Roadside Assistance provides 24/7 towing and roadside assistance in Mississauga, Brampton, Oakville, Etobicoke, Milton, Toronto.",
     "ABR PRO Towing - Roadside Assistance provides 24/7 towing and roadside assistance in Mississauga and across the GTA, including Brampton, Oakville, Etobicoke, Milton and Toronto."
-  ],
-  [
-    "We're based in Mississauga and cover Mississauga neighbourhoods plus Brampton, Oakville, Etobicoke, Milton and Toronto.",
-    "We serve Mississauga and across the GTA, including Brampton, Oakville, Etobicoke, Milton and Toronto. Call to confirm availability for your location."
   ],
   [
     "We travel into Toronto for tows to and from Mississauga, dealer transfers and planned vehicle transport.",
