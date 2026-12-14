@@ -102,7 +102,7 @@ class RatesReleaseTests(unittest.TestCase):
                      "included_travel": "No extra dispatch or mileage fee for qualifying jobs."}
             enabled = dict(pending, publication_enabled=True, offer_scope=scope)
             for treatment, label in [
-                ("hst-extra", "Before HST. Starting total with 13% Ontario HST: $13.94 CAD."),
+                ("hst-extra", "Prices exclude 13% HST."),
                 ("no-hst", "No HST charged."),
             ]:
                 registered = treatment != "no-hst"
@@ -112,7 +112,7 @@ class RatesReleaseTests(unittest.TestCase):
                 config.write_text(json.dumps(dict(enabled, tax=tax)))
                 approved = commercial.load(root, preview=False)
                 document = commercial.content(approved, "", "", rates.PATH)
-                self.assertIn('From <strong>$12.34</strong> CAD', document)
+                self.assertIn('Starting from <strong>$12.34</strong> CAD', document)
                 self.assertIn(label, document)
                 self.assertIn("One standard jump-start attempt", document)
                 self.assertIn("Mississauga pickups only", document)
@@ -148,6 +148,66 @@ class RatesReleaseTests(unittest.TestCase):
             config.write_text(json.dumps(dict(enabled, tax=tax, offer_scope=dict(scope, owner_verified=False))))
             with self.assertRaisesRegex(ValueError, "verified geography"):
                 commercial.load(root, preview=False)
+
+    def test_every_priced_service_is_a_starting_price_with_one_catalogue_entry(self):
+        config = {
+            "publication_enabled": True, "release_on": "2026-12-14",
+            "tax": {"owner_confirmed_on": "2026-12-14", "owner_authorized": True,
+                    "status": "registered", "treatment": "hst-extra",
+                    "effective_on": "2026-12-14", "rate_bps": 1300},
+            "offer_scope": {"owner_verified": True, "area": "Example area.",
+                            "availability": "Test hours.", "included_travel": "Travel included."},
+        }
+        tow = {"service": "local-towing", "price_cents": 12345,
+               "included_loaded_km": 7, "basic_tow_verified": True}
+        fuel = {"service": "fuel-delivery", "price_cents": 3456, "fuel_at_cost": True}
+        standard = [{"service": key, "price_cents": 1234} for key in commercial.SERVICES]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "_src").mkdir()
+            path = root / commercial.CONFIG
+            for invalid in [
+                [dict(tow, included_loaded_km=0)], [dict(tow, included_loaded_km=True)],
+                [dict(tow, basic_tow_verified=False)], [dict(fuel, fuel_at_cost=False)],
+                [dict(standard[0], service="flatbed-towing")], [dict(standard[0], price_cents=0)],
+                [dict(standard[0], price_cents=True)], [fuel, fuel],
+            ]:
+                with self.subTest(invalid=invalid):
+                    path.write_text(json.dumps(dict(config, offers=invalid)))
+                    with self.assertRaises(ValueError):
+                        commercial.load(root, preview=False)
+            for batch in ([tow], [fuel], standard[:2], [*standard, tow, fuel]):
+                path.write_text(json.dumps(dict(config, offers=batch)))
+                self.assertEqual(commercial.load(root, preview=True), {})
+                active = commercial.load(root, preview=False)
+                body = commercial.content(active, "", "", rates.PATH)
+                self.assertEqual(body.count('class="commercial-amount">Starting from <strong>$'), len(batch))
+                self.assertEqual(body.count("<strong>By quote</strong>"), 17 - len(batch))
+                self.assertEqual(body.count("Prices exclude 13% HST."), 1)
+                for key, offer in active.items():
+                    for catalogue in (True, False):
+                        card = commercial.card(key, offer, catalogue=catalogue)
+                        self.assertIn("Starting from <strong>", card)
+                        for condition in ("Example area.", "Test hours.", "Travel included."):
+                            self.assertIn(condition, card)
+                items = commercial.catalogue_schema("https://example.com", active)["itemListElement"]
+                self.assertEqual(len(items), 17)
+                self.assertEqual(len({item["url"] for item in items}), 17)
+                for item in items:
+                    self.assertEqual(body.count(f'id="{item["url"].split("#")[1]}"'), 1)
+                if fuel in batch:
+                    self.assertIn("Fuel delivery fee", body)
+                    self.assertIn("+ fuel at cost", body)
+                if tow in batch:
+                    self.assertIn("up to 7 km of towing", body)
+                conditional = {"treatment": "if-applicable", "owner_confirmed_on": "2026-12-14", "owner_authorized": True}
+                path.write_text(json.dumps(dict(config, tax=conditional, offers=batch)))
+                neutral = commercial.content(commercial.load(root, False), "", "", rates.PATH)
+                self.assertEqual(neutral.count("Applicable taxes are extra."), 1)
+                self.assertNotIn("HST", neutral)
+                path.write_text(json.dumps(dict(config, tax=dict(conditional, rate_bps=1300), offers=batch)))
+                with self.assertRaisesRegex(ValueError, "must not assert"):
+                    commercial.load(root, False)
 
     def test_catalogue_can_publish_without_numeric_offers(self):
         with tempfile.TemporaryDirectory() as temporary:
