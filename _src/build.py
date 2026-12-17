@@ -1088,9 +1088,12 @@ for a in OTHER_AREAS:
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/service-areas.html", "/towing-mississauga.html", "/services/",
-    "/services/emergency-towing.html", *specialty.GUIDES,
-    "/services/roadside-assistance.html", "/services/vehicle-transport.html",
+    *specialty.GUIDES, "/services/roadside-assistance.html",
 ), "2026-12-14"))
+# Returning to quotes also changes pages that no longer render a price card.
+PAGE_UPDATED.update(dict.fromkeys((
+    "/services/emergency-towing.html", "/services/vehicle-transport.html",
+), "2026-12-17"))
 areas_body = page_hero(trail, "Service Areas",
                        f"Call or text dispatch 24/7 for towing and roadside assistance in {CITY} and the GTA. Share the exact pickup so we can check access, equipment and availability.") + f"""
 <section class="section">

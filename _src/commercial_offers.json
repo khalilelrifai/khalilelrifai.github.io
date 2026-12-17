@@ -1,7 +1,7 @@
 {
   "catalogue_release_on": "2026-12-07",
   "publication_enabled": true,
-  "release_on": "2026-12-14",
+  "release_on": "2026-12-17",
   "tax": {
     "treatment": "if-applicable",
     "owner_confirmed_on": "2026-12-14",
@@ -10,48 +10,36 @@
   "offers": [
     {
       "service": "battery-boost",
-      "price_cents": 5400
+      "price_cents": 7000
     },
     {
       "service": "car-lockout",
-      "price_cents": 5400
+      "price_cents": 7000
     },
     {
       "service": "spare-tire",
-      "price_cents": 5400
+      "price_cents": 7000
     },
     {
       "service": "fuel-delivery",
-      "price_cents": 5400,
+      "price_cents": 7000,
       "fuel_at_cost": true
     },
     {
       "service": "local-towing",
-      "price_cents": 6800,
-      "included_loaded_km": 3,
-      "basic_tow_verified": true
-    },
-    {
-      "service": "emergency-towing",
-      "price_cents": 6800,
+      "price_cents": 15000,
       "included_loaded_km": 3,
       "basic_tow_verified": true
     },
     {
       "service": "flatbed-towing",
-      "price_cents": 9400,
-      "included_loaded_km": 3,
-      "basic_tow_verified": true
-    },
-    {
-      "service": "motorcycle-towing",
-      "price_cents": 11900,
+      "price_cents": 15000,
       "included_loaded_km": 3,
       "basic_tow_verified": true
     },
     {
       "service": "underground-towing",
-      "price_cents": 14900,
+      "price_cents": 15000,
       "included_loaded_km": 3,
       "basic_tow_verified": true
     }
