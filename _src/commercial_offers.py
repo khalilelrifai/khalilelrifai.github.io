@@ -46,7 +46,7 @@ QUOTE_SERVICES = (
     ("emergency-towing", "Emergency towing", "/services/emergency-towing.html", "Provide a safe pickup point, vehicle condition and destination. Dispatch confirms access and availability."),
     ("long-distance-towing", "Long-distance towing", TRANSPORT_PAGE, "Provide pickup and drop-off addresses, vehicle condition and the requested date."),
     ("flatbed-towing", "Flatbed towing", specialty.FLATBED, "Tell dispatch the vehicle type and loading needs. Equipment and availability are confirmed for the job."),
-    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE + "#fuel-delivery", "Ask about availability. Confirm fuel type, quantity, safe access and whether fuel is included in the total."),
+    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE + "#fuel-delivery", "Share the fuel type, quantity and pickup location. We confirm the total for delivery and fuel before dispatch."),
     ("tire-repair", "Flat tire assessment or tire repair", ROADSIDE_PAGE, "Describe the damage and tell us if you have a usable spare. Dispatch confirms the safe options."),
     ("motorcycle-towing", "Motorcycle towing", TRANSPORT_PAGE + "#motorcycle-towing", "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
     ("underground-towing", "Underground garage towing", specialty.GARAGE, "Share the lowest posted clearance, entrance, level and stall. Dispatch checks access before accepting."),
@@ -316,19 +316,25 @@ def apply(root, offers, call_button, text_button, release, city_pages):
         anchor = '<section class="section soft" id="reviews">' if path == "/" else "</main>"
         if page.count(anchor) != 1:
             raise ValueError(f"Offer placement is unavailable at {path}")
-        title = "Towing and roadside pricing" if path == "/" else "Upfront pricing and quotes"
+        title = "Get an upfront quote"
         cards = "".join(card(key, offers[key]) for key in keys)
         grid = f'<div class="commercial-grid commercial-prices">{cards}</div>' if cards else ""
         if cards:
             title = price_heading(keys)
         details = (
             f'{offer_scope(offers)}{grid}<div class="btn-row">{call_button}{text_button}</div>'
-            if cards else '<p>Compare what affects the price. Dispatch confirms the complete quote before you approve the job.</p>'
+            if cards else (
+                '<p>Call or text with your pickup location, vehicle and the help you need. '
+                'For towing, include your destination. We confirm the total before you approve dispatch.</p>'
+            )
         )
+        if not cards and path == "/":
+            details += f'<div class="btn-row">{call_button}{text_button}</div>'
+        link_label = "See towing and roadside pricing" if cards else "See what affects your quote"
         section = (
             '<section class="section" aria-labelledby="commercial-pricing"><div class="wrap">'
             f'<h2 id="commercial-pricing">{title}</h2>'
-            f'{details}<p><a href="{PATH}">See towing and roadside pricing</a></p>'
+            f'{details}<p><a href="{PATH}">{link_label}</a></p>'
             '</div></section>\n'
         )
         if cards:
