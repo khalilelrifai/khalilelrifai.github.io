@@ -38,6 +38,16 @@ def target(path):
     return p / "index.html" if p.is_dir() else p
 pages=[p for p in ROOT.glob("*.html")]+list((ROOT/"services").glob("*.html"))
 parsed={p:parse(p) for p in pages}
+offers=json.loads((ROOT/"_src/commercial_offers.json").read_text())
+if not offers.get("publication_enabled"):
+    # The Ontario disclosure is independent of customer quotes.
+    amount=re.compile(r"\$\s*\d|\b\d+(?:\.\d+)?\s*CAD\b|\bstarting (?:from|at|price|rate)\b", re.I)
+    for p,page in parsed.items():
+        if p==ROOT/"towing-rates.html":
+            continue
+        markup=p.read_text()
+        assert "commercial-amount" not in markup and not amount.search(markup), (p,"unexpected advertised price")
+        assert not re.search(r'"(?:price|priceRange|lowPrice|highPrice|priceSpecification)"\s*:', json.dumps(page.schema)), (p,"unexpected price in schema")
 sitemap=ET.parse(ROOT/"sitemap.xml")
 urls=[e.text for e in sitemap.findall(".//{*}loc")]
 assert len(urls)==len(set(urls)) and len(urls)>=10

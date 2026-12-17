@@ -1088,11 +1088,12 @@ for a in OTHER_AREAS:
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/service-areas.html", "/towing-mississauga.html", "/services/",
-    *specialty.GUIDES, "/services/roadside-assistance.html",
+    "/services/emergency-towing.html", *specialty.GUIDES,
+    "/services/roadside-assistance.html", "/services/vehicle-transport.html",
 ), "2026-12-14"))
-# Returning to quotes also changes pages that no longer render a price card.
+# These pages keep their own quote links after removal of the price cards.
 PAGE_UPDATED.update(dict.fromkeys((
-    "/services/emergency-towing.html", "/services/vehicle-transport.html",
+    *(city_page_path(city) for city in GTA_CITY_PAGES), specialty.FLATBED, specialty.GARAGE,
 ), "2026-12-17"))
 areas_body = page_hero(trail, "Service Areas",
                        f"Call or text dispatch 24/7 for towing and roadside assistance in {CITY} and the GTA. Share the exact pickup so we can check access, equipment and availability.") + f"""
