@@ -1159,6 +1159,9 @@ about_body = page_hero(trail, f"About {NAME}",
     </div>
     <aside class="aside-stack">
       <div class="card"><h3>Contact</h3>{contact_list()}</div>
+      <a href="https://www.rankedtransportation.com/towing/mississauga-on" target="_blank" rel="noopener sponsored nofollow" referrerpolicy="no-referrer">
+        <img src="https://www.rankedtransportation.com/brands/transportation/badges/listed-dark.svg" alt="Listed on Ranked Transportation" width="240" height="80" loading="lazy" referrerpolicy="no-referrer">
+      </a>
     </aside>
   </div>
 </section>
