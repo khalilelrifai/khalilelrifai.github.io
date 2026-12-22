@@ -257,17 +257,38 @@ def content(offers, call_button, text_button, rates_link):
   <p>Start with what happened. The distance, vehicle, access and equipment determine the complete quote.</p>
   <div class="commercial-grid">{quote_cards}</div>
 </div></section>
-<section class="section" aria-labelledby="commercial-faq"><div class="wrap commercial-details">
+<section class="section" aria-labelledby="call-to-receipt"><div class="wrap prose">
+  <h2 id="call-to-receipt">What happens from call to receipt</h2>
+  <ol>
+    <li><strong>Tell us what happened.</strong> Call or text the pickup, the destination and the vehicle.</li>
+    <li><strong>Approve the quote.</strong> You get the total for the agreed work, including applicable tax, before we dispatch. If something can only be assessed on site, you approve that price before the work begins.</li>
+    <li><strong>Choose where the vehicle goes.</strong> In Ontario that’s your decision, unless police or another official directs the tow.</li>
+    <li><strong>Read and sign the consent form.</strong> Before we move your vehicle for a tow, we give you our maximum rates, a list of your rights and a consent form. Never sign a blank form, whichever company you use, and keep your copy.</li>
+    <li><strong>Read the itemized invoice.</strong> You see it before you’re asked to pay.</li>
+    <li><strong>Pay your way.</strong> Choose credit card, debit card or cash, and keep the receipt.</li>
+  </ol>
+  <p>Ontario explains <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>. Those rules don’t cover roadside help such as a battery boost or a tire change. We still confirm the total before you approve dispatch.</p>
+</div></section>
+<section class="section soft" aria-labelledby="commercial-faq"><div class="wrap commercial-details">
   <div>
     <h2 id="commercial-faq">Pricing questions</h2>
     <h3>How much does a tow cost in Mississauga?</h3>
-    <p>Send the pickup and destination along with the vehicle type and condition. Dispatch will confirm the total before you approve the tow.</p>
+    <p>The distance between your two addresses is only the start. These can also change a towing quote:</p>
+    <ul>
+      <li>Whether the vehicle rolls, steers and shifts into neutral</li>
+      <li>Access, such as an underground garage, a gate or a tight driveway</li>
+      <li>Equipment, such as a flatbed</li>
+      <li>Recovery work before the tow, such as pulling a car out of snow or mud</li>
+    </ul>
+    <p>Send these details with the pickup and destination. Dispatch will confirm the total before you approve the tow.</p>
     <h3>How do I compare quotes?</h3>
     <p>Give each provider the same route and vehicle details, then compare complete totals for the same work, including equipment, mileage and applicable tax.</p>
     <h3>What if I only need roadside help?</h3>
     <p>Tell dispatch if you need a jump-start, lockout help or a spare tire change. We can check whether roadside assistance is appropriate for your vehicle and location.</p>
     <h3>Where can I request service?</h3>
     <p>Check our <a href="/service-areas.html">Mississauga and GTA service areas</a>, then contact dispatch to confirm your pickup.</p>
+    <h3>Can I claim the cost of a tow back?</h3>
+    <p>That depends on your insurer or auto club. Some ask you to contact them before you arrange a tow, so check first if you can. Keep the itemized invoice and the receipt.</p>
   </div>
   <div class="commercial-disclosure">
     <h2>Ontario maximum rates</h2>

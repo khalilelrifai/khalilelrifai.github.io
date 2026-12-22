@@ -70,6 +70,12 @@ GUIDES = {
         "bullets": ["Safe location and nearest access", "Ground surface and vehicle position", "Visible damage and onward towing needs"],
         "body": """<h2>Do you need a winch-out, a tow or both?</h2>
 <p>A winch-out helps move a stuck vehicle to accessible ground. A tow takes it to another destination. If the car is already on firm pavement and won’t start, ask about a <a href="/services/battery-boost.html">jump start</a> or <a href="/services/emergency-towing.html">breakdown tow</a> instead.</p>
+<h2>Stuck in snow? Do this first</h2>
+<ol>
+  <li><strong>Get safe first.</strong> Keep away from traffic and from a car that’s leaning. If a storm traps you, stay inside the vehicle.</li>
+  <li><strong>Stop spinning the wheels.</strong> Spinning can dig the tires in deeper and make the recovery harder.</li>
+  <li><strong>Keep the exhaust pipe clear of snow</strong>, if you can reach it safely, before and while the engine runs. A blocked pipe can push carbon monoxide into the car.</li>
+</ol>
 <h2>What to tell dispatch about the ground</h2>
 <ul>
   <li><strong>Snowbank or icy driveway</strong> — say whether the wheels are buried, the car is resting on packed snow or a plow bank blocks the entrance.</li>
@@ -78,7 +84,7 @@ GUIDES = {
 </ul>
 <div class="callout"><p><strong>Restricted towing zones are excluded.</strong> If you’re safe and need a tow in a restricted zone, call 511. See <a href="https://www.ontario.ca/page/tow-zone-program">Ontario’s Tow Zone Program</a>. If there was a collision, tell us about any official instructions before arranging <a href="/services/accident-recovery.html">accident recovery</a>.</p></div>
 <h2>How a recovery quote works</h2>
-<p>For a snowed-in parking lot in Mississauga or a soft driveway near Georgetown, share the entrance a truck could use. Ground conditions, vehicle position and equipment affect whether the recovery is possible. Ask what can be quoted now, what needs an on-site assessment and whether onward towing is included. Agree to any additional work and its price before it begins.</p>
+<p>For a snowed-in parking lot in Mississauga or a soft driveway near Georgetown, share the entrance a truck could use. The quote can depend on how far the wheels are from firm ground, how deep they sit, the equipment needed and the time the work takes. Those details also decide whether the recovery is possible. Ask what can be quoted now, what needs an on-site assessment and whether onward towing is included. Agree to any additional work and its price before it begins.</p>
 """,
         "faq": [
             ("Can I request a ditch pull without booking a tow?", "Yes, you can request a recovery assessment on its own. If there is damage or the vehicle cannot be driven safely, ask for a separate quote to take it to a repair shop."),

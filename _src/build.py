@@ -21,7 +21,7 @@ import towing_rates
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20261210"
+CSS_VERSION = "20270105"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
@@ -298,12 +298,25 @@ def google_buttons():
     return panel + (f'<div class="btn-row" style="justify-content:center;margin-top:1.5rem">{"".join(out)}</div>' if out else "")
 
 
+def rating_text():
+    """Visible, dated rating line. Returns "" when no snapshot has been checked."""
+    r = S.get("google_review_snapshot") or {}
+    if not all(r.get(k) for k in ("rating", "count", "checked")):
+        return "", ""
+    day = datetime.date.fromisoformat(r["checked"])
+    return f'Rated {e(r["rating"])} out of 5 from {int(r["count"])} Google reviews', f"as of {day:%B} {day.day}, {day.year}"
+
+
+RATING, RATING_DATE = rating_text()
+RATING_LINE = f'<p class="review-snapshot"><strong>{RATING}</strong> {RATING_DATE}</p>' if RATING else ""
+
+
 def reviews_section(soft=True):
     cards = review_cards(limit=9)
     if cards:
         body = cards + google_buttons()
     else:
-        body = f"""<div class="review-cta card"><p class="g-badge" style="justify-content:center">{GOOGLE_G}Reviews on Google</p>
+        body = f"""<div class="review-cta card"><p class="g-badge" style="justify-content:center">{GOOGLE_G}Reviews on Google</p>{RATING_LINE}
 <p class="muted">Read what {CITY} drivers say about us on our Google Business Profile — and if we've helped you, a quick review helps other drivers find us.</p>{google_buttons()}</div>"""
     return f"""
 <section class="section{' soft' if soft else ''}" id="reviews">
@@ -670,7 +683,7 @@ home_body = f"""
       <h1>24/7 Towing &amp; Roadside Assistance in <em>Mississauga</em></h1>
       <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
       <div class="btn-row">{call_btn("btn btn-call btn-lg")}{text_btn("btn btn-ghost btn-lg", "Text your location")}</div>
-      {f'<p class="hero-review-link"><a href="{e(GBP or GBP_SHARE)}">Read our Google reviews</a></p>' if GBP or GBP_SHARE else ""}
+      {f'<p class="hero-review-link"><a href="{e(GBP or GBP_SHARE)}">{RATING or "Read our Google reviews"}</a>{f" <small>{RATING_DATE}</small>" if RATING else ""}</p>' if GBP or GBP_SHARE else ""}
       <ul class="ticks">
         <li>{icon("clock")}Dispatch 24/7, including holidays</li>
         <li>{icon("pin")}Local {CITY} towing company</li>
@@ -754,7 +767,7 @@ home_body = f"""
 </section>
 """
 add("/", "index.html", layout(
-    "/", NAME,
+    "/", f"24/7 Towing Mississauga & GTA | {NAME}",
     f"24/7 towing and roadside assistance in Mississauga and authorized GTA locations. Call or text {PHONE} for emergency towing, roadside help and an upfront quote.",
     home_body, schema=[faq_schema(HOME_FAQ)], active=None), priority="1.0")
 
@@ -770,7 +783,7 @@ MISS_FAQ = [
     ("Where can you take my vehicle?",
      "For a tow you request, tell dispatch where you want the vehicle taken. Common destinations include your home, a repair shop, a dealership or a body shop. An authorized official may direct the tow in some situations. Confirm that the destination can receive the vehicle, especially after hours."),
     ("How do I pay?",
-     "Ask when you call and we'll confirm the payment options for your tow before we dispatch."),
+     "In Ontario you can choose to pay for a tow by credit card, debit card or cash. Tell dispatch which you prefer when you call. You see an itemized invoice before you pay and get a receipt after. See <a href=\"/pricing.html#call-to-receipt\">what happens from call to receipt</a>."),
 ]
 hoods = "".join(f"<li>{h}</li>" for h in MISSISSAUGA_HOODS)
 roads = "".join(f"<li>{r}</li>" for r in MISSISSAUGA_ROADS)
@@ -1115,7 +1128,7 @@ all_reviews = review_cards(all_layout=True)
 if all_reviews:
     rev_inner = all_reviews + google_buttons()
 else:
-    rev_inner = f"""<div class="review-cta card"><p class="g-badge" style="justify-content:center">{GOOGLE_G}Reviews on Google</p>
+    rev_inner = f"""<div class="review-cta card"><p class="g-badge" style="justify-content:center">{GOOGLE_G}Reviews on Google</p>{RATING_LINE}
 <p class="muted">Our customer reviews live on our Google Business Profile.</p>{google_buttons()}</div>"""
 reviews_body = page_hero(trail, "Customer Reviews",
                          f"Real reviews from drivers we've helped in {CITY} and nearby, from our Google Business Profile.", buttons=False) + f"""
@@ -1533,6 +1546,10 @@ for path, filename, out, _, _ in PAGES:
 for f, t in REDIRECTS.items():
     write(f, redirect_stub(t))
 
+# Release of 2027-01-05: titles, review line, payment steps, quote factors and winter advice.
+PAGE_UPDATED.update(dict.fromkeys((
+    "/", "/reviews.html", "/towing-mississauga.html", "/pricing.html", specialty.RECOVERY,
+), "2027-01-05"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc
