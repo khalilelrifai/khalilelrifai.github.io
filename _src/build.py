@@ -21,7 +21,7 @@ import towing_rates
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20270105"
+CSS_VERSION = "20261222"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
@@ -1546,10 +1546,10 @@ for path, filename, out, _, _ in PAGES:
 for f, t in REDIRECTS.items():
     write(f, redirect_stub(t))
 
-# Release of 2027-01-05: titles, review line, payment steps, quote factors and winter advice.
+# Release of 2026-12-22: titles, review line, payment steps, quote factors and winter advice.
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/reviews.html", "/towing-mississauga.html", "/pricing.html", specialty.RECOVERY,
-), "2027-01-05"))
+), "2026-12-22"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc
