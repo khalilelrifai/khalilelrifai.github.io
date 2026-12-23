@@ -22,7 +22,7 @@ import towing_rates
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20261222"
+CSS_VERSION = "20261223b"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
@@ -227,6 +227,31 @@ def faq_schema(faqs):
     }
 
 
+CERTIFICATE_NUMBER = "TO-230-263-512"
+OPERATOR_LOOKUP = "https://www.clientinformation.mto.gov.on.ca/tssea"
+
+
+def at_a_glance(city, covers):
+    """Plain facts a driver in a hurry, or an assistant, can read in one place."""
+    certificate = f"Ontario tow operator certificate {CERTIFICATE_NUMBER}"
+    if RATES_RELEASED or RATES_PREVIEW:
+        certificate = f'<a href="{towing_rates.PATH}">{certificate}</a>'
+    rows = (
+        ("Dispatch", "24/7, including holidays"),
+        ("Call or text", f'<a href="{TEL}">{PHONE}</a>. You can text a map pin.'),
+        (f"In {city}", covers),
+        ("Towing", f'<a href="/services/emergency-towing.html">Breakdowns</a>, <a href="/services/accident-recovery.html">accidents</a>, '
+                   f'<a href="{specialty.FLATBED}">flatbed</a>, <a href="{specialty.GARAGE}">underground garages</a>, '
+                   f'<a href="{specialty.MOTORCYCLE}">motorcycles</a>, <a href="{specialty.RECOVERY}">winch-outs</a>'),
+        ("Roadside help", '<a href="/services/battery-boost.html">Battery boosts</a>, <a href="/services/car-lockout.html">lockouts</a>, '
+                          f'<a href="/services/flat-tire-change.html">spare tire changes</a>, <a href="{specialty.FUEL}">fuel delivery</a>'),
+        ("Payment", "Credit card, debit card or cash"),
+        ("Operator", f"ABR PRO TOWING, {certificate}"),
+    )
+    items = "".join(f"<div><dt>{e(k)}</dt><dd>{v}</dd></div>" for k, v in rows)
+    return f'<h2>At a glance</h2><dl class="glance">{items}</dl>'
+
+
 def cta_band(title="Need a tow right now?", sub="Call or text dispatch 24/7 to check service availability."):
     return f"""
 <section class="cta-band" aria-label="Call us">
@@ -423,6 +448,39 @@ GTA_CITY_PAGES = {
 
 def city_page_path(city):
     return f"/towing-{area_slug(city)}.html"
+
+
+CITY_COVERS = {
+    "Brampton": "Streets, driveways, shops and parking lots, including Bramalea, Mount Pleasant and downtown",
+    "Etobicoke": "Streets, condos and parking garages, including Humber Bay and Mimico",
+    "Oakville": "Streets, driveways, dealerships and parking lots, including Glen Abbey, Bronte, Speers Road and downtown",
+}
+CITY_FAQ = {
+    "Brampton": [
+        ("How do I check a tow truck operator in Brampton?",
+         f'Ask for the operator’s certificate number. It must also be on the truck. Search it on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> to see if the operator is registered and what its maximum rates are. Ours is {CERTIFICATE_NUMBER}.'),
+        ("Can you tow my car from Brampton to another city?",
+         "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip, and check that the shop can take the car. You choose where it goes, unless police or another official directs the tow."),
+        ("My car won’t start in my Brampton driveway. Do I need a tow?",
+         'Not always. If the engine clicks or cranks slowly, ask about a <a href="/services/battery-boost.html">battery boost</a> first. If it still won’t start, dispatch can quote a tow to the shop you choose.'),
+    ],
+    "Etobicoke": [
+        ("Does the City of Toronto license tow trucks in Etobicoke?",
+         f'Not any more. The <a href="https://www.toronto.ca/services-payments/permits-licences-bylaws/tow-trucks/tow-truck-owners/">city’s licensing ended</a> on January 1, 2024, when Ontario’s towing law took over. Operators now need a provincial certificate. Ours is {CERTIFICATE_NUMBER}, and you can check any operator on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a>.'),
+        ("Can you pick up a car from an Etobicoke condo garage at night?",
+         f'Dispatch is open 24/7, but the building decides who can enter. Ask the concierge or security who can open the gate, then text us the entrance street, level and lowest posted clearance. See how <a href="{specialty.GARAGE}">underground garage towing</a> works.'),
+        ("Can I text you instead of calling?",
+         f'Yes. Text a map pin, the vehicle, what happened and where it needs to go to <a href="{SMS}">{PHONE}</a>. Call if you need an answer right away.'),
+    ],
+    "Oakville": [
+        ("Who can I call for a tow truck in Oakville at night?",
+         f'Call or text ABR PRO Towing at <a href="{TEL}">{PHONE}</a> at any hour, including holidays. We’re based in Mississauga, so ask for the arrival time at your address before you decide.'),
+        ("Can you tow my car from Oakville to a Mississauga or Burlington shop?",
+         "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip, and ask the shop where to leave the car and keys if it’s closed."),
+        ("Is a boost or a tire change enough, or do I need a tow?",
+         'Tell dispatch what you see. A slow or clicking start may only need a <a href="/services/battery-boost.html">battery boost</a>, and a flat with a usable spare may only need a <a href="/services/flat-tire-change.html">tire change</a>. A damaged wheel or a car that still won’t start usually needs a tow.'),
+    ],
+}
 
 
 CITY_PICKUPS = {
@@ -803,6 +861,7 @@ miss_body = page_hero(
 <section class="section">
   <div class="wrap split">
     <div class="prose">
+      {at_a_glance(CITY, "Streets, driveways, plazas and parking garages, including City Centre and Square One, Port Credit, Streetsville, Erin Mills, Meadowvale and Malton")}
       <h2>Local towing across Mississauga</h2>
       <p>If your car breaks down near Square One or gets a flat on Mavis Road, call with the nearest intersection or a map pin. We serve authorized locations across {CITY}, from Port Credit to Meadowvale and Malton. For pickups outside the city, see our <a href="/service-areas.html">GTA service areas</a> and call to confirm dispatch availability.</p>
 
@@ -959,6 +1018,7 @@ SERVICE_PAGES = {
         "faq": [
             ("Do I have to use the tow truck that shows up at the accident?", "No. In Ontario you have the right to choose your tow company and where your vehicle goes, unless police direct otherwise. You can call us directly."),
             ("Can you tow to a Collision Reporting Centre and then to the body shop?", "Yes — tell us when you call and we'll plan the route and quote it up front."),
+            ("Is there a fixed price for an accident tow in Mississauga?", 'Not from the city. You may still read about a set collision fee, but <a href="https://pub-mississauga.escribemeetings.com/filestream.ashx?DocumentId=51774">Ontario’s towing law replaced Mississauga’s own rules</a> on January 1, 2024. Each operator now files its own maximum rates with the province and can’t charge more. Ask for the total before you agree to a tow.'),
             ("Will my insurance cover the tow?", "Many policies do. Keep your receipt and check with your insurer; we'll give you everything you need for the claim."),
         ],
     },
@@ -1072,11 +1132,14 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     body = page_hero(trail, f"Towing and Roadside Assistance in {city}", lead) + f"""
 <section class="section">
   <div class="wrap narrow prose">
+    {at_a_glance(city, CITY_COVERS[city])}
     {dispatch_guidance}{CITY_PICKUPS[city]}
     <h2>Choose the help you need</h2>
     <p>For a breakdown or a vehicle that needs to move, ask about <a href="/services/emergency-towing.html">emergency towing</a> or <a href="/services/vehicle-transport.html">scheduled vehicle transport</a>. If the problem may be resolved where you’re parked, see <a href="/services/roadside-assistance.html">roadside assistance</a> for <a href="/services/battery-boost.html">battery boosts</a>, <a href="/services/car-lockout.html">car lockout help</a> and <a href="/services/flat-tire-change.html">spare tire installation</a>.</p>
     <h2>Get a complete quote for your pickup</h2>
     <p>Send your pickup and destination, vehicle condition and any access restrictions. Dispatch confirms the equipment, availability and what the quote covers. {('<a href="/pricing.html">See what affects your towing or roadside quote</a>.' if CATALOGUE_RELEASE else 'Ask dispatch what affects the total.')}</p>
+    <h2>{city} towing questions</h2>
+    {faq_block(CITY_FAQ[city])}
   </div>
 </section>
 {cta_band(sub="Call or text with your pickup details to check availability and get an upfront quote.")}
@@ -1092,7 +1155,7 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     PAGE_UPDATED[path] = "2026-12-14"
     add(path, path.lstrip("/"), layout(
         path, f"{title} | {NAME}", description, body,
-        schema=[breadcrumb_schema(trail), service], active="/service-areas.html",
+        schema=[breadcrumb_schema(trail), service, faq_schema(CITY_FAQ[city])], active="/service-areas.html",
     ))
 
 
@@ -1566,6 +1629,10 @@ PAGE_UPDATED.update(dict.fromkeys((
     "/services/roadside-assistance.html", "/services/vehicle-transport.html",
     "/services/emergency-towing.html", "/reviews.html",
 ), "2026-12-23"))
+# City answers: set this to the day they go live.
+PAGE_UPDATED.update(dict.fromkeys(
+    (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html"),
+    "2026-12-23"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc
