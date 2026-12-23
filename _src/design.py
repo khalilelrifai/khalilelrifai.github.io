@@ -234,11 +234,12 @@ def page_photo(path):
 
 
 def gallery_section():
-    if not PHOTOS:
+    shown = [i for i in PHOTOS.values() if not i.get("page_only")]
+    if not shown:
         return ""
     items = "".join(
         f'<li><a href="{e(i["src"])}" data-photo>{photo_img(i, "(min-width: 1240px) 290px, (min-width: 700px) 24vw, 45vw")}</a></li>'
-        for i in PHOTOS.values())
+        for i in shown)
     return f"""
 <section class="section" id="photos" aria-labelledby="photos-title">
   <div class="wrap">

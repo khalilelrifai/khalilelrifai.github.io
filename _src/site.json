@@ -43,7 +43,9 @@
     {"src": "/img/photos/tow-truck-coupe-mississauga.webp", "alt": "Red ABR PRO TOWING truck with a yellow coupe outside a repair shop in Mississauga", "caption": "One of our trucks at a repair shop in Mississauga", "w": 1074, "h": 810, "crop": "upper", "pages": ["/towing-mississauga.html", "/services/", "/services/accident-recovery.html"]},
     {"src": "/img/photos/classic-car-on-flatbed.webp", "alt": "Silver classic sports car strapped on a flatbed for transport", "caption": "A classic sports car strapped on a flatbed", "w": 1074, "h": 810, "crop": "middle", "pages": ["/services/vehicle-transport.html"]},
     {"src": "/img/photos/suv-tow-dollies.webp", "alt": "White luxury SUV on tow dollies behind a red tow truck near condo towers", "caption": "An SUV on tow dollies near condo towers", "w": 1074, "h": 810, "pages": ["/service-areas.html"]},
-    {"src": "/img/photos/winter-pickup-tow-dollies.webp", "alt": "Black pickup truck on tow dollies behind a red tow truck on a snowy lot", "caption": "A pickup on tow dollies on a snowy lot", "w": 1074, "h": 810, "crop": "middle", "pages": ["/services/winch-out-recovery.html"]}
+    {"src": "/img/photos/winter-pickup-tow-dollies.webp", "alt": "Black pickup truck on tow dollies behind a red tow truck on a snowy lot", "caption": "A pickup on tow dollies on a snowy lot", "w": 1074, "h": 810, "crop": "middle", "pages": ["/services/winch-out-recovery.html"]},
+    {"src": "/img/photos/battery-booster-pack.webp", "alt": "Booster pack clamped to a car battery at night, its display reading 14.4 volts", "caption": "A booster pack on a car battery, reading 14.4 volts", "w": 1119, "h": 746, "page_only": true, "pages": ["/services/battery-boost.html"]},
+    {"src": "/img/photos/car-lockout-tools.webp", "alt": "Hand holding an air wedge and a long reach tool beside an open car door in a parking garage", "caption": "Our lockout tools: an air wedge and a long reach tool", "w": 746, "h": 514, "crop": "middle", "page_only": true, "pages": ["/services/car-lockout.html"]}
   ],
   "gbp_owner_share_url": "https://share.google/GNsj14FYJZ46z7Qpz",
   "google_reviews": {

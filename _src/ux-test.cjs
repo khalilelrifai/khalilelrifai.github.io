@@ -181,13 +181,14 @@ module.exports = async function (browser, base, paths, reviews) {
     await question.focus(); await page.keyboard.press("Enter");
     assert.equal(await page.locator(".faq details").first().evaluate(d => d.open), true);
     const photos = page.locator("[data-photo]"), viewer = page.locator("dialog.viewer");
-    assert.equal(await photos.count(), site.gallery.length);
+    const gallery = site.gallery.filter(i => !i.page_only);
+    assert.equal(await photos.count(), gallery.length);
     await photos.nth(1).focus(); await page.keyboard.press("Enter");
     assert.ok(await viewer.isVisible());
-    assert.match(await viewer.locator(".viewer-count").innerText(), new RegExp(`Photo 2 of ${site.gallery.length}`));
-    assert.equal(await viewer.locator("img").getAttribute("alt"), site.gallery[1].alt);
+    assert.match(await viewer.locator(".viewer-count").innerText(), new RegExp(`Photo 2 of ${gallery.length}`));
+    assert.equal(await viewer.locator("img").getAttribute("alt"), gallery[1].alt);
     await page.keyboard.press("ArrowRight");
-    assert.equal(await viewer.locator("img").getAttribute("alt"), site.gallery[2].alt);
+    assert.equal(await viewer.locator("img").getAttribute("alt"), gallery[2].alt);
     await viewer.locator('[data-step="-1"]').click();
     await page.keyboard.press("Escape");
     assert.equal(await viewer.isVisible(), false);

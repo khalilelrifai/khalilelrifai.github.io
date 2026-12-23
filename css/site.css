@@ -223,7 +223,7 @@ summary { cursor: pointer; }
   .start .lead { margin: 1rem 0 0; font-size: 1.1875rem; }
   .start .actions { margin-top: 1.5rem; }
   .hero-photo { grid-column: 3 / -1; }
-  .hero-photo img { height: clamp(380px, 32vw, 500px); object-position: 50% 50%; }
+  .hero-photo img { height: clamp(380px, 32vw, 500px); object-position: 0 50%; }
   .hero-photo figcaption { padding: .85rem var(--side) 0 0; font-size: 1rem; }
   .hero-photo figcaption span:last-child { max-width: none; }
   .facts { padding-block: 1.1rem; }
