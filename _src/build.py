@@ -902,7 +902,7 @@ SERVICE_PAGES = {
 """,
         "faq": [
             ("Can you tow my car at night or on a holiday?", "Dispatch is available around the clock, including holidays. Call or text with your location and vehicle so we can confirm the service."),
-            ("Can I ride in the tow truck?", "Ask when you call. When there's room and it's safe, we can usually take one passenger with the vehicle."),
+            ("Can I ride in the tow truck?", "Ask before dispatch. It depends on the truck, the seats available and the situation, so have another way to travel in mind."),
             ("My car is in a parking garage. Can you still tow it?", "Send the entrance, parking level and posted clearance. Dispatch will assess access and whether suitable equipment is available."),
         ],
     },
@@ -1564,6 +1564,7 @@ PAGE_UPDATED.update(dict.fromkeys((
 PAGE_UPDATED.update(dict.fromkeys((
     specialty.FUEL, specialty.MOTORCYCLE, "/", "/services/", "/towing-mississauga.html", "/pricing.html",
     "/services/roadside-assistance.html", "/services/vehicle-transport.html",
+    "/services/emergency-towing.html", "/reviews.html",
 ), "2026-12-23"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"

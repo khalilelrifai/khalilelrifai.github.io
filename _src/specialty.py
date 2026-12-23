@@ -122,7 +122,7 @@ GUIDES = {
 <p>If the engine still won’t start, tell us before the driver leaves. We’ll quote a tow separately, and you decide.</p>
 """,
         "faq": [
-            ("Do I need a roadside membership to get fuel delivered?", "No. Call or text dispatch and ask for a one-time delivery. If you already have coverage through an auto club, your insurer or your vehicle’s warranty, check it first. It may include fuel delivery."),
+            ("Could coverage I already have pay for fuel delivery?", "It might. Check any plan you have through an auto club, your insurer or your vehicle’s warranty first, because some include roadside fuel delivery. Otherwise, ask dispatch for a quote and how payment works before you approve anything."),
             ("What does the fuel delivery total include?", "Two things: the delivery and the fuel itself. Ask dispatch for both in one total, with applicable tax, before you approve it."),
             ("How much fuel will the driver bring?", "Dispatch confirms the amount for your vehicle and location when you call. Plan to drive straight to the nearest station afterwards."),
             ("Can you bring fuel to a parking garage?", "Tell us the garage, level and entrance before you book. Dispatch has to confirm that the building allows it and that there’s a safe way to add fuel there."),
@@ -134,7 +134,7 @@ GUIDES = {
         "title": "Motorcycle Towing in Mississauga & the GTA",
         "desc": "Motorcycle towing in Mississauga and the GTA. Call or text the make and model, whether the bike rolls and both addresses for an equipment check and a quote.",
         "h1": "Motorcycle towing in Mississauga and the GTA",
-        "lead": "A motorcycle needs to be carried upright and strapped down, with both wheels off the road. Call or text the make and model, what happened and where it’s going. Dispatch confirms suitable equipment and the total before you approve the pickup.",
+        "lead": "Need a motorcycle moved to a repair shop or home? Call or text the make and model, what happened and where it’s going. Dispatch checks whether suitable equipment is available and confirms the total before you approve the pickup.",
         "bullets": ["Make, model and any modifications", "Whether it rolls, steers and stands", "Both addresses and drop-off hours"],
         "body": """<h2>What to tell dispatch about the bike</h2>
 <ul>
@@ -147,7 +147,7 @@ GUIDES = {
 <ol>
   <li><strong>Take photos from each side.</strong> They give you a record of its condition before loading.</li>
   <li><strong>Remove loose items.</strong> Take off bags, phone mounts and anything else that could fall during the trip. Switch off the alarm.</li>
-  <li><strong>Find the tie-down points.</strong> Check the transport section of the owner’s manual and tell the driver what it says. Some makers warn against strapping a bike by its handlebars.</li>
+  <li><strong>Find the tie-down points.</strong> If the owner’s manual has a transport section, tell dispatch what it says when you book, and have it ready for the driver.</li>
   <li><strong>Have the key ready.</strong> It may be needed to release the steering or find neutral.</li>
 </ol>
 <div class="callout"><p><strong>Smell gas or see a leak?</strong> Move away from the bike and keep flames and cigarettes clear. Call 911 if there’s immediate danger, and tell dispatch about the leak before we send a truck.</p></div>
@@ -159,9 +159,9 @@ GUIDES = {
 <p>If anyone is hurt, call 911 first. Once everyone is safe, tell us whether police or a reporting centre has given you instructions, and read about <a href="/services/accident-recovery.html">accident recovery</a>. Describe the damage from where you’re standing. Don’t go back into traffic to check the bike.</p>
 """,
         "faq": [
-            ("Can a tow truck tow a motorcycle?", "Yes, with suitable equipment. The bike should be carried upright and secured, not pulled along on one wheel. Dispatch checks the model, its condition and the loading space before accepting the job."),
+            ("Can a tow truck tow a motorcycle?", "It depends on the truck and its equipment. The owner’s manual may say how the bike must be transported, and some manuals warn against towing with a wheel on the ground. Share those instructions with dispatch. We check the model, its condition and the loading space before accepting the job."),
             ("How much does it cost to tow a motorcycle?", "The distance, the bike’s size and condition, and the loading access all affect the quote. Send both addresses with the details above. We confirm the total before you approve the tow."),
-            ("Can I ride along in the truck?", "Ask when you call. When there’s room and it’s safe, we can usually take one passenger."),
+            ("Can you pick up a motorcycle from a condo garage?", "Send the building’s vehicle entrance, the parking level and the posted clearance. Dispatch has to confirm access and suitable equipment before accepting a garage pickup."),
         ],
     },
 }
