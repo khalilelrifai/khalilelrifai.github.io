@@ -271,7 +271,7 @@ def content(offers, call_button, text_button, rates_link, path=""):
   <div class="prose">
     <h2 id="commercial-faq">Pricing questions</h2>
     <div class="faq">
-      <details><summary><h3>How much does a tow cost in Mississauga?</h3></summary><div>
+      <details open><summary><h3>How much does a tow cost in Mississauga?</h3></summary><div>
         <p>The distance between your two addresses is only the start. These can also change a towing quote:</p>
         <ul>
           <li>Whether the vehicle rolls, steers and shifts into neutral</li>

@@ -239,6 +239,11 @@ summary { cursor: pointer; }
   .service-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; padding-top: 1.25rem; }
   .service-groups h3 { margin-bottom: .25rem; }
   .service-groups a { min-height: 38px; }
+  /* Links start on the same line in every column, however long the sentence above them is. */
+  @supports (grid-template-rows: subgrid) {
+    .service-groups .fold { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
+    .service-groups .fold-body { display: contents; }
+  }
 }
 
 /* Groups that close on phones. js/site.js puts a button in each heading. */

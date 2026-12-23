@@ -64,7 +64,7 @@ SERVICE_GROUPS = (
     ("recovery", "Recovery and transport", ("accident-recovery", "winch-out-recovery", "vehicle-transport")),
 )
 GROUP_TEXT = {
-    "towing": "Breakdowns, no-starts and cars that need a flatbed, taken to your home, mechanic, dealer or body shop.",
+    "towing": "Cars, SUVs, minivans and light trucks that broke down or won’t start, taken to your home, mechanic, dealer or body shop.",
     "roadside": "Dead battery, flat tire, empty tank or keys locked inside. Often we can fix it on the spot so you can drive away.",
     "specialized": "Cars in condo and plaza garages, and motorcycles that can’t be ridden.",
     "recovery": "After a collision, out of snow or mud, or on a planned trip across the GTA or Ontario.",
@@ -82,17 +82,17 @@ PROBLEMS = (
 )
 # The next pages a visitor is likely to need from each service page.
 RELATED = {
-    "emergency-towing": ("flatbed-towing", "battery-boost", "accident-recovery", "underground-towing"),
+    "emergency-towing": ("roadside-assistance", "flatbed-towing", "accident-recovery", "underground-towing"),
     "roadside-assistance": ("emergency-towing", "winch-out-recovery", "underground-towing", "vehicle-transport"),
     "accident-recovery": ("emergency-towing", "flatbed-towing", "vehicle-transport", "motorcycle-towing"),
     "vehicle-transport": ("flatbed-towing", "motorcycle-towing", "underground-towing", "emergency-towing"),
-    "battery-boost": ("car-lockout", "flat-tire-change", "fuel-delivery", "emergency-towing"),
-    "car-lockout": ("battery-boost", "flat-tire-change", "fuel-delivery", "emergency-towing"),
-    "flat-tire-change": ("battery-boost", "car-lockout", "fuel-delivery", "emergency-towing"),
-    "underground-towing": ("battery-boost", "flatbed-towing", "flat-tire-change", "emergency-towing"),
+    "battery-boost": ("roadside-assistance", "car-lockout", "flat-tire-change", "emergency-towing"),
+    "car-lockout": ("roadside-assistance", "battery-boost", "flat-tire-change", "emergency-towing"),
+    "flat-tire-change": ("roadside-assistance", "battery-boost", "car-lockout", "emergency-towing"),
+    "underground-towing": ("roadside-assistance", "battery-boost", "flatbed-towing", "emergency-towing"),
     "flatbed-towing": ("vehicle-transport", "underground-towing", "motorcycle-towing", "accident-recovery"),
-    "winch-out-recovery": ("emergency-towing", "accident-recovery", "battery-boost", "flatbed-towing"),
-    "fuel-delivery": ("battery-boost", "emergency-towing", "car-lockout", "flat-tire-change"),
+    "winch-out-recovery": ("roadside-assistance", "emergency-towing", "accident-recovery", "flatbed-towing"),
+    "fuel-delivery": ("roadside-assistance", "battery-boost", "car-lockout", "emergency-towing"),
     "motorcycle-towing": ("flatbed-towing", "vehicle-transport", "underground-towing", "accident-recovery"),
 }
 REGIONS = (
@@ -243,7 +243,7 @@ def gallery_section():
 <section class="section" id="photos" aria-labelledby="photos-title">
   <div class="wrap">
     <div class="section-head"><h2 id="photos-title">Our trucks &amp; recent tows</h2>
-    <p>These are ABR’s own jobs, not stock photos. Select one to see it larger.</p></div>
+    <p>ABR’s own photos, not stock pictures. Select one to see it larger.</p></div>
     <ul class="photos">{items}</ul>
   </div>
 </section>"""
@@ -283,8 +283,9 @@ def service_groups():
     """All service links by group. On phones js/site.js turns each heading into a button."""
     out = ""
     for key, title, slugs in SERVICE_GROUPS:
-        links = "".join(f'<li><a href="{service_path(s)}">{e(short_name(s))}</a></li>' for s in slugs)
-        out += f'<div class="fold"><h3>{e(title)}</h3><div class="fold-body"><p>{e(GROUP_TEXT[key], quote=False)}</p><ul>{links}</ul></div></div>'
+        links = "".join(f'<li><a href="{service_path(s)}">{e(SERVICE_NAMES[s])}</a></li>' for s in slugs)
+        anchor = ' id="roadside-help"' if key == "roadside" else ""  # An address from an earlier version.
+        out += f'<div class="fold"{anchor}><h3>{e(title)}</h3><div class="fold-body"><p>{e(GROUP_TEXT[key], quote=False)}</p><ul>{links}</ul></div></div>'
     return f'<div class="service-groups">{out}</div>'
 
 
@@ -320,10 +321,10 @@ def crumbs(trail):
 def page_hero(trail, h1, lead, buttons=True, photo=None, caption=""):
     figure = ""
     if photo:
-        note = f"<figcaption>{caption}</figcaption>" if caption else ""
+        caption = caption or e(photo["caption"], quote=False)
         # "crop" in site.json keeps the vehicle in view when a phone shows only a strip of the photo.
         crop = f' crop-{photo["crop"]}' if photo.get("crop") else ""
-        figure = f'<figure class="page-photo{crop}">{photo_img(photo, "(min-width: 900px) 450px, 100vw", lazy=False)}{note}</figure>'
+        figure = f'<figure class="page-photo{crop}">{photo_img(photo, "(min-width: 900px) 450px, 213px", lazy=False)}<figcaption>{caption}</figcaption></figure>'
     return f"""
 <section class="page-hero{' has-photo' if photo else ''}">
   <div class="wrap">
@@ -342,10 +343,11 @@ QUOTE_TEXT = ("Call or text with your pickup location, vehicle and the help you 
               "We confirm the total before you approve dispatch.")
 
 
-def closing(title="Need a tow right now?", sub=QUOTE_TEXT, quotes=True):
+def closing(title="Need a tow right now?", sub=QUOTE_TEXT, quotes=True, anchor="commercial-pricing"):
+    """The last block on a page. The anchor keeps in-page addresses from earlier versions working."""
     cost = f'<a href="{commercial_offers.PATH}">See what affects your quote</a>' if quotes else ""
     return f"""
-<section class="closing" aria-label="Contact dispatch">
+<section class="closing" id="{anchor}" aria-label="Contact dispatch">
   <div class="wrap">
     <div><h2>{title}</h2><p>{sub}</p></div>
     <div>{actions()}
@@ -482,7 +484,7 @@ def footer(rates, quotes, year):
     <div class="footer-grid">
       <div class="footer-brand">
         <a class="brand" href="/">{BRAND}</a>
-        <p>Towing and roadside assistance in {CITY} and authorized GTA locations. Dispatch 24/7, including holidays.</p>
+        <p>Towing and roadside assistance in {CITY}, Ontario, and authorized GTA locations. Dispatch 24/7, including holidays.</p>
         <p class="footer-contact"><a class="footer-phone" href="{TEL}">{PHONE}</a> <a href="mailto:{EMAIL}">{EMAIL}</a></p>
         <div class="socials">{social}</div>
       </div>

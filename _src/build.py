@@ -21,7 +21,7 @@ import specialty
 import towing_rates
 from areas import (
     AREA_BLURBS, AREA_HELP, CITY_COVERS, CITY_FAQ, CITY_PHOTO, CITY_PICKUPS, CITY_REPORT, GTA_CITY_PAGES,
-    MISSISSAUGA_HOODS, MISSISSAUGA_ROADS, NEARBY, REPORT_ANCHOR, REPORTING,
+    MISSISSAUGA_HOODS, MISSISSAUGA_ROADS, NEARBY, OPERATOR_LOOKUP, REPORT_ANCHOR, REPORTING,
 )
 from design import (
     AREAS, CERTIFICATE_NUMBER, CITY, DISCLOSURE, DOMAIN, EMAIL, GBP, NAME, OTHER_AREAS, PHONE, PHOTOS, QUOTE_TEXT, RATING, RATING_DATE,
@@ -233,17 +233,17 @@ def hero_photo():
       <source media="(max-width: 899px)" srcset="/img/hero/abr-tow-truck-480.webp 480w, /img/hero/abr-tow-truck-800.webp 800w" sizes="100vw" width="800" height="429">
       <img src="/img/hero/abr-tow-truck-914.webp" width="914" height="620" alt="{e(PHOTOS['tow-truck-cargo-van-dollies']['alt'])}" fetchpriority="high">
     </picture>
-    <figcaption>{plate()}<span>Look for this Ontario certificate number on our truck.</span></figcaption>
+    <figcaption>{plate()} <span>Our Ontario certificate number, also on this truck.</span></figcaption>
   </figure>"""
 
 
 def facts():
-    certified = "<b>Ontario-certified operator</b><small>Certificate and maximum rates</small>"
+    certified = "<b>Ontario-certified operator</b> <small>Certificate and maximum rates</small>"
     if HAS_RATES:
         certified = f'<a href="{DISCLOSURE}">{certified}</a>'
     items = [
-        ("clock", "<b>24/7 dispatch</b><small>Nights, weekends and holidays</small>"),
-        ("receipt", "<b>Upfront quote</b><small>You approve it before we dispatch</small>"),
+        ("clock", "<b>24/7 dispatch</b> <small>Nights, weekends and holidays</small>"),
+        ("receipt", "<b>Upfront quote</b> <small>You approve it before we dispatch</small>"),
         ("certificate", certified),
     ]
     return '<ul class="facts">' + "".join(f"<li>{icon(name)}<div>{text}</div></li>" for name, text in items) + "</ul>"
@@ -255,7 +255,7 @@ def hero_rating():
         return ""
     r = S["google_review_snapshot"]
     return (f'<p class="hero-rating"><a href="#reviews"><span class="stars" aria-hidden="true">★★★★★</span>'
-            f'<span><b>{e(r["rating"])}<span class="sr-only"> out of 5</span> from {int(r["count"])} Google reviews</b>'
+            f'<span><b>{e(r["rating"])}<span class="sr-only"> out of 5</span> from {int(r["count"])} Google reviews</b> '
             f'<small>{RATING_DATE}</small></span></a></p>')
 
 
@@ -303,7 +303,7 @@ home_body = f"""
         <li><h3>We tow or fix it</h3><p>We secure your vehicle and deliver it where you choose, or get you running on the spot.</p></li>
       </ol>
     </div>
-    <div class="panel">
+    <div class="panel" id="request">
       <h2 id="commercial-pricing">Get an upfront quote</h2>
       <p>{QUOTE_TEXT}</p>
       <ul class="links">
@@ -337,7 +337,7 @@ home_body = f"""
     {faq_block(HOME_FAQ)}
   </div>
 </section>
-{end("Stranded? Call now. We answer 24/7.", "The fastest way to get help is a phone call. For planned transports or quotes, send the form and we'll get back to you quickly.")}
+{end("Stranded? Call now. We answer 24/7.", anchor="contact", sub="The fastest way to get help is a phone call. For planned transports or quotes, send the form and we'll get back to you quickly.")}
 """
 add("/", layout(
     "/", f"24/7 Towing Mississauga & GTA | {NAME}",
@@ -404,7 +404,7 @@ MISS_PICKUPS = (
     ("Malton or Heartland", f'For a loading yard or a plaza, share the gate or nearest storefront and the parking row. Tell us if the car sits low or has locked wheels so we can check <a href="{specialty.FLATBED}">flatbed loading space</a>.'),
     ("Clarkson or Lorne Park", 'For a trip to an <a href="/towing-oakville.html">Oakville repair shop</a>, share the service entrance and confirm where the keys can be left if the shop is closed.'),
 )
-pickups = "".join(f"<details><summary>{place}</summary><div><p>{text}</p></div></details>" for place, text in MISS_PICKUPS)
+pickups = "".join(f"<details{' open' if i == 0 else ''}><summary>{place}</summary><div><p>{text}</p></div></details>" for i, (place, text) in enumerate(MISS_PICKUPS))
 trail = [("Home", "/"), ("Towing Mississauga", "/towing-mississauga.html")]
 miss_body = page_hero(
     trail, "24/7 Mississauga Towing and Roadside Assistance",
@@ -655,13 +655,14 @@ for path, guide in local_seo.guides(TEL, PHONE).items():
 
 # ---------- Service directory
 trail = [("Home", "/"), ("Services", "/services/")]
-directory = "".join(f'<div><h2>{e(title)}</h2>{service_rows(slugs, SUMMARIES)}</div>' for _, title, slugs in SERVICE_GROUPS)
+OLD_ANCHORS = {"roadside": "roadside-help", "specialized": "specialty-towing"}  # In-page addresses from earlier versions.
+directory = "".join(f'<div id="{OLD_ANCHORS.get(key, key)}"><h2>{e(title)}</h2>{service_rows(slugs, SUMMARIES)}</div>' for key, title, slugs in SERVICE_GROUPS)
 svc_index = page_hero(trail, "Towing &amp; Roadside Services in Mississauga and the GTA",
                       "Call or text dispatch any time to confirm what towing or roadside help is available for your pickup.",
                       photo=page_photo("/services/")) + f"""
 <section class="section">
   <div class="wrap"><div class="directory">{directory}</div>
-  <p class="note">Want to see what drivers say first? {f"{RATING} {RATING_DATE}. " if RATING else ""}<a href="/reviews.html">Read our Google reviews</a>.</p></div>
+  <p class="note" id="reviews">Want to see what drivers say first? {f"{RATING} {RATING_DATE}. " if RATING else ""}<a href="/reviews.html">Read our Google reviews</a>.</p></div>
 </section>
 {end()}
 """
@@ -799,7 +800,7 @@ about_body = page_hero(trail, f"About {H1_NAME}",
       {service_rows([s["slug"] for s in SERVICES], SUMMARIES)}
     </div>
     <aside class="aside">
-      <div class="panel"><h2>Check our truck</h2>{plate()}<p>This is our Ontario tow operator certificate number. It’s on our truck. Check that it matches before you agree to a tow.</p>{operator}</div>
+      <div class="panel"><h2>Check our certificate</h2>{plate()}<p>This is our Ontario tow operator certificate number. You can look it up on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> before you agree to a tow.</p>{operator}</div>
       <div class="panel"><h2>Contact</h2>
         <p>Call or text <a href="{TEL}">{PHONE}</a><br>Email <a href="mailto:{EMAIL}">{EMAIL}</a></p>
         <p>Dispatch 24/7, including holidays. Mobile service across Mississauga and the GTA.</p></div>
