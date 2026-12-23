@@ -5,6 +5,8 @@ from html import escape
 GARAGE = "/services/underground-towing.html"
 FLATBED = "/services/flatbed-towing.html"
 RECOVERY = "/services/winch-out-recovery.html"
+FUEL = "/services/fuel-delivery.html"
+MOTORCYCLE = "/services/motorcycle-towing.html"
 
 
 GUIDES = {
@@ -92,6 +94,76 @@ GUIDES = {
             ("Is recovery equipment available at any hour?", "Dispatch answers 24/7, including holidays. Availability for your job depends on the location, conditions and equipment required. Call to confirm before making plans."),
         ],
     },
+    FUEL: {
+        "name": "Emergency Fuel Delivery",
+        "short": "Ran out of gas? Tell us where the vehicle is and which fuel it takes, and we’ll check a delivery.",
+        "title": "Emergency Fuel Delivery in Mississauga & the GTA",
+        "desc": "Ran out of gas in Mississauga or the GTA? Call or text 24/7 with your location and fuel type. We confirm availability, the amount and the total before dispatch.",
+        "h1": "Emergency fuel delivery in Mississauga and the GTA",
+        "lead": "Out of gas? Get somewhere safe, then call or text your location, vehicle and fuel type. Dispatch confirms availability, the amount of fuel and the total before you approve the delivery.",
+        "bullets": ["Exact location and safe access", "Vehicle model and fuel type", "What happened when it stopped"],
+        "body": """<h2>What to do when you run out of gas</h2>
+<ol>
+  <li><strong>Get out of traffic.</strong> Steer to a safe spot while the car still rolls and turn on the hazard lights. If you’re stopped in a live traffic lane or feel unsafe, call 911 first.</li>
+  <li><strong>Stop cranking the engine.</strong> Repeated attempts can drain the battery and wear the starter. Then you’d need two kinds of help instead of one.</li>
+  <li><strong>Send a map pin.</strong> Add the nearest intersection, the direction you were driving or the parking row. For a garage, give the level and the vehicle entrance.</li>
+</ol>
+<h2>Which fuel does your vehicle take?</h2>
+<p>Check the label inside the fuel door or the fuel section of the owner’s manual. Tell dispatch whether it’s gas or diesel, and mention the grade if the label asks for premium. Wait for dispatch to confirm that we can bring that fuel to your pickup. If you’re not sure what it takes, say so before anything goes into the tank.</p>
+<div class="callout"><p><strong>Already put in the wrong fuel?</strong> Don’t start the engine or switch on the ignition. More fuel won’t fix it, because a shop needs to drain the tank. Ask about a <a href="/services/emergency-towing.html">tow to your mechanic</a> instead of a delivery.</p></div>
+<h2>Is it out of fuel, or is it something else?</h2>
+<ul>
+  <li><strong>The gauge is on empty and the engine turns over but won’t catch.</strong> A fuel delivery is a reasonable first step.</li>
+  <li><strong>You hear clicking, or the dash lights are dim.</strong> The battery may be the problem. Ask about a <a href="/services/battery-boost.html">battery boost</a>.</li>
+  <li><strong>The gauge shows fuel but the engine died.</strong> Extra fuel may not help. Describe any warning lights so dispatch can discuss a tow.</li>
+</ul>
+<h2>After the fuel goes in</h2>
+<p>The engine can take longer than usual to start after the tank runs dry. Some diesel vehicles need the fuel system primed first, so follow the steps in the owner’s manual. Once it’s running, drive straight to a gas station. A roadside delivery is meant to get you there, not to replace a fill-up.</p>
+<p>If the engine still won’t start, tell us before the driver leaves. We’ll quote a tow separately, and you decide.</p>
+""",
+        "faq": [
+            ("Do I need a roadside membership to get fuel delivered?", "No. Call or text dispatch and ask for a one-time delivery. If you already have coverage through an auto club, your insurer or your vehicle’s warranty, check it first. It may include fuel delivery."),
+            ("What does the fuel delivery total include?", "Two things: the delivery and the fuel itself. Ask dispatch for both in one total, with applicable tax, before you approve it."),
+            ("How much fuel will the driver bring?", "Dispatch confirms the amount for your vehicle and location when you call. Plan to drive straight to the nearest station afterwards."),
+            ("Can you bring fuel to a parking garage?", "Tell us the garage, level and entrance before you book. Dispatch has to confirm that the building allows it and that there’s a safe way to add fuel there."),
+        ],
+    },
+    MOTORCYCLE: {
+        "name": "Motorcycle Towing",
+        "short": "Bike won’t start, or can’t be ridden? Share the model, whether it rolls and both addresses.",
+        "title": "Motorcycle Towing in Mississauga & the GTA",
+        "desc": "Motorcycle towing in Mississauga and the GTA. Call or text the make and model, whether the bike rolls and both addresses for an equipment check and a quote.",
+        "h1": "Motorcycle towing in Mississauga and the GTA",
+        "lead": "A motorcycle needs to be carried upright and strapped down, with both wheels off the road. Call or text the make and model, what happened and where it’s going. Dispatch confirms suitable equipment and the total before you approve the pickup.",
+        "bullets": ["Make, model and any modifications", "Whether it rolls, steers and stands", "Both addresses and drop-off hours"],
+        "body": """<h2>What to tell dispatch about the bike</h2>
+<ul>
+  <li><strong>Type and size.</strong> A sport bike, a heavy touring bike and a scooter load differently. Say if it’s a trike or has a sidecar.</li>
+  <li><strong>Can it roll and steer?</strong> Mention a flat tire, a seized wheel, a disc lock, or a steering lock with no key.</li>
+  <li><strong>Is it standing or on its side?</strong> Tell us about broken levers, a bent wheel or a stand that won’t hold. Don’t try to lift a heavy bike alone.</li>
+  <li><strong>What sits low?</strong> Fairings, exhausts and lowering kits affect the loading angle.</li>
+</ul>
+<h2>Get the motorcycle ready for pickup</h2>
+<ol>
+  <li><strong>Take photos from each side.</strong> They give you a record of its condition before loading.</li>
+  <li><strong>Remove loose items.</strong> Take off bags, phone mounts and anything else that could fall during the trip. Switch off the alarm.</li>
+  <li><strong>Find the tie-down points.</strong> Check the transport section of the owner’s manual and tell the driver what it says. Some makers warn against strapping a bike by its handlebars.</li>
+  <li><strong>Have the key ready.</strong> It may be needed to release the steering or find neutral.</li>
+</ol>
+<div class="callout"><p><strong>Smell gas or see a leak?</strong> Move away from the bike and keep flames and cigarettes clear. Call 911 if there’s immediate danger, and tell dispatch about the leak before we send a truck.</p></div>
+<h2>Picking up from a garage, shed or storage unit</h2>
+<p>Measure the doorway if it looks tight, and describe any steps, ramp or sharp turn between the bike and the street. For a condo stall, check <a href="/services/underground-towing.html">underground garage access</a> first. The bike may need to be rolled to a loading area before it can go on a truck.</p>
+<h2>Booking a trip to the shop in riding season</h2>
+<p>If the bike won’t start after winter storage, call the repair shop before you book. Ask when it can take the bike, which entrance to use and where to leave the key. Then send us both addresses and the time you’d like. For longer trips, see <a href="/services/vehicle-transport.html">scheduled vehicle transport</a>.</p>
+<h2>After a crash or a drop</h2>
+<p>If anyone is hurt, call 911 first. Once everyone is safe, tell us whether police or a reporting centre has given you instructions, and read about <a href="/services/accident-recovery.html">accident recovery</a>. Describe the damage from where you’re standing. Don’t go back into traffic to check the bike.</p>
+""",
+        "faq": [
+            ("Can a tow truck tow a motorcycle?", "Yes, with suitable equipment. The bike should be carried upright and secured, not pulled along on one wheel. Dispatch checks the model, its condition and the loading space before accepting the job."),
+            ("How much does it cost to tow a motorcycle?", "The distance, the bike’s size and condition, and the loading access all affect the quote. Send both addresses with the details above. We confirm the total before you approve the tow."),
+            ("Can I ride along in the truck?", "Ask when you call. When there’s room and it’s safe, we can usually take one passenger."),
+        ],
+    },
 }
 
 
@@ -110,7 +182,7 @@ def cards():
     )
     return f"""<section class="section soft" id="specialty-towing">
   <div class="wrap">
-    <div class="section-head"><h2>When a standard pickup won’t work</h2></div>
+    <div class="section-head"><h2>Help for specific situations</h2></div>
     <div class="grid grid-3">{items}</div>
   </div>
 </section>"""
