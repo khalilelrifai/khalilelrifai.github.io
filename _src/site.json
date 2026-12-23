@@ -45,8 +45,8 @@
   "_google_review_snapshot_note": "Read rating and count from the Google Business Profile on the day of release. Text only: never add them to structured data.",
   "google_review_snapshot": {
     "rating": "5.0",
-    "count": 163,
-    "checked": "2026-12-22"
+    "count": 164,
+    "checked": "2026-12-23"
   },
   "content_updated": "2026-11-26",
   "reviews_updated": "2026-11-28"

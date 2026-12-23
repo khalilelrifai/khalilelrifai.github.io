@@ -23,7 +23,8 @@ const base = "http://127.0.0.1:8000";
   const guides = ["underground-towing","flatbed-towing","winch-out-recovery"].map(s=>"/services/"+s+".html");
   const areas = JSON.parse(fs.readFileSync("_src/site.json","utf8")).service_areas;
   const coverage = ["Greater Toronto Area, Ontario, Canada",...areas.map(a=>a+", ON")];
-  for(const path of guides) assert.ok(urls.includes(base+path),path);
+  const added = ["fuel-delivery","motorcycle-towing"].map(s=>"/services/"+s+".html");
+  for(const path of [...guides,...added]) assert.ok(urls.includes(base+path),path);
   for (const width of [320,375,768,1280]) {
    await page.setViewportSize({width,height:900});
    for (const url of urls) {
@@ -38,7 +39,10 @@ const base = "http://127.0.0.1:8000";
     if(["/","/services/","/towing-mississauga.html","/towing-oakville.html","/pricing.html"].includes(path)){
       for(const guide of guides) assert.ok(await page.locator('main a[href="'+guide+'"]').count(),path+" → "+guide);
     }
-    if(guides.includes(path)){
+    if(["/","/services/","/towing-mississauga.html","/pricing.html"].includes(path)){
+      for(const guide of added) assert.ok(await page.locator('main a[href="'+guide+'"]').count(),path+" → "+guide);
+    }
+    if([...guides,...added].includes(path)){
       for(const href of ["tel:+16478925167","sms:+16478925167"]){
         assert.ok(await page.locator('.page-hero a[href="'+href+'"]').isVisible(),path+" "+href);
       }

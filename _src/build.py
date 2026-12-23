@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import commercial_offers
+import local_seo
 import specialty
 import towing_rates
 
@@ -158,6 +159,13 @@ SERVICES = [
         "bullets": ["Dealer, auction and private-sale pickups", "Non-running and project cars", "Local and long-distance trips"],
     },
 ]
+
+# Every service page, in the order used by the footer and the business catalogue.
+SERVICE_NAMES = {
+    **{s["slug"]: s["name"] for s in SERVICES},
+    **{d["slug"]: d["name"] for d in local_seo.DATA},
+    **{path.rsplit("/", 1)[-1].removesuffix(".html"): g["name"] for path, g in specialty.GUIDES.items()},
+}
 
 MISSISSAUGA_HOODS = [
     "City Centre &amp; Square One", "Port Credit", "Streetsville", "Meadowvale", "Meadowvale Village", "Erin Mills",
@@ -534,9 +542,8 @@ NAV = [
 
 def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     url = DOMAIN + path
-    service_names = {s["slug"]: s["name"] for s in SERVICES}
     graph = [
-        business_entity(service_names),
+        business_entity(SERVICE_NAMES),
         {"@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/", "name": NAME, "publisher": {"@id": DOMAIN + "/#business"}, "inLanguage": "en-CA"},
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "description": desc,
          "isPartOf": {"@id": DOMAIN + "/#website"}, "about": {"@id": DOMAIN + "/#business"}, "inLanguage": "en-CA"},
@@ -553,7 +560,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
     if GBP or GBP_SHARE:
         social_links += f'<a href="{e(GBP or GBP_SHARE)}" target="_blank" rel="noopener" aria-label="Google Business Profile">{GOOGLE_G}</a>'
     socials = f'<div class="socials">{social_links}</div>' if social_links else ""
-    svc_links = "".join(f'<li><a href="/services/{slug}.html">{name}</a></li>' for slug, name in service_names.items())
+    svc_links = "".join(f'<li><a href="/services/{slug}.html">{name}</a></li>' for slug, name in SERVICE_NAMES.items())
     area_links = "".join(
         f'<li><a href="{area_href(a)}">Towing {e(a)}</a></li>'
         for a in AREAS
@@ -568,6 +575,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
         if COMMERCIAL_OFFERS:
             rates_style += commercial_offers.OFFER_CSS
     rates_footer = "        " + towing_rates.FOOTER_LINK + "\n" if RATES_RELEASED or RATES_PREVIEW else ""
+    pricing_footer = f'        <li><a href="{commercial_offers.PATH}">Towing costs and quotes</a></li>\n' if CATALOGUE_RELEASE or COMMERCIAL_OFFERS else ""
     year = int(TODAY[:4])
 
     return f"""<!doctype html>
@@ -632,7 +640,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
         <li><a href="/reviews.html">Reviews</a></li>
         <li><a href="/contact.html">Contact</a></li>
         <li><a href="/contact.html#request">Request a tow</a></li>
-{rates_footer}      </ul></div>
+{pricing_footer}{rates_footer}      </ul></div>
     </div>
     <div class="footer-bottom">
       <span>&copy; {year} {e(NAME)}. All rights reserved.</span>
@@ -700,7 +708,7 @@ home_body = f"""
     <div class="section-head"><span class="kicker">Our services</span><h2>Towing and roadside help for every situation</h2>
     <p class="muted">From a dead battery in your driveway to a breakdown on a local street — one number, any time.</p></div>
     {service_cards()}
-    <h3 style="margin-top:1.5rem">Garage, flatbed or vehicle recovery?</h3>
+    <h3 style="margin-top:1.5rem">Garage, flatbed, recovery, fuel or motorcycle?</h3>
     {specialty.links()}
   </div>
 </section>
@@ -821,6 +829,8 @@ miss_body = page_hero(
         <li><a href="/services/roadside-assistance.html">Roadside assistance</a> — battery boosts, flat tire changes and lockouts</li>
         <li><a href="/services/accident-recovery.html">Accident recovery</a> — towing after a collision, to a body shop or Collision Reporting Centre</li>
         <li><a href="/services/vehicle-transport.html">Vehicle transport</a> — dealer, auction and private-sale pickups, local and long-distance</li>
+        <li><a href="{specialty.FUEL}">Fuel delivery</a> — when you’ve run out of gas and need enough to reach a station</li>
+        <li><a href="{specialty.MOTORCYCLE}">Motorcycle towing</a> — bikes that won’t start or can’t be ridden</li>
       </ul>
 
       <h2>Mississauga neighbourhoods we cover</h2>
@@ -892,7 +902,7 @@ SERVICE_PAGES = {
 """,
         "faq": [
             ("Can you tow my car at night or on a holiday?", "Dispatch is available around the clock, including holidays. Call or text with your location and vehicle so we can confirm the service."),
-            ("Can I ride in the tow truck?", "Ask when you call. When there's room and it's safe, we can usually take one passenger with the vehicle."),
+            ("Can I ride in the tow truck?", "Ask before dispatch. It depends on the truck, the seats available and the situation, so have another way to travel in mind."),
             ("My car is in a parking garage. Can you still tow it?", "Send the entrance, parking level and posted clearance. Dispatch will assess access and whether suitable equipment is available."),
         ],
     },
@@ -909,7 +919,7 @@ SERVICE_PAGES = {
 <h2>Car lockout service</h2>
 <p>Keys locked inside, or locked in the trunk? We'll help you get back in. For your protection we'll ask you to show proof that the vehicle is yours.</p>
 <h2 id="fuel-delivery">Ran out of fuel?</h2>
-<p>For emergency fuel delivery, share your location, vehicle model and fuel type. If you’re unsure which fuel it takes, say so when you call. Confirm availability, quantity and the total for delivery and fuel before dispatch.</p>
+<p>For <a href="{specialty.FUEL}">emergency fuel delivery</a>, share your location, vehicle model and fuel type. Dispatch confirms availability, the amount and the total before you approve it.</p>
 <h2>Will you need a tow?</h2>
 <p>If the vehicle is stuck in snow or mud, describe the ground so dispatch can assess a <a href="{specialty.RECOVERY}">winch-out</a>. If the car still won’t start in a parking garage, share the level and <a href="{specialty.GARAGE}">garage entrance details</a> before booking a tow.</p>
 <h2>Where we provide roadside help</h2>
@@ -969,7 +979,7 @@ SERVICE_PAGES = {
 <p>We handle short moves inside {CITY} and Peel, trips across the GTA — {", ".join(OTHER_AREAS)} — and longer runs across Ontario. Tell us the pickup and drop-off addresses and we'll quote the trip before we book.</p>
 <p>For a low sports car or a vehicle that needs all wheels off the ground, review <a href="{specialty.FLATBED}">flatbed towing requirements</a>. For a basement pickup, check <a href="{specialty.GARAGE}">underground garage access</a> before scheduling transport.</p>
 <h2 id="motorcycle-towing">Motorcycle towing and transport</h2>
-<p>Share the bike’s make and model, whether it rolls and steers, and whether the keys are available. Tell us about damage or an enclosed pickup area. Dispatch checks the loading and securing requirements, suitable equipment and the total for the trip before confirming.</p>
+<p>Moving a bike? See what to tell us and how to prepare it for <a href="{specialty.MOTORCYCLE}">motorcycle towing</a>. Dispatch checks the loading requirements, suitable equipment and the total before confirming.</p>
 <h2>How booking works</h2>
 <ol>
   <li>Call, text or <a href="/contact.html#request">send the request form</a> with the pickup, drop-off and vehicle details.</li>
@@ -1550,6 +1560,12 @@ for f, t in REDIRECTS.items():
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/reviews.html", "/towing-mississauga.html", "/pricing.html", specialty.RECOVERY,
 ), "2026-12-22"))
+# Release of 2026-12-23: fuel delivery and motorcycle pages, links to them, and cost questions.
+PAGE_UPDATED.update(dict.fromkeys((
+    specialty.FUEL, specialty.MOTORCYCLE, "/", "/services/", "/towing-mississauga.html", "/pricing.html",
+    "/services/roadside-assistance.html", "/services/vehicle-transport.html",
+    "/services/emergency-towing.html", "/reviews.html",
+), "2026-12-23"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
     for path, _, out, inc, prio in PAGES if inc

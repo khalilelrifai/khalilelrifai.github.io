@@ -10,9 +10,9 @@ import specialty
 
 CONFIG = "_src/commercial_offers.json"
 PATH = "/pricing.html"
-TITLE = "Towing & Roadside Assistance Pricing | Mississauga & GTA | ABR PRO Towing - Roadside Assistance"
-DESCRIPTION = "Compare what affects towing and roadside assistance costs in Mississauga and authorized GTA areas. Call or text 24/7 for an upfront quote."
-HEADING = "Towing and Roadside Assistance Pricing"
+TITLE = "Towing Cost in Mississauga & the GTA: What Affects Your Quote | ABR PRO Towing - Roadside Assistance"
+DESCRIPTION = "How much is a tow in Mississauga? See what changes the cost, how to compare quotes and how to check Ontario maximum rates. Call or text 24/7 for an upfront quote."
+HEADING = "Towing and roadside assistance costs in Mississauga and the GTA"
 STYLESHEET = "css/roadside-pricing.css"
 STYLE = f'<link rel="stylesheet" href="/{STYLESHEET}">\n'
 SERVICES = {
@@ -46,9 +46,9 @@ QUOTE_SERVICES = (
     ("emergency-towing", "Emergency towing", "/services/emergency-towing.html", "Provide a safe pickup point, vehicle condition and destination. Dispatch confirms access and availability."),
     ("long-distance-towing", "Long-distance towing", TRANSPORT_PAGE, "Provide pickup and drop-off addresses, vehicle condition and the requested date."),
     ("flatbed-towing", "Flatbed towing", specialty.FLATBED, "Tell dispatch the vehicle type and loading needs. Equipment and availability are confirmed for the job."),
-    ("fuel-delivery", "Emergency fuel delivery", ROADSIDE_PAGE + "#fuel-delivery", "Share the fuel type, quantity and pickup location. We confirm the total for delivery and fuel before dispatch."),
+    ("fuel-delivery", "Emergency fuel delivery", specialty.FUEL, "Share the fuel type, quantity and pickup location. We confirm the total for delivery and fuel before dispatch."),
     ("tire-repair", "Flat tire assessment or tire repair", ROADSIDE_PAGE, "Describe the damage and tell us if you have a usable spare. Dispatch confirms the safe options."),
-    ("motorcycle-towing", "Motorcycle towing", TRANSPORT_PAGE + "#motorcycle-towing", "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
+    ("motorcycle-towing", "Motorcycle towing", specialty.MOTORCYCLE, "Share the motorcycle model, pickup, destination and whether it rolls. Confirm suitable equipment."),
     ("underground-towing", "Underground garage towing", specialty.GARAGE, "Share the lowest posted clearance, entrance, level and stall. Dispatch checks access before accepting."),
     ("winch-out", "Winch-out and vehicle recovery", specialty.RECOVERY, "Send a pin and describe the surface, access and vehicle position. Equipment and recovery scope affect the quote."),
     ("accident-recovery", "Accident recovery", RECOVERY_PAGE, "Confirm the scene is safe and share any instructions from police or the collision reporting centre."),
@@ -210,7 +210,7 @@ def card(key, offer, *, catalogue=False):
     inclusions, eligibility = service_terms(key, offer)
     cents = offer["price_cents"]
     fuel = '<span class="commercial-extra"> + fuel at cost</span>' if key == FUEL else ""
-    # The roadside page already uses #fuel-delivery for the dispatch instructions.
+    # Service pages prefix offer anchors so they never collide with section ids.
     anchor = key if catalogue else "offer-" + key
     href = path if catalogue else f"{PATH}#{key}"
     title = priced_name(key)
@@ -281,6 +281,17 @@ def content(offers, call_button, text_button, rates_link):
       <li>Recovery work before the tow, such as pulling a car out of snow or mud</li>
     </ul>
     <p>Send these details with the pickup and destination. Dispatch will confirm the total before you approve the tow.</p>
+    <h3>Is there a minimum cost for a tow in Ontario?</h3>
+    <p>Ontario’s rules limit how much a company can charge you. Each certified operator files its own maximum rates and can’t go above them. What you pay within that limit depends on the job, so ask for the total. You can look up any operator’s maximum rates and certificate status on <a href="https://www.clientinformation.mto.gov.on.ca/">Ontario’s rates portal</a>.</p>
+    <h3>How much is a tow per kilometre?</h3>
+    <p>Some companies quote a base fee plus a rate per kilometre. Others give one total. A low rate per kilometre can still lead to a higher bill once loading or special equipment is added. Ask how many kilometres are included and which extras could apply.</p>
+    <h3>What’s the cheapest way to get a tow?</h3>
+    <ul>
+      <li>Check whether you need one. A <a href="/services/battery-boost.html">battery boost</a>, a <a href="/services/flat-tire-change.html">spare tire change</a> or a <a href="/services/fuel-delivery.html">fuel delivery</a> may get you moving.</li>
+      <li>Look for coverage you already have through an auto club, your insurer or your vehicle’s warranty.</li>
+      <li>Choose a suitable shop close to the pickup, and confirm that it can take the vehicle.</li>
+      <li>Give every company the same details, then compare complete totals.</li>
+    </ul>
     <h3>How do I compare quotes?</h3>
     <p>Give each provider the same route and vehicle details, then compare complete totals for the same work, including equipment, mileage and applicable tax.</p>
     <h3>What if I only need roadside help?</h3>
@@ -319,6 +330,8 @@ def apply(root, offers, call_button, text_button, release, city_pages):
     for key in TOW_TERMS:
         if key in offers and key != TOW:
             placements[PRICEABLE[key][1].split("#")[0]] = (key,)
+    if FUEL in offers:
+        placements[PRICEABLE[FUEL][1]] = (FUEL,)
     placements["/service-areas.html"] = active
     placements[ROADSIDE_PAGE] = tuple(key for key in ROAD_HELP if key in offers)
     for key in SERVICES:

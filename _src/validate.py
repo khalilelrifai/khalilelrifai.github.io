@@ -52,6 +52,8 @@ sitemap=ET.parse(ROOT/"sitemap.xml")
 urls=[e.text for e in sitemap.findall(".//{*}loc")]
 assert len(urls)==len(set(urls)) and len(urls)>=10
 titles=set(); descriptions=set()
+# Every service page must be reachable from the shared footer and named in the business catalogue.
+service_urls={u for u in urls if urlsplit(u).path.startswith("/services/") and u.endswith(".html")}
 for url in urls:
     assert url.startswith(DOMAIN+"/"),url
     p=target(urlsplit(url).path); page=parsed[p]
@@ -72,6 +74,11 @@ for url in urls:
     assert entity["telephone"]==S["phone_schema"],p
     assert entity["address"]["addressLocality"]=="Mississauga",p
     assert "Restricted towing zones are excluded." in p.read_text(),p
+    footer=p.read_text().split('<footer class="site-footer">',1)[1].split("</footer>",1)[0]
+    missing=[u for u in service_urls if f'href="{urlsplit(u).path}"' not in footer]
+    assert not missing,(p,"service missing from footer",missing)
+    catalogue={i["itemOffered"]["url"] for i in entity["hasOfferCatalog"]["itemListElement"]}
+    assert catalogue==service_urls,(p,"catalogue differs from service pages",catalogue^service_urls)
 for p,page in parsed.items():
     assert len(page.ids)==len(set(page.ids)),(p,"duplicate id")
     for raw in page.links:
