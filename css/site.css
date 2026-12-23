@@ -98,7 +98,7 @@ summary { cursor: pointer; }
 .btn-two small { margin-top: .1rem; font-weight: 500; }
 .btn-two .icon { width: 1.65rem; height: 1.65rem; }
 /* Phones: the pair always shares one row. */
-@media (max-width: 479px) { .actions { flex-wrap: nowrap; gap: .5rem; } .actions .btn { flex: 1 1 0; min-height: 60px; padding-inline: .6rem; } }
+@media (max-width: 479px) { .actions { flex-wrap: nowrap; gap: .5rem; } .actions .btn { flex: 1 1 0; min-width: 0; min-height: 60px; padding-inline: .6rem; white-space: normal; } }
 @media (max-width: 345px) { .actions .icon { display: none; } }
 :is(.hero, .page-hero, .closing, .callbar) .btn-call:focus-visible { outline-color: var(--white); }
 
@@ -171,20 +171,31 @@ summary { cursor: pointer; }
 .lead { font-size: 1.0625rem; line-height: 1.5; color: var(--on-black-2); }
 .hero .lead, .page-hero .lead { margin: .7rem 0 0; }
 .actions { margin-top: 1rem; }
+.hero-rating { margin: .45rem 0 0; line-height: 1.25; }
+.hero-rating a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--white); text-decoration: none; }
+.hero-rating b, .hero-rating small { display: block; }
+.hero-rating b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.hero-rating small { color: var(--on-black-2); font-size: .8438rem; }
+.stars { color: var(--yellow); letter-spacing: .04em; white-space: nowrap; }
+@media (max-width: 389px) { .hero-rating a { gap: .5rem; } .hero-rating .stars { font-size: .875rem; } .hero-rating b { font-size: .9688rem; } }
+@media (max-width: 345px) { .hero-rating .stars { display: none; } .hero-photo figcaption { flex-wrap: wrap; row-gap: .35rem; } }
 .hero-more { margin: .5rem 0 0; color: var(--on-black-2); }
 .hero-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--white); }
 .hero-photo { order: -1; margin: 0; }
 .hero-photo img { width: 100%; height: clamp(168px, 25svh, 260px); object-fit: cover; object-position: 50% 45%; background: var(--asphalt); }
 .hero-photo figcaption { display: flex; align-items: center; gap: .7rem; padding: .7rem var(--side) 0; color: var(--on-black-2); font-size: .875rem; line-height: 1.25; }
 .hero-photo figcaption span:last-child { max-width: 28ch; }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1rem; margin-top: .75rem; padding: 1rem 0 0; border-top: 1px solid var(--line-black); list-style: none; }
-.facts li { display: flex; gap: .55rem; min-height: 48px; line-height: 1.25; }
+.facts { display: grid; gap: .6rem; margin-top: .75rem; padding: 1rem 0 0; border-top: 1px solid var(--line-black); list-style: none; }
+.facts li { display: flex; align-items: center; gap: .75rem; min-height: 44px; line-height: 1.25; }
 .facts .icon { width: 1.45rem; height: 1.45rem; color: var(--on-black-2); }
 .facts b, .facts small { display: block; }
 .facts b { font-weight: 700; font-size: .9688rem; }
 .facts small { color: var(--on-black-2); font-size: .8438rem; }
-.facts a { display: block; min-height: 44px; text-decoration: none; }
+.facts a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; }
 .facts a b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (min-width: 600px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Phones: the buttons come straight after the headline and the rating. */
+@media (max-width: 899px) { .hero-copy { display: flex; flex-direction: column; } .hero .lead, .hero .hero-more { order: 1; } .hero .actions { margin-top: .6rem; } }
 @media (min-width: 900px) {
   .hero { grid-template-columns: minmax(var(--side), 1fr) minmax(0, calc(var(--wrap) / 2)) minmax(0, calc(var(--wrap) / 2)) minmax(var(--side), 1fr); }
   .hero-copy { grid-column: 2; align-self: center; padding: 2.5rem 3rem 2.5rem 0; }
@@ -196,10 +207,8 @@ summary { cursor: pointer; }
   .hero-photo figcaption { padding: .85rem var(--side) 0 0; font-size: 1rem; }
   .hero-photo figcaption span:last-child { max-width: none; }
   .hero > .wrap { grid-column: 1 / -1; }
-  .facts { grid-template-columns: repeat(4, auto); justify-content: space-between; margin: 0; padding: 1.1rem 0; border-top: 0; }
-  .facts li { min-height: 0; }
+  .facts { margin: 0; padding: 1.1rem 0; border-top: 0; }
 }
-@media (min-width: 900px) and (max-width: 1099px) { .facts li { max-width: 13.5rem; } }
 
 /* ---------- Problem list ---------- */
 .help { padding-block: 1.5rem var(--section); }
@@ -251,6 +260,7 @@ summary { cursor: pointer; }
 .section-head p { color: var(--text-2); }
 .note { margin-top: 2rem; color: var(--text-2); }
 .quiet { color: var(--text-2); }
+.updates { display: grid; gap: 1.25rem; list-style: none; }
 .panel { padding: 1.25rem; border-radius: var(--r); background: var(--concrete); }
 .soft .panel { background: var(--white); }
 .panel h2 { font-size: 1.25rem; }
@@ -390,6 +400,9 @@ summary { cursor: pointer; }
 .page-hero h1 { margin-top: .25rem; }
 .page-photo { margin: 1.25rem calc(-1 * var(--side)) 0; }
 .page-photo img { width: 100%; height: clamp(150px, 44vw, 300px); object-fit: cover; object-position: 50% 36%; background: var(--asphalt); }
+.crop-high img { object-position: 50% 10%; }
+.crop-upper img { object-position: 50% 25%; }
+.crop-middle img { object-position: 50% 50%; }
 .page-photo figcaption { padding: .6rem var(--side) 0; color: var(--on-black-2); font-size: .875rem; line-height: 1.4; }
 @media (min-width: 900px) {
   .page-hero .wrap { padding-block: .75rem 2.25rem; }

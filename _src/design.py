@@ -316,7 +316,9 @@ def page_hero(trail, h1, lead, buttons=True, photo=None, caption=""):
     figure = ""
     if photo:
         note = f"<figcaption>{caption}</figcaption>" if caption else ""
-        figure = f'<figure class="page-photo">{photo_img(photo, "(min-width: 900px) 450px, 100vw", lazy=False)}{note}</figure>'
+        # "crop" in site.json keeps the vehicle in view when a phone shows only a strip of the photo.
+        crop = f' crop-{photo["crop"]}' if photo.get("crop") else ""
+        figure = f'<figure class="page-photo{crop}">{photo_img(photo, "(min-width: 900px) 450px, 100vw", lazy=False)}{note}</figure>'
     return f"""
 <section class="page-hero{' has-photo' if photo else ''}">
   <div class="wrap">

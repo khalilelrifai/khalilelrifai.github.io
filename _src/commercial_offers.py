@@ -219,7 +219,7 @@ def card(key, offer, *, catalogue=False):
         conditions = (f'{escape(terms["area"])} 24/7 dispatch. Travel to pickup included. '
                       'Longer trips, collisions and recovery require separate quotes.')
     return (
-        f'<article class="card commercial-card commercial-priced" id="{anchor}">'
+        f'<article class="commercial-priced" id="{anchor}">'
         f'<h3><a href="{href}">{escape(title)}</a></h3>'
         f'<p class="commercial-amount">Starting from <strong>{cad(cents)}</strong> CAD{fuel}</p>'
         f'<p>{escape(inclusions)}</p>'

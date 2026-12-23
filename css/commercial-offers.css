@@ -1,50 +1,12 @@
-/* Loaded only with approved starting prices. The Ontario disclosure uses its own CSS. */
-.commercial-grid.commercial-prices {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  margin-block: 1.25rem;
-}
-.commercial-priced.card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 1.15rem;
-  border-top: .35rem solid var(--yellow);
-}
-.commercial-priced .commercial-conditions {
-  border-top: 1px solid #d5d9dd;
-  margin-top: auto;
-  padding-top: .75rem;
-  font-size: 1rem;
-  overflow-wrap: anywhere;
-}
-.commercial-conditions strong { display: block; margin-bottom: .3rem; }
-.commercial-amount strong::before { content: ""; display: block; }
-#commercial-offers ~ .commercial-grid.commercial-prices {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-}
+/* Loaded only when the owner has approved starting prices. The Ontario disclosure has its own styles. */
+.commercial-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-block: 1.25rem; }
+.commercial-priced { display: flex; flex-direction: column; min-width: 0; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); scroll-margin-top: 6rem; }
 .commercial-priced:only-child { max-width: 46rem; }
-.commercial-priced h3 a { text-decoration-thickness: .08em; text-underline-offset: .2em; }
-.commercial-priced .commercial-amount {
-  background: var(--ink);
-  color: var(--white);
-  border-radius: var(--radius-s);
-  margin: 1rem 0 .5rem;
-  padding: .8rem;
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.5;
-}
-.commercial-priced .commercial-amount strong {
-  color: var(--yellow);
-  font-size: clamp(2.35rem, 4.5vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -.04em;
-  white-space: nowrap;
-}
-.commercial-extra { display: block; margin-top: .35rem; }
-.commercial-priced .commercial-tax { font-size: 1rem; color: var(--ink-2); }
-.commercial-prices + .btn-row { margin-bottom: 1rem; }
-.commercial-priced, .commercial-scope { scroll-margin-top: 7rem; }
-@media (max-width: 36rem) {
-  .commercial-prices + .btn-row .btn { width: 100%; }
-}
+.commercial-priced > * + * { margin-top: .75rem; }
+.commercial-amount { font-weight: 700; }
+.commercial-amount strong { display: block; font-size: 2.25rem; line-height: 1.1; white-space: nowrap; }
+.commercial-extra { display: block; }
+.commercial-conditions { margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--line); color: var(--text-2); overflow-wrap: anywhere; }
+.commercial-conditions strong { display: block; color: var(--text); }
+.commercial-scope { margin-top: 1rem; scroll-margin-top: 6rem; }
+.commercial-tax { color: var(--text-2); }

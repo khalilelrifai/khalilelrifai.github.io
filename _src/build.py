@@ -246,10 +246,17 @@ def facts():
         ("receipt", "<b>Upfront quote</b><small>You approve it before we dispatch</small>"),
         ("certificate", certified),
     ]
-    if RATING:
-        rated, _, source = RATING.partition(" from ")
-        items.append(("star", f'<a href="#reviews"><b>{rated}</b><small>From {source}, {RATING_DATE}</small></a>'))
     return '<ul class="facts">' + "".join(f"<li>{icon(name)}<div>{text}</div></li>" for name, text in items) + "</ul>"
+
+
+def hero_rating():
+    """The dated Google rating, close to the call button."""
+    if not RATING:
+        return ""
+    r = S["google_review_snapshot"]
+    return (f'<p class="hero-rating"><a href="#reviews"><span class="stars" aria-hidden="true">★★★★★</span>'
+            f'<span><b>{e(r["rating"])}<span class="sr-only"> out of 5</span> from {int(r["count"])} Google reviews</b>'
+            f'<small>{RATING_DATE}</small></span></a></p>')
 
 
 def posts_section():
@@ -266,6 +273,7 @@ home_body = f"""
 <section class="hero">
   <div class="hero-copy">
     <h1>24/7 Towing &amp; Roadside Assistance in Mississauga &amp; the GTA</h1>
+    {hero_rating()}
     <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
     {actions(first=True)}
     <p class="hero-more">Not urgent? <a href="/contact.html#request">Request a quote online</a></p>
