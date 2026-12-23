@@ -94,6 +94,8 @@ robots=(ROOT/"robots.txt").read_text()
 for bot in ["Googlebot","Bingbot","OAI-SearchBot"]: assert f"User-agent: {bot}\nAllow: /" in robots,bot
 assert "User-agent: GPTBot\nDisallow: /" in robots
 assert not PROHIBITED.search((ROOT/"llms.txt").read_text())
+for f in [*pages, *(ROOT/n for n in ("css/site.css","sitemap.xml","robots.txt","llms.txt","_src/build.py","_src/site.json"))]:
+    assert not re.search(r"^(?:<{7}|>{7}) ", f.read_text(encoding="utf-8"), re.M), f"{f.name}: unresolved merge conflict"
 assert (ROOT/"img/abr-pro-logo.webp").read_bytes()[:4]==b"RIFF"
 for p in [ROOT/"index.html",ROOT/"reviews.html"]:
     assert S["gbp_owner_share_url"] in p.read_text(),p
