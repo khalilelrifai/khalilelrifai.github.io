@@ -25,7 +25,7 @@ const base = "http://127.0.0.1:8000";
   const coverage = ["Greater Toronto Area, Ontario, Canada",...areas.map(a=>a+", ON")];
   const added = ["fuel-delivery","motorcycle-towing"].map(s=>"/services/"+s+".html");
   for(const path of [...guides,...added]) assert.ok(urls.includes(base+path),path);
-  for (const width of [320,375,768,1280]) {
+  for (const width of [320,375,430,768,1024,1280,1920]) {
    await page.setViewportSize({width,height:900});
    for (const url of urls) {
     const response=await page.goto(url,{waitUntil:"domcontentloaded"});
@@ -62,9 +62,8 @@ const base = "http://127.0.0.1:8000";
         await page.screenshot({path:"browser-evidence/"+path.split("/").pop().replace(".html","-"+width+".png"),fullPage:true});
       }
     }
-    if(width<900) assert.ok(await page.locator(".callbar").isVisible());
    }
-   await page.goto(base+"/",{waitUntil:"domcontentloaded"});
+   await page.goto(base+"/",{waitUntil:"load"});
    if(await page.locator(".nav-toggle").isVisible()){
     await page.locator(".nav-toggle").click();
     assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"),"true");
@@ -111,7 +110,7 @@ const base = "http://127.0.0.1:8000";
   await page.locator('button[type="submit"]').click();
   await page.getByRole("heading",{name:"Mock form received"}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log("PASS: "+urls.length+" pages at 4 widths, mobile menu, phone CTA, Google fallback, mocked review rendering/XSS safety, intercepted contact form");
+  console.log("PASS: "+urls.length+" pages at 7 widths, mobile menu, phone CTA, Google fallback, mocked review rendering/XSS safety, intercepted contact form");
 
   const contact=await browser.newPage({viewport:{width:390,height:900}});
   const origin="https://abrprotowing.com";
@@ -141,6 +140,12 @@ const base = "http://127.0.0.1:8000";
     return route.abort();
   });
   await contact.goto(origin+cityPath+"?test=not-sent");
+  // The page's own buttons come first; the bar takes over once they leave the screen.
+  await Promise.all([
+    contact.waitForResponse(origin+"/api/contact-interaction"),
+    contact.locator('.page-hero a[href^="sms:"]').click()
+  ]);
+  await contact.evaluate(()=>scrollTo(0,1600));
   await Promise.all([
     contact.waitForResponse(origin+"/api/contact-interaction"),
     contact.locator('.callbar a[href^="tel:"]').dblclick()
@@ -153,10 +158,15 @@ const base = "http://127.0.0.1:8000";
     assert.match(id,/^[a-f0-9-]{36}$/);
     return payload;
   }),[
+    {action:"sms_cta_click",path:cityPath,placement:"content"},
     {action:"phone_cta_click",path:cityPath,placement:"sticky"},
     {action:"sms_cta_click",path:cityPath,placement:"sticky"}
   ]);
   assert.notEqual(events[0].id,events[1].id);
   console.log("PASS: real browser click payloads, duplicate blocking and no personal fields, cookies or query strings");
+  const sample=Array.from({length:5},(_,i)=>({rating:5,text:"Sample text for the layout. ".repeat(i%2?14:3),publishTime:"2026-11-01",googleMapsURI:"https://www.google.com/maps",
+    authorAttribution:{displayName:"Test Reviewer "+i,uri:"https://www.google.com/maps"}}));
+  await require("./ux-test.cjs")(browser,base,urls.map(url=>new URL(url).pathname),
+    {rating:4.7,userRatingCount:23,googleMapsURI:"https://www.google.com/maps",attributions:[],reviews:sample});
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

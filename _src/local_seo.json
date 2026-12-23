@@ -7,6 +7,11 @@
     "h1": "Battery Boost & Jump Start in Mississauga and the GTA",
     "desc": "Dead car battery in Mississauga or the GTA? Call or text (647) 892-5167 any time to check battery boost availability and request a quote.",
     "lead": "A car that will not start can disrupt your entire day. Call or text for a mobile jump start at your driveway, workplace, parking lot or parking garage.",
+    "bullets": [
+      "Vehicle make, model and year",
+      "Exact spot, with the garage level and pillar",
+      "What happens when you try to start it"
+    ],
     "intro": "A dead battery does not always mean you need a tow. Tell us what happens when you try to start your vehicle and we can discuss the appropriate roadside help.",
     "sections": [
       [
@@ -16,7 +21,8 @@
       [
         "Car won’t start in an underground garage?",
         "In a garage, a street address can send the driver to the lobby instead of your car. Text the garage or building name, the street at the vehicle entrance, the level and the nearest pillar or stall number. Add the lowest posted clearance if you know it, and say whether the dash lights come on. If your phone has no signal at your level, write these details down, then call or text from the ramp or the lobby. Dispatch checks garage access before confirming a boost. If the car needs to leave the garage, ask about underground garage towing.",
-        "underground garage towing", "/services/underground-towing.html"
+        "underground garage towing",
+        "/services/underground-towing.html"
       ],
       [
         "What to tell us before dispatch",
@@ -54,6 +60,11 @@
     "h1": "Car Lockout Service in Mississauga and the GTA",
     "desc": "Locked keys in your car? Request roadside car lockout assistance in Mississauga and the GTA. Call (647) 892-5167 for a quote.",
     "lead": "Locked out of your vehicle? Call for help at a safe, accessible location. We confirm the vehicle details and ownership before providing assistance.",
+    "bullets": [
+      "Vehicle make, model and year",
+      "Where it’s parked and where the keys are",
+      "ID and proof that the vehicle is yours"
+    ],
     "intro": "Being unable to access your vehicle is frustrating, especially at night or when you have somewhere to be. We offer roadside lockout assistance based on the vehicle and situation.",
     "sections": [
       [
@@ -92,6 +103,11 @@
     "h1": "Flat Tire Change in Mississauga and the GTA",
     "desc": "Need help with a flat tire? ABR PRO Towing - Roadside Assistance provides spare tire changes in Mississauga and the GTA. Call (647) 892-5167 for a quote.",
     "lead": "A flat tire does not always require a tow. If you have a suitable spare and a safe working location, call for roadside tire assistance.",
+    "bullets": [
+      "Whether you have a usable spare",
+      "The wheel-lock key, if your wheels need one",
+      "A safe spot with room to work"
+    ],
     "intro": "We help drivers with flat tires at accessible locations. Before dispatch, we will ask about the spare, vehicle and exact location so the right assistance can be arranged.",
     "sections": [
       [
