@@ -97,6 +97,22 @@ assert not PROHIBITED.search((ROOT/"llms.txt").read_text())
 for f in [*pages, *(ROOT/n for n in ("css/site.css","sitemap.xml","robots.txt","llms.txt","_src/build.py","_src/site.json"))]:
     assert not re.search(r"^(?:<{7}|>{7}) ", f.read_text(encoding="utf-8"), re.M), f"{f.name}: unresolved merge conflict"
 assert (ROOT/"img/abr-pro-logo.webp").read_bytes()[:4]==b"RIFF"
+def webp_size(path):
+    data=path.read_bytes()
+    assert data[:4]==b"RIFF" and data[8:12]==b"WEBP",f"{path.name} is not a WebP file"
+    if data[12:16]==b"VP8X": return 1+int.from_bytes(data[24:27],"little"),1+int.from_bytes(data[27:30],"little")
+    assert data[12:16]==b"VP8 ",f"{path.name}: unexpected WebP type"
+    return int.from_bytes(data[26:28],"little")&0x3fff,int.from_bytes(data[28:30],"little")&0x3fff
+gallery=json.loads((ROOT/"_src/site.json").read_text(encoding="utf-8"))["gallery"]
+used={"img/photos/"+n for i in gallery for n in (Path(i["src"]).name,Path(i["src"]).stem+"-640.webp")}
+assert {str(p.relative_to(ROOT)) for p in (ROOT/"img/photos").glob("*")}==used,"img/photos and the gallery list differ"
+for i in gallery:
+    full=ROOT/i["src"].lstrip("/"); small=full.with_name(full.stem+"-640.webp")
+    assert webp_size(full)==(i["w"],i["h"]),f"{full.name}: size in site.json is wrong"
+    assert webp_size(small)[0]==640 and small.stat().st_size<60_000 and full.stat().st_size<160_000,f"{full.name}: too heavy"
+    assert b"EXIF" not in full.read_bytes()+small.read_bytes(),f"{full.name}: remove camera and location data"
+    assert len(i["alt"])>=30,f"{full.name}: describe the photo"
+    for page in i["pages"]: assert i["src"] in (ROOT/page.lstrip("/")).read_text(encoding="utf-8"),f"{full.name} is missing from {page}"
 for p in [ROOT/"index.html",ROOT/"reviews.html"]:
     assert S["gbp_owner_share_url"] in p.read_text(),p
 assert not S.get("google_reviews",{}).get("enabled") or S["google_reviews"].get("place_id")
