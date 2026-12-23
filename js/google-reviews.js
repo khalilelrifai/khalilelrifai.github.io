@@ -36,7 +36,7 @@
       score.append(meta);
     } else score.append(el("p","No rating available."));
     const source = el("div",null,"gr-source");
-    source.append(el("span","Google Maps","google-attribution"),link("View all on Google ↗",place.googleMapsURI));
+    source.append(el("span","Google Maps","google-attribution"),link("View all on Google",place.googleMapsURI));
     summary.append(score,source);
     const cards = el("div",null,"gr-grid");
     for (const r of place.reviews ?? []) {
@@ -73,7 +73,7 @@
           card.append(toggle);
         }
       }
-      if (r.googleMapsURI) { const a = link("Original review ↗",r.googleMapsURI); a.classList.add("gr-original"); card.append(a); }
+      if (r.googleMapsURI) { const a = link("Original review",r.googleMapsURI); a.classList.add("gr-original"); card.append(a); }
       cards.append(card);
     }
     const note = el("p","Reviews supplied by Google Maps. ","gr-note");
@@ -81,6 +81,29 @@
     target.replaceChildren(summary,cards,note);
     for (const a of place.attributions ?? []) if (a.provider) target.append(link(a.provider,a.providerURI));
     if (!cards.children.length) cards.append(el("p","No individual reviews were returned. Visit our Google profile for more."));
+    else if (target.parentElement.dataset.layout === "row") addRowControls(cards,summary);
+    // The live figures replace the dated line that search engines and visitors without scripts read.
+    target.closest("section")?.querySelector(".review-snapshot")?.remove();
+  }
+  // One row of cards: swipe it, use the two buttons, or focus it and use the arrow keys.
+  function addRowControls(row,summary) {
+    row.tabIndex = 0; row.setAttribute("role","region"); row.setAttribute("aria-label","Google reviews, scrolls sideways");
+    const nav = el("div",null,"gr-nav");
+    const [previous,next] = [["Previous reviews","gr-prev",-1],["Next reviews","gr-next",1]].map(([label,cls,step]) => {
+      const button = el("button",null,cls); button.type = "button"; button.setAttribute("aria-label",label);
+      button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      button.addEventListener("click",() => {
+        const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        row.scrollBy({left:step * (row.firstElementChild.offsetWidth + 12),behavior:smooth});
+      });
+      return button;
+    });
+    const update = () => {
+      const room = row.scrollWidth - row.clientWidth;
+      nav.hidden = room < 8; previous.disabled = row.scrollLeft < 8; next.disabled = row.scrollLeft > room - 8;
+    };
+    nav.append(previous,next); summary.append(nav);
+    row.addEventListener("scroll",update,{passive:true}); addEventListener("resize",update); requestAnimationFrame(update);
   }
   function skeleton() {
     const grid = el("div",null,"gr-grid gr-skeleton");

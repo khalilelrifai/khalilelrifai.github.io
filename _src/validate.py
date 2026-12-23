@@ -112,7 +112,7 @@ for i in gallery:
     assert webp_size(small)[0]==640 and small.stat().st_size<60_000 and full.stat().st_size<160_000,f"{full.name}: too heavy"
     assert b"EXIF" not in full.read_bytes()+small.read_bytes(),f"{full.name}: remove camera and location data"
     assert len(i["alt"])>=30,f"{full.name}: describe the photo"
-    for page in i["pages"]: assert i["src"] in (ROOT/page.lstrip("/")).read_text(encoding="utf-8"),f"{full.name} is missing from {page}"
+    for page in i["pages"]: assert i["src"] in target(page).read_text(encoding="utf-8"),f"{full.name} is missing from {page}"
 for p in [ROOT/"index.html",ROOT/"reviews.html"]:
     assert S["gbp_owner_share_url"] in p.read_text(),p
 assert not S.get("google_reviews",{}).get("enabled") or S["google_reviews"].get("place_id")

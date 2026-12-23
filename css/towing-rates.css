@@ -1,27 +1,33 @@
-.rates-hero { padding-block: clamp(2.5rem, 6vw, 5rem); }
-.rates-hero .rates-copy { display: block; }
-.rates-hero .rates-copy > p:not(.kicker) { max-width: 66ch; }
-.rates-hero a:any-link { text-underline-offset: .2em; }
-.rates-hero .btn-row { margin-block: 1.5rem; }
-.rates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 1rem; margin-top: 1.1rem; }
-.rates-grid .card { border-top: 4px solid var(--yellow); padding: 1.2rem; }
+/* Ontario maximum-rate page. The disclosure text comes from _src/towing_rates.py and isn't changed here. */
+.rates-hero .rates-copy { display: block; grid-column: 1 / -1; padding-block: 1.25rem 1.75rem; }
+.rates-hero .rates-copy > p { margin: .7rem 0 0; color: var(--on-black-2); }
+.rates-hero .rates-copy > .kicker { margin: 0 0 .25rem; font-size: .9375rem; }
+.rates-hero a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; color: var(--white); }
+.rates-hero .btn-row { margin-top: 1.1rem; }
 .rates-copy > p, .rates-identity { max-width: 74ch; }
-.rates-status { padding: .8rem 1rem; border-left: 4px solid var(--yellow); background: #fff4cd; color: #15171a; }
-.rates-identity dt { font-weight: 750; }
+.rates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 2.5rem; margin-top: 1rem; }
+.rates-grid .card { padding-block: .8rem; border-top: 1px solid var(--line); }
+.rates-grid .card h3 { display: inline; }
+.rates-grid .card p { margin: .2rem 0 0; color: var(--text-2); }
+.rates-grid .card h3 + p { display: inline; margin-left: .5rem; font-size: .9375rem; }
+.section.wrap + .section.wrap { padding-top: 0; }
+.rates-status { padding: .8rem 1rem; border: 2px solid var(--black); border-radius: var(--r); }
+.rates-identity dt { font-weight: 700; }
 .rates-identity dd { margin: 0 0 .6rem; }
+.rates-identity a { display: inline-flex; align-items: center; min-height: 44px; }
 .rates-certificate { margin: 1rem 0; }
 .rates-certificate img { width: min(100%, 44rem); height: auto; }
-.rate-group { margin-top: .8rem; border: 1px solid #cbd0d8; border-radius: 8px; }
-.rate-group > summary { padding: .7rem .9rem; cursor: pointer; font-weight: 750; }
-.rate-group summary:focus-visible { outline: 3px solid #1f609d; outline-offset: 3px; }
+.rates-certificate figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+.rate-group { margin-top: .75rem; border: 1px solid #b9b9b5; border-radius: var(--r); }
+.rate-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; min-height: 54px; padding: .5rem 1rem; font-weight: 700; list-style: none; }
+.rate-group > summary::-webkit-details-marker { display: none; }
+.rate-group > summary::after { content: ""; flex: none; width: .6rem; height: .6rem; margin: -.3rem .3rem 0 0; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.rate-group[open] > summary::after { margin-top: .2rem; transform: rotate(-135deg); }
 .rate-table { padding: 0 .7rem .6rem; }
 .rate-table table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.rate-table caption { padding: .5rem; text-align: left; font-weight: 750; }
-.rate-table th, .rate-table td { padding: .45rem .28rem; border-bottom: 1px solid #cbd0d8; text-align: left; overflow-wrap: anywhere; }
-.rate-table thead { background: #eef0f3; }
+.rate-table caption { padding: .5rem .28rem; text-align: left; font-weight: 700; }
+.rate-table th, .rate-table td { padding: .5rem .28rem; border-bottom: 1px solid var(--line); text-align: left; line-height: 1.35; overflow-wrap: anywhere; }
+.rate-table thead { background: var(--concrete); }
 .rate-table td:last-child, .rate-table th:last-child { width: 25%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rate-table thead th:first-child { width: 52%; }
-@media (max-width: 480px) {
-  .rate-table { padding-inline: .35rem; }
-  .rate-table th, .rate-table td { font-size: .875rem; line-height: 1.4; padding-inline: .2rem; }
-}
+@media (max-width: 480px) { .rate-table { padding-inline: .35rem; } .rate-table th, .rate-table td { font-size: .9375rem; } }

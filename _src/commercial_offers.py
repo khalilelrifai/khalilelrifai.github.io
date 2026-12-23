@@ -3,7 +3,6 @@
 from datetime import date
 from html import escape
 import json
-import re
 
 import specialty
 
@@ -220,7 +219,7 @@ def card(key, offer, *, catalogue=False):
         conditions = (f'{escape(terms["area"])} 24/7 dispatch. Travel to pickup included. '
                       'Longer trips, collisions and recovery require separate quotes.')
     return (
-        f'<article class="card commercial-card commercial-priced" id="{anchor}">'
+        f'<article class="commercial-priced" id="{anchor}">'
         f'<h3><a href="{href}">{escape(title)}</a></h3>'
         f'<p class="commercial-amount">Starting from <strong>{cad(cents)}</strong> CAD{fuel}</p>'
         f'<p>{escape(inclusions)}</p>'
@@ -230,7 +229,7 @@ def card(key, offer, *, catalogue=False):
     )
 
 
-def content(offers, call_button, text_button, rates_link):
+def content(offers, call_button, text_button, rates_link, path=""):
     cards = "".join(card(key, offers[key], catalogue=True) for key in PRICEABLE if key in offers)
     title = price_heading(offers)
     offers_section = f"""
@@ -239,25 +238,72 @@ def content(offers, call_button, text_button, rates_link):
   {offer_scope(offers)}
   <div class="commercial-grid commercial-prices">{cards}</div>
 </div></section>""" if cards else ""
-    quote_cards = "".join(
-        f'<article class="card commercial-card" id="{key}"><h3><a href="{path}">{escape(name)}</a></h3>'
-        f'<p><strong>By quote</strong> · {escape(detail)}</p></article>'
-        for key, name, path, detail in quote_entries(offers)
+    quotes = "".join(
+        f'<li id="{key}"><h3><a href="{link}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>'
+        for key, name, link, detail in quote_entries(offers)
     )
     return f"""
-<section class="section commercial-hero"><div class="wrap">
-  <p class="commercial-kicker">Mississauga and authorized GTA locations</p>
+<section class="page-hero"><div class="wrap"><div class="page-hero-copy">
+  {path}
   <h1>{escape(HEADING)}</h1>
-  <p><strong>Dispatch is available 24/7, including holidays.</strong> {QUOTE_POLICY}</p>
-  <div class="btn-row">{call_button}{text_button}</div>
-</div></section>
+  <p class="lead"><strong>Dispatch is available 24/7, including holidays.</strong> {QUOTE_POLICY}</p>
+  <div class="btn-row actions" data-first-contact>{call_button}{text_button}</div>
+</div></div></section>
 {offers_section}
-<section class="section soft" aria-labelledby="commercial-quotes"><div class="wrap">
-  <h2 id="commercial-quotes">Compare services by quote</h2>
-  <p>Start with what happened. The distance, vehicle, access and equipment determine the complete quote.</p>
-  <div class="commercial-grid">{quote_cards}</div>
+<section class="section" aria-labelledby="commercial-faq"><div class="wrap split">
+  <div class="prose">
+    <h2 id="commercial-faq">Pricing questions</h2>
+    <div class="faq">
+      <details open><summary><h3>How much does a tow cost in Mississauga?</h3></summary><div>
+        <p>The distance between your two addresses is only the start. These can also change a towing quote:</p>
+        <ul>
+          <li>Whether the vehicle rolls, steers and shifts into neutral</li>
+          <li>Access, such as an underground garage, a gate or a tight driveway</li>
+          <li>Equipment, such as a flatbed</li>
+          <li>Recovery work before the tow, such as pulling a car out of snow or mud</li>
+        </ul>
+        <p>Send these details with the pickup and destination. Dispatch will confirm the total before you approve the tow.</p>
+      </div></details>
+      <details><summary><h3>Is there a minimum cost for a tow in Ontario?</h3></summary><div>
+        <p>Ontario’s rules limit how much a company can charge you. Each certified operator files its own maximum rates and can’t go above them. What you pay within that limit depends on the job, so ask for the total. You can look up any operator’s maximum rates and certificate status on <a href="https://www.clientinformation.mto.gov.on.ca/">Ontario’s rates portal</a>.</p>
+      </div></details>
+      <details><summary><h3>How much is a tow per kilometre?</h3></summary><div>
+        <p>Some companies quote a base fee plus a rate per kilometre. Others give one total. A low rate per kilometre can still lead to a higher bill once loading or special equipment is added. Ask how many kilometres are included and which extras could apply.</p>
+      </div></details>
+      <details><summary><h3>What’s the cheapest way to get a tow?</h3></summary><div>
+        <ul>
+          <li>Check whether you need one. A <a href="/services/battery-boost.html">battery boost</a>, a <a href="/services/flat-tire-change.html">spare tire change</a> or a <a href="/services/fuel-delivery.html">fuel delivery</a> may get you moving.</li>
+          <li>Look for coverage you already have through an auto club, your insurer or your vehicle’s warranty.</li>
+          <li>Choose a suitable shop close to the pickup, and confirm that it can take the vehicle.</li>
+          <li>Give every company the same details, then compare complete totals.</li>
+        </ul>
+      </div></details>
+      <details><summary><h3>How do I compare quotes?</h3></summary><div>
+        <p>Give each provider the same route and vehicle details, then compare complete totals for the same work, including equipment, mileage and applicable tax.</p>
+      </div></details>
+      <details><summary><h3>What if I only need roadside help?</h3></summary><div>
+        <p>Tell dispatch if you need a jump-start, lockout help or a spare tire change. We can check whether roadside assistance is appropriate for your vehicle and location.</p>
+      </div></details>
+      <details><summary><h3>Where can I request service?</h3></summary><div>
+        <p>Check our <a href="/service-areas.html">Mississauga and GTA service areas</a>, then contact dispatch to confirm your pickup.</p>
+      </div></details>
+      <details><summary><h3>Can I claim the cost of a tow back?</h3></summary><div>
+        <p>That depends on your insurer or auto club. Some ask you to contact them before you arrange a tow, so check first if you can. Keep the itemized invoice and the receipt.</p>
+      </div></details>
+    </div>
+  </div>
+  <aside class="aside"><div class="panel">
+    <h2>Ontario maximum rates</h2>
+    <p>Ontario maximum rates set regulatory limits. Your confirmed quote gives the price for your job.</p>
+    <p><a href="{rates_link}">Read our Ontario maximum rates, operator certificate and consent information</a></p>
+  </div></aside>
 </div></section>
-<section class="section" aria-labelledby="call-to-receipt"><div class="wrap prose">
+<section class="section soft" aria-labelledby="commercial-quotes"><div class="wrap">
+  <h2 id="commercial-quotes">What to tell us for each job</h2>
+  <p>Every job is priced by quote. The distance, vehicle, access and equipment determine the total.</p>
+  <ul class="quotes">{quotes}</ul>
+</div></section>
+<section class="section" aria-labelledby="call-to-receipt"><div class="wrap"><div class="prose">
   <h2 id="call-to-receipt">What happens from call to receipt</h2>
   <ol>
     <li><strong>Tell us what happened.</strong> Call or text the pickup, the destination and the vehicle.</li>
@@ -268,45 +314,7 @@ def content(offers, call_button, text_button, rates_link):
     <li><strong>Pay your way.</strong> Choose credit card, debit card, contactless phone payment or cash, and keep the receipt.</li>
   </ol>
   <p>Ontario explains <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>. Those rules don’t cover roadside help such as a battery boost or a tire change. We still confirm the total before you approve dispatch.</p>
-</div></section>
-<section class="section soft" aria-labelledby="commercial-faq"><div class="wrap commercial-details">
-  <div>
-    <h2 id="commercial-faq">Pricing questions</h2>
-    <h3>How much does a tow cost in Mississauga?</h3>
-    <p>The distance between your two addresses is only the start. These can also change a towing quote:</p>
-    <ul>
-      <li>Whether the vehicle rolls, steers and shifts into neutral</li>
-      <li>Access, such as an underground garage, a gate or a tight driveway</li>
-      <li>Equipment, such as a flatbed</li>
-      <li>Recovery work before the tow, such as pulling a car out of snow or mud</li>
-    </ul>
-    <p>Send these details with the pickup and destination. Dispatch will confirm the total before you approve the tow.</p>
-    <h3>Is there a minimum cost for a tow in Ontario?</h3>
-    <p>Ontario’s rules limit how much a company can charge you. Each certified operator files its own maximum rates and can’t go above them. What you pay within that limit depends on the job, so ask for the total. You can look up any operator’s maximum rates and certificate status on <a href="https://www.clientinformation.mto.gov.on.ca/">Ontario’s rates portal</a>.</p>
-    <h3>How much is a tow per kilometre?</h3>
-    <p>Some companies quote a base fee plus a rate per kilometre. Others give one total. A low rate per kilometre can still lead to a higher bill once loading or special equipment is added. Ask how many kilometres are included and which extras could apply.</p>
-    <h3>What’s the cheapest way to get a tow?</h3>
-    <ul>
-      <li>Check whether you need one. A <a href="/services/battery-boost.html">battery boost</a>, a <a href="/services/flat-tire-change.html">spare tire change</a> or a <a href="/services/fuel-delivery.html">fuel delivery</a> may get you moving.</li>
-      <li>Look for coverage you already have through an auto club, your insurer or your vehicle’s warranty.</li>
-      <li>Choose a suitable shop close to the pickup, and confirm that it can take the vehicle.</li>
-      <li>Give every company the same details, then compare complete totals.</li>
-    </ul>
-    <h3>How do I compare quotes?</h3>
-    <p>Give each provider the same route and vehicle details, then compare complete totals for the same work, including equipment, mileage and applicable tax.</p>
-    <h3>What if I only need roadside help?</h3>
-    <p>Tell dispatch if you need a jump-start, lockout help or a spare tire change. We can check whether roadside assistance is appropriate for your vehicle and location.</p>
-    <h3>Where can I request service?</h3>
-    <p>Check our <a href="/service-areas.html">Mississauga and GTA service areas</a>, then contact dispatch to confirm your pickup.</p>
-    <h3>Can I claim the cost of a tow back?</h3>
-    <p>That depends on your insurer or auto club. Some ask you to contact them before you arrange a tow, so check first if you can. Keep the itemized invoice and the receipt.</p>
-  </div>
-  <div class="commercial-disclosure">
-    <h2>Ontario maximum rates</h2>
-    <p>Ontario maximum rates set regulatory limits. Your confirmed quote gives the price for your job.</p>
-    <p><a href="{rates_link}">Read our Ontario maximum rates, operator certificate and consent information</a></p>
-  </div>
-</div></section>
+</div></div></section>
 """
 
 
@@ -318,67 +326,35 @@ def price_heading(keys):
     return "Towing and roadside starting prices" if set(keys).intersection(ROAD_HELP) else "Towing starting prices"
 
 
-def apply(root, offers, call_button, text_button, release, city_pages):
-    placements = dict.fromkeys((
-        "/", "/towing-mississauga.html", "/service-areas.html", "/services/",
-        "/services/emergency-towing.html", ROADSIDE_PAGE, RECOVERY_PAGE,
-        TRANSPORT_PAGE, *(path for _, path in SERVICES.values()),
-    ), ())
+def apply(root, offers, call_button, text_button, city_pages):
+    """Place approved offers on the pages they belong to. Pages ask for a quote on their own when there are none."""
     active = tuple(key for key in PRICEABLE if key in offers)
     # The homepage stays compact. The complete list lives on the pricing page.
-    placements["/"] = (TOW, *[k for k in active if k in ROAD_HELP][:3]) if TOW in active else active[:4]
-    for key in TOW_TERMS:
-        if key in offers and key != TOW:
-            placements[PRICEABLE[key][1].split("#")[0]] = (key,)
-    if FUEL in offers:
-        placements[PRICEABLE[FUEL][1]] = (FUEL,)
-    placements["/service-areas.html"] = active
-    placements[ROADSIDE_PAGE] = tuple(key for key in ROAD_HELP if key in offers)
-    for key in SERVICES:
-        if key in offers:
-            placements[SERVICES[key][1]] = (key,)
-    if offers:
-        scope = next(iter(offers.values()))["scope"]
-        for city in scope.get("eligible_cities", []):
-            if city in city_pages:
-                placements[city_pages[city]] = active
-    changed = {}
-    catalogue_date = catalogue_release(root, False) or release
+    placements = {
+        "/": (TOW, *[k for k in active if k in ROAD_HELP][:3]) if TOW in active else active[:4],
+        "/service-areas.html": active,
+        ROADSIDE_PAGE: tuple(key for key in ROAD_HELP if key in offers),
+    }
+    for key in active:
+        if key != TOW:
+            placements[PRICEABLE[key][1]] = (key,)
+    for city in next(iter(offers.values()))["scope"].get("eligible_cities", []):
+        if city in city_pages:
+            placements[city_pages[city]] = active
     for path, keys in placements.items():
+        if not keys:
+            continue
         target = root / (path.lstrip("/") + "index.html" if path.endswith("/") else path.lstrip("/"))
         page = target.read_text(encoding="utf-8")
-        anchor = '<section class="section soft" id="reviews">' if path == "/" else "</main>"
+        anchor = '<section class="section soft" id="reviews"' if path == "/" else '<section class="closing"'
         if page.count(anchor) != 1:
             raise ValueError(f"Offer placement is unavailable at {path}")
-        title = "Get an upfront quote"
-        cards = "".join(card(key, offers[key]) for key in keys)
-        grid = f'<div class="commercial-grid commercial-prices">{cards}</div>' if cards else ""
-        if cards:
-            title = price_heading(keys)
-        details = (
-            f'{offer_scope(offers)}{grid}<div class="btn-row">{call_button}{text_button}</div>'
-            if cards else (
-                '<p>Call or text with your pickup location, vehicle and the help you need. '
-                'For towing, include your destination. We confirm the total before you approve dispatch.</p>'
-            )
-        )
-        if not cards and path == "/":
-            details += f'<div class="btn-row">{call_button}{text_button}</div>'
-        link_label = "See towing and roadside pricing" if cards else "See what affects your quote"
         section = (
-            '<section class="section" aria-labelledby="commercial-pricing"><div class="wrap">'
-            f'<h2 id="commercial-pricing">{title}</h2>'
-            f'{details}<p><a href="{PATH}">{link_label}</a></p>'
-            '</div></section>\n'
+            '<section class="section" aria-labelledby="offer-title"><div class="wrap">'
+            f'<h2 id="offer-title">{price_heading(keys)}</h2>{offer_scope(offers)}'
+            f'<div class="commercial-grid commercial-prices">{"".join(card(key, offers[key]) for key in keys)}</div>'
+            f'<div class="btn-row">{call_button}{text_button}</div>'
+            f'<p><a href="{PATH}">See towing and roadside pricing</a></p></div></section>\n'
         )
-        if cards:
-            page = page.replace("</head>", STYLE + OFFER_CSS + "</head>", 1)
+        page = page.replace("</head>", STYLE + OFFER_CSS + "</head>", 1)
         target.write_text(page.replace(anchor, section + anchor, 1), encoding="utf-8")
-        changed[path] = release if cards else catalogue_date
-    sitemap = root / "sitemap.xml"
-    xml = sitemap.read_text(encoding="utf-8")
-    sitemap.write_text(re.sub(
-        r"(<loc>https://abrprotowing\.com(/[^<]*)</loc><lastmod>)([^<]+)",
-        lambda match: match[1] + max(match[3], changed[match[2]]) if match[2] in changed else match[0],
-        xml,
-    ), encoding="utf-8")

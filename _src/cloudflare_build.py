@@ -47,7 +47,7 @@ def main():
             aliases["/" + path] = "/" + dest.relative_to(DIST).as_posix()
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(html, encoding="utf-8")
-    for name in ["css", "js", "img"]:
+    for name in ["css", "js", "img", "fonts"]:
         excluded = None
         if name == "img" and (rates_preview or RATES_PATH.lstrip("/") not in paths):
             excluded = lambda _, names: [file for file in names if is_certificate_asset("/img/" + file)]
@@ -70,7 +70,7 @@ def main():
         raise RuntimeError("Worker alias placeholder missing")
     worker = worker.replace("/*__HTML_ALIASES__*/{}", json.dumps(aliases, sort_keys=True))
     (DIST / "_worker.js").write_text(worker, encoding="utf-8")
-    (DIST / "_routes.json").write_text(json.dumps({"version":1,"include":["/*"],"exclude":["/css/*","/js/*","/img/*","/favicon.svg"]}),encoding="utf-8")
+    (DIST / "_routes.json").write_text(json.dumps({"version":1,"include":["/*"],"exclude":["/css/*","/js/*","/img/*","/fonts/*","/favicon.svg"]}),encoding="utf-8")
     (DIST / "_headers").write_text("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -80,6 +80,8 @@ def main():
   Cache-Control: public, max-age=300
 /css/*
   Cache-Control: public, max-age=300
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
 """,encoding="utf-8")
     for file in DIST.rglob("*"):
         if file.is_file() and KEY_PATTERN.search(file.read_bytes()):
