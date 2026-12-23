@@ -27,7 +27,7 @@ from design import (
     AREAS, CERTIFICATE_NUMBER, CITY, DISCLOSURE, DOMAIN, EMAIL, GBP, NAME, OTHER_AREAS, PHONE, PHOTOS, QUOTE_TEXT, RATING, RATING_DATE,
     RATING_LINE, REGIONS, ROOT, S, SERVICE_GROUPS, SERVICE_NAMES, TEL, actions, area_href, area_items, area_slug, area_tiles,
     call_btn, callbar, city_links, closing, crumbs, e, faq_block, fmt_date, footer, gallery_section, glance,
-    google_buttons, header, icon, live_reviews, page_hero, page_photo, plate, problem_tiles,
+    google_buttons, header, icon, live_reviews, page_hero, page_photo, plate, problem_tiles, help_panel,
     related_panel, reviews_section, service_groups, service_path, service_rows, text_btn, tow_form,
 )
 
@@ -412,7 +412,8 @@ miss_body = page_hero(
     photo=page_photo("/towing-mississauga.html"),
 ) + f"""
 <section class="section">
-  <div class="wrap split">
+  <div class="wrap split city">
+    {help_panel()}
     <div class="prose">
       {at_a_glance(CITY, "Streets, driveways, plazas and parking garages, including City Centre and Square One, Port Credit, Streetsville, Erin Mills, Meadowvale and Malton")}
       <h2>Local towing across Mississauga</h2>
@@ -458,11 +459,9 @@ miss_body = page_hero(
 
       <h2>Frequently asked questions</h2>
       {faq_block(MISS_FAQ)}
+      <h2>Also serving</h2>
+      {area_tiles(OTHER_AREAS)}
     </div>
-    <aside class="aside">
-      <div class="panel"><h2>Get help with</h2>{problem_tiles()}</div>
-      <div class="panel"><h2>Also serving</h2>{area_tiles(OTHER_AREAS)}</div>
-    </aside>
   </div>
 </section>
 {reviews_section()}
@@ -682,7 +681,8 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     body = page_hero(trail, f"Towing and Roadside Assistance in {city}", lead, photo=PHOTOS.get(name),
                      caption=f"ABR photo of {shows}. It shows the method, not the place.") + f"""
 <section class="section">
-  <div class="wrap split">
+  <div class="wrap split city">
+    {help_panel()}
     <div class="prose">
       {at_a_glance(city, CITY_COVERS[city])}
       {guidance}{CITY_PICKUPS[city]}
@@ -692,11 +692,9 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
       <p>Send your pickup and destination, vehicle condition and any access restrictions. Dispatch confirms the equipment, availability and what the quote covers. {f'<a href="{commercial_offers.PATH}">See what affects your towing or roadside quote</a>.' if CATALOGUE_RELEASE else 'Ask dispatch what affects the total.'}</p>
       <h2>{city} towing questions</h2>
       {faq_block(CITY_FAQ[city])}
+      <h2>Nearby areas</h2>
+      {area_tiles(NEARBY[city])}
     </div>
-    <aside class="aside">
-      <div class="panel"><h2>Get help with</h2>{problem_tiles()}</div>
-      <div class="panel"><h2>Nearby areas</h2>{area_tiles(NEARBY[city])}</div>
-    </aside>
   </div>
 </section>
 {end(sub="Call or text with your pickup details to check availability and get an upfront quote.")}

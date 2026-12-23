@@ -274,6 +274,11 @@ def problem_tiles():
     return f'<ul class="problems">{items}</ul>'
 
 
+def help_panel():
+    """City pages: the eight problems, first on phones and beside the text on wide screens."""
+    return f'<aside class="aside" aria-label="Get help with"><div class="panel"><h2>Get help with</h2>{problem_tiles()}</div></aside>'
+
+
 def service_groups():
     """All service links by group. On phones js/site.js turns each heading into a button."""
     out = ""

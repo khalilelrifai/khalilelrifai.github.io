@@ -64,6 +64,30 @@ module.exports = async function (browser, base, paths, reviews) {
     await page.context().close();
   }
 
+  // 2b. No word sticks out of its button, tile, heading or table cell at the widths where space is tight.
+  for (const width of [320, 360, 700, 900, 1100]) {
+    const page = await open(width, 900);
+    for (const path of paths) {
+      await page.goto(base + path, { waitUntil: "load" });
+      const clipped = await page.evaluate(() => {
+        const out = new Set();
+        for (const el of document.querySelectorAll("a,button,summary,h1,h2,h3,li,dt,dd,label,td,th,.panel,.plate")) {
+          if (!el.checkVisibility({ visibilityProperty: true }) || el.closest(".sr-only,.skip,.gr-grid,.photos")) continue;
+          const style = getComputedStyle(el), edge = el.getBoundingClientRect().right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+          const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), range = document.createRange();
+          while (texts.nextNode()) {
+            if (!texts.currentNode.data.trim() || texts.currentNode.parentElement.closest(".sr-only")) continue;
+            range.selectNodeContents(texts.currentNode);
+            for (const r of range.getClientRects()) if (r.right > edge + 1.5) out.add(texts.currentNode.data.trim().slice(0, 40));
+          }
+        }
+        return [...out];
+      });
+      assert.deepEqual(clipped, [], `${path} at ${width}px: words stick out of their box`);
+    }
+    await page.context().close();
+  }
+
   // 3. Phone menu: every service and city in two taps, the page behind it is out of the way, Escape returns to the button.
   {
     const page = await open(390, 844);
@@ -202,7 +226,7 @@ module.exports = async function (browser, base, paths, reviews) {
     await page.context().close();
   }
   assert.deepEqual(errors, []);
-  console.log("PASS: contact within one tap at every scroll position, menus, folding groups, photo viewer, review row, form focus, pages without scripts");
+  console.log("PASS: contact within one tap at every scroll position, no clipped words, menus, folding groups, photo viewer, review row, form focus, pages without scripts");
 
   let axe;
   try { axe = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); } catch { console.log("SKIP: axe-core isn't installed"); return; }
