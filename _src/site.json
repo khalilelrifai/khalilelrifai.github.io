@@ -35,8 +35,13 @@
   "founded_year": "",
   "_posts_format": "{\"title\": \"...\", \"date\": \"2026-11-01\", \"text\": \"...\", \"image\": \"/img/photos/file.webp\"}",
   "posts": [],
-  "_gallery_format": "{\"src\": \"/img/photos/file.webp\", \"alt\": \"Flatbed tow truck loading a car in Mississauga\", \"w\": 1200, \"h\": 900}",
-  "gallery": [],
+  "_gallery_format": "{\"src\": \"/img/photos/file.webp\", \"alt\": \"what the photo shows\", \"w\": 1074, \"h\": 810, \"pages\": [\"/services/page.html\"]}. Real ABR job photos only, with plates and faces hidden. Each needs a 640 px copy named file-640.webp. Name a city only when the photo proves it. Add a photo only after ABR confirms the rights and the truck shown is ABR's own.",
+  "gallery": [
+    {"src": "/img/photos/tow-truck-cargo-van-dollies.webp", "alt": "Red ABR PRO TOWING truck with a black cargo van behind it on tow dollies", "w": 1074, "h": 810, "pages": ["/services/emergency-towing.html"]},
+    {"src": "/img/photos/tow-truck-coupe-mississauga.webp", "alt": "Red ABR PRO TOWING truck with a yellow coupe outside a repair shop in Mississauga", "w": 1074, "h": 810, "pages": ["/towing-mississauga.html"]},
+    {"src": "/img/photos/suv-tow-dollies.webp", "alt": "White luxury SUV on tow dollies behind a red tow truck near condo towers", "w": 1074, "h": 810, "pages": []},
+    {"src": "/img/photos/winter-pickup-tow-dollies.webp", "alt": "Black pickup truck on tow dollies behind a red tow truck on a snowy lot", "w": 1074, "h": 810, "pages": []}
+  ],
   "gbp_owner_share_url": "https://share.google/GNsj14FYJZ46z7Qpz",
   "google_reviews": {
     "enabled": true,
