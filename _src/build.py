@@ -245,7 +245,7 @@ def at_a_glance(city, covers):
                    f'<a href="{specialty.MOTORCYCLE}">motorcycles</a>, <a href="{specialty.RECOVERY}">winch-outs</a>'),
         ("Roadside help", '<a href="/services/battery-boost.html">Battery boosts</a>, <a href="/services/car-lockout.html">lockouts</a>, '
                           f'<a href="/services/flat-tire-change.html">spare tire changes</a>, <a href="{specialty.FUEL}">fuel delivery</a>'),
-        ("Payment", "Credit card, debit card or cash"),
+        ("Paying for a tow", "Credit card, debit card, contactless phone payment or cash. Ontario requires tow operators to accept all four."),
         ("Operator", f"ABR PRO TOWING, {certificate}"),
     )
     items = "".join(f"<div><dt>{e(k)}</dt><dd>{v}</dd></div>" for k, v in rows)
@@ -458,7 +458,7 @@ CITY_COVERS = {
 CITY_FAQ = {
     "Brampton": [
         ("How do I check a tow truck operator in Brampton?",
-         f'Ask for the operator’s certificate number. It must also be on the truck. Search it on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> to see if the operator is registered and what its maximum rates are. Ours is {CERTIFICATE_NUMBER}.'),
+         f'The province certifies tow operators, not the city. Ask for the operator’s certificate number. It must also be on the truck. Search it on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> to see if the operator is registered and what its maximum rates are. Ours is {CERTIFICATE_NUMBER}.'),
         ("Can you tow my car from Brampton to another city?",
          "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip, and check that the shop can take the car. You choose where it goes, unless police or another official directs the tow."),
         ("My car won’t start in my Brampton driveway. Do I need a tow?",
@@ -845,11 +845,11 @@ MISS_FAQ = [
     ("Can you get a car out of an underground condo or plaza garage?",
      "Call with the garage entrance, parking level and posted clearance. Tell us whether the vehicle rolls and steers so we can assess access and availability."),
     ("Do you tow near Pearson Airport and Malton?",
-     "Yes. Toronto Pearson is inside Mississauga, and we regularly work the Airport Road, Malton and Northeast industrial area."),
+     "Yes. Toronto Pearson is inside Mississauga, and we take calls around Airport Road, Malton and the Northeast industrial area. Send the terminal parking level or nearest entrance so dispatch can check access."),
     ("Where can you take my vehicle?",
      "For a tow you request, tell dispatch where you want the vehicle taken. Common destinations include your home, a repair shop, a dealership or a body shop. An authorized official may direct the tow in some situations. Confirm that the destination can receive the vehicle, especially after hours."),
     ("How do I pay?",
-     "In Ontario you can choose to pay for a tow by credit card, debit card or cash. Tell dispatch which you prefer when you call. You see an itemized invoice before you pay and get a receipt after. See <a href=\"/pricing.html#call-to-receipt\">what happens from call to receipt</a>."),
+     "In Ontario you can choose to pay for a tow by credit card, debit card, contactless phone payment or cash. Tell dispatch which you prefer when you call. You see an itemized invoice before you pay and get a receipt after. See <a href=\"/pricing.html#call-to-receipt\">what happens from call to receipt</a>."),
 ]
 hoods = "".join(f"<li>{h}</li>" for h in MISSISSAUGA_HOODS)
 roads = "".join(f"<li>{r}</li>" for r in MISSISSAUGA_ROADS)
@@ -1018,7 +1018,7 @@ SERVICE_PAGES = {
         "faq": [
             ("Do I have to use the tow truck that shows up at the accident?", "No. In Ontario you have the right to choose your tow company and where your vehicle goes, unless police direct otherwise. You can call us directly."),
             ("Can you tow to a Collision Reporting Centre and then to the body shop?", "Yes — tell us when you call and we'll plan the route and quote it up front."),
-            ("Is there a fixed price for an accident tow in Mississauga?", 'Not from the city. You may still read about a set collision fee, but <a href="https://pub-mississauga.escribemeetings.com/filestream.ashx?DocumentId=51774">Ontario’s towing law replaced Mississauga’s own rules</a> on January 1, 2024. Each operator now files its own maximum rates with the province and can’t charge more. Ask for the total before you agree to a tow.'),
+            ("Is there a fixed price for an accident tow in Mississauga?", 'Not from the city. Ontario’s towing law replaced city towing rules on January 1, 2024, so the set collision fee you may still read about is out of date. Each operator files its own maximum rates with the province and can’t charge more. Ask for the total before you agree, and see <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>.'),
             ("Will my insurance cover the tow?", "Many policies do. Keep your receipt and check with your insurer; we'll give you everything you need for the claim."),
         ],
     },
