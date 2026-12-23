@@ -1080,7 +1080,7 @@ SERVICE_PAGES = {
 <h2 id="where-to-report">Where to report a collision, by city</h2>
 <p>If police don’t come to the scene, you may still have to report it. The place depends on where the collision happened, not where you live. Call 911 if anyone is hurt, a pedestrian or cyclist is involved, or you suspect a crime. Bring your driver’s licence, ownership and insurance.</p>
 {reporting_list()}
-<p>Tell us where it happened and we’ll plan the stop at the centre and the trip to your shop in one quote. Hours change, so check the police page before you go.</p>
+<p>Tell us where it happened, whether you’ve been told to go to a centre, and where the car goes next. Ask what the quote covers before you agree. Hours change, so check the police page before you go.</p>
 <h2>Careful recovery of damaged vehicles</h2>
 <p>Damaged vehicles need extra care — locked wheels, leaking fluids, broken glass and loose parts. We secure everything properly and clean up debris from the vehicle before we leave.</p>
 <h2>Help with your insurance claim</h2>
@@ -1707,7 +1707,8 @@ if S.get("gallery"):
     PAGE_UPDATED.update(dict.fromkeys(["/", "/about.html", *(p for i in S["gallery"] for p in i.get("pages", []))], "2026-12-23"))
 # City answers: set this to the day they go live.
 PAGE_UPDATED.update(dict.fromkeys(
-    (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html"),
+    (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html",
+     "/service-areas.html", "/services/battery-boost.html"),
     "2026-12-23"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
