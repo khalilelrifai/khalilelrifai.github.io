@@ -231,6 +231,55 @@ CERTIFICATE_NUMBER = "TO-230-263-512"
 OPERATOR_LOOKUP = "https://www.clientinformation.mto.gov.on.ca/tssea"
 
 
+# Where a collision is reported depends on where it happened. Read on each police service's own page
+# on 2026-12-23. Check again every quarter: centres move and hours change.
+REPORT_ANCHOR = "/services/accident-recovery.html#where-to-report"
+PEEL_REPORTS = "https://www.peelpolice.ca/reporting-records/report-a-crime-or-incident/collision-reporting/"
+HALTON_REPORTS = "https://www.haltonpolice.ca/reporting/report-a-collision/"
+TORONTO_REPORTS = "https://www.tps.ca/services/collision-reporting/"
+YORK_REPORTS = "https://www.yrp.ca/reports-and-services/report-something/report-motor-vehicle-collision"
+REPORTING = (
+    ("Mississauga and Brampton",
+     "Use any Peel police centre: 3030 Erin Mills Parkway or 7150 Mississauga Road in Mississauga, or Shoppers World Brampton at 499 Main Street South. "
+     "The Mississauga Road centre closes on weekends. During business hours, a car towed from the scene goes straight to a centre.",
+     PEEL_REPORTS, "Peel police hours and rules"),
+    ("Etobicoke and Toronto",
+     "Toronto police centres are at 113 Toryork Drive in North York and 39 Howden Road in Scarborough. Every vehicle towed from the scene must go directly to one of them.",
+     TORONTO_REPORTS, "Toronto police hours and rules"),
+    ("Oakville", "Halton police centre at 95 Oak Walk Drive, closed on weekends. Halton asks you to start the report online first.",
+     HALTON_REPORTS, "Halton police hours and rules"),
+    ("Burlington", "Halton police centre at 3800 Constable Henshaw Boulevard. Start the report online first.",
+     HALTON_REPORTS, "Halton police hours and rules"),
+    ("Milton and Halton Hills", "Both use the Halton police centre at 7930 Hornby Road in Halton Hills, closed on Sundays. Start the report online first.",
+     HALTON_REPORTS, "Halton police hours and rules"),
+    ("Vaughan", "York police take these reports online. Call 1-866-876-5423 for an incident number first, then send the report within 72 hours.",
+     YORK_REPORTS, "York police steps"),
+)
+CITY_REPORT = {
+    "Mississauga": "Peel police centres on Erin Mills Parkway and Mississauga Road",
+    "Brampton": "Peel police centre at Shoppers World Brampton",
+    "Etobicoke": "Toronto police centre at 113 Toryork Drive, North York",
+    "Oakville": "Halton police centre at 95 Oak Walk Drive",
+    "Burlington": "Collisions here are reported at 3800 Constable Henshaw Boulevard",
+    "Milton": "Collisions here are reported at 7930 Hornby Road, Halton Hills",
+    "Halton Hills": "Collisions here are reported at 7930 Hornby Road",
+    "Toronto": "Collisions here are reported at 113 Toryork Drive or 39 Howden Road",
+    "Vaughan": "Collisions here are reported online to York police",
+}
+NEARBY = {
+    "Mississauga": ("Oakville", "Brampton", "Etobicoke", "Milton"),
+    "Brampton": ("Mississauga", "Vaughan", "Halton Hills"),
+    "Etobicoke": ("Mississauga", "Toronto", "Vaughan"),
+    "Oakville": ("Mississauga", "Burlington", "Milton"),
+}
+
+
+def reporting_list():
+    items = "".join(f'<div><dt>{e(place)}</dt><dd>{e(text)} <a href="{link}">{e(label)}</a>.</dd></div>'
+                    for place, text, link, label in REPORTING)
+    return f'<dl class="glance">{items}</dl>'
+
+
 def at_a_glance(city, covers):
     """Plain facts a driver in a hurry, or an assistant, can read in one place."""
     certificate = f"Ontario tow operator certificate {CERTIFICATE_NUMBER}"
@@ -245,8 +294,11 @@ def at_a_glance(city, covers):
                    f'<a href="{specialty.MOTORCYCLE}">motorcycles</a>, <a href="{specialty.RECOVERY}">winch-outs</a>'),
         ("Roadside help", '<a href="/services/battery-boost.html">Battery boosts</a>, <a href="/services/car-lockout.html">lockouts</a>, '
                           f'<a href="/services/flat-tire-change.html">spare tire changes</a>, <a href="{specialty.FUEL}">fuel delivery</a>'),
+        ("After a collision", f'{e(CITY_REPORT[city])}. <a href="{REPORT_ANCHOR}">Where to report</a>.'),
         ("Paying for a tow", "Credit card, debit card, contactless phone payment or cash. Ontario requires tow operators to accept all four."),
         ("Operator", f"ABR PRO TOWING, {certificate}"),
+        ("Nearby", "We also serve " + ", ".join(f'<a href="{area_href(a)}">{e(a)}</a>' for a in NEARBY[city][:-1])
+                   + f' and <a href="{area_href(NEARBY[city][-1])}">{e(NEARBY[city][-1])}</a>.'),
     )
     items = "".join(f"<div><dt>{e(k)}</dt><dd>{v}</dd></div>" for k, v in rows)
     return f'<h2>At a glance</h2><dl class="glance">{items}</dl>'
@@ -1021,10 +1073,14 @@ SERVICE_PAGES = {
 <div class="callout"><p><strong>Your rights in Ontario:</strong> you choose who tows your vehicle and where it goes, unless police direct otherwise. You should get the price before the tow and an itemized invoice after. If someone at the scene pressures you to sign, take your time.</p></div>
 <h2>Where we can take your vehicle</h2>
 <ul>
-  <li>A <strong>Collision Reporting Centre</strong> — for minor collisions with no injuries, Peel Regional Police may ask you to report there</li>
+  <li>A <strong>Collision Reporting Centre</strong> — often the first stop when nobody is hurt. <a href="#where-to-report">Find yours below</a></li>
   <li>The <strong>body shop</strong> you or your insurer choose</li>
   <li>Your <strong>dealership</strong> or <strong>home</strong></li>
 </ul>
+<h2 id="where-to-report">Where to report a collision, by city</h2>
+<p>If police don’t come to the scene, you may still have to report it. The place depends on where the collision happened, not where you live. Call 911 if anyone is hurt, a pedestrian or cyclist is involved, or you suspect a crime. Bring your driver’s licence, ownership and insurance.</p>
+{reporting_list()}
+<p>Tell us where it happened, whether you’ve been told to go to a centre, and where the car goes next. Ask what the quote covers before you agree. Hours change, so check the police page before you go.</p>
 <h2>Careful recovery of damaged vehicles</h2>
 <p>Damaged vehicles need extra care — locked wheels, leaking fluids, broken glass and loose parts. We secure everything properly and clean up debris from the vehicle before we leave.</p>
 <h2>Help with your insurance claim</h2>
@@ -1032,7 +1088,7 @@ SERVICE_PAGES = {
 """,
         "faq": [
             ("Do I have to use the tow truck that shows up at the accident?", "No. In Ontario you have the right to choose your tow company and where your vehicle goes, unless police direct otherwise. You can call us directly."),
-            ("Can you tow to a Collision Reporting Centre and then to the body shop?", "Yes — tell us when you call and we'll plan the route and quote it up front."),
+            ("Can you tow to a Collision Reporting Centre and then to the body shop?", 'Yes. Tell us when you call and we’ll plan the route and quote it up front. During business hours, Peel police send a car towed from the scene to a centre first. Toronto police always do. See <a href="#where-to-report">where to report by city</a>.'),
             ("Is there a fixed price for an accident tow in Mississauga?", 'Not from the city. Ontario’s towing law replaced city towing rules on January 1, 2024, so the set collision fee you may still read about is out of date. Each operator files its own maximum rates with the province and can’t charge more. Ask for the total before you agree, and see <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>.'),
             ("Will my insurance cover the tow?", "Many policies do. Keep your receipt and check with your insurer; we'll give you everything you need for the claim."),
         ],
@@ -1185,6 +1241,8 @@ for a in OTHER_AREAS:
     if a in AREA_HELP:
         target, link_text = AREA_HELP[a]
         help_link = f' <a href="{target}">{e(link_text)}</a>'
+    if a not in GTA_CITY_PAGES:
+        help_link += f'</p><p class="muted">{e(CITY_REPORT[a])}. <a href="{REPORT_ANCHOR}">See the steps</a>'
     blocks += f"""<article class="card" id="{area_slug(a)}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}{help_link}</p>
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
 PAGE_UPDATED.update(dict.fromkeys((
@@ -1649,7 +1707,8 @@ if S.get("gallery"):
     PAGE_UPDATED.update(dict.fromkeys(["/", "/about.html", *(p for i in S["gallery"] for p in i.get("pages", []))], "2026-12-23"))
 # City answers: set this to the day they go live.
 PAGE_UPDATED.update(dict.fromkeys(
-    (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html"),
+    (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html",
+     "/service-areas.html", "/services/battery-boost.html"),
     "2026-12-23"))
 urls = "".join(
     f"  <url><loc>{DOMAIN}{path}</loc><lastmod>{PAGE_UPDATED.get(path, S.get('reviews_updated', TODAY) if 'live-reviews' in out else TODAY)}</lastmod></url>\n"
