@@ -22,7 +22,7 @@ import towing_rates
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(os.path.join(ROOT, "_src", "site.json"), encoding="utf-8"))
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20261223b"
+CSS_VERSION = "20261223d"
 PAGE_UPDATED = dict.fromkeys(("/about.html", "/services/", "/service-areas.html"), "2026-11-30")
 PAGE_UPDATED.update(dict.fromkeys((
     "/", "/towing-mississauga.html", "/services/", "/services/emergency-towing.html",
@@ -412,14 +412,20 @@ def reviews_section(soft=True):
 </section>"""
 
 
+def job_photo(photo, sizes):
+    src = photo["src"]
+    small = src.removesuffix(".webp") + "-640.webp"
+    return (
+        f'<img src="{e(src)}" srcset="{e(small)} 640w, {e(src)} {photo["w"]}w" sizes="{sizes}" alt="{e(photo["alt"])}"'
+        f' width="{photo["w"]}" height="{photo["h"]}" loading="lazy" decoding="async">'
+    )
+
+
 def gallery_section():
     g = S.get("gallery", [])
     if not g:
         return ""
-    imgs = "".join(
-        f'<img src="{e(i["src"])}" alt="{e(i["alt"])}" width="{i.get("w", 1200)}" height="{i.get("h", 900)}" loading="lazy" decoding="async">'
-        for i in g
-    )
+    imgs = "".join(job_photo(i, "(min-width: 1160px) 270px, (min-width: 800px) 24vw, 48vw") for i in g)
     return f"""
 <section class="section" id="photos">
   <div class="wrap">
@@ -427,6 +433,14 @@ def gallery_section():
     <div class="gallery">{imgs}</div>
   </div>
 </section>"""
+
+
+def page_photo(path):
+    """The job photo that shows this page's service, or nothing."""
+    return "".join(
+        f'<figure class="job-photo">{job_photo(i, "(min-width: 900px) 700px, 92vw")}<figcaption>{e(i["alt"])}</figcaption></figure>'
+        for i in S.get("gallery", []) if path in i.get("pages", [])
+    )
 
 
 def posts_section():
@@ -922,6 +936,7 @@ miss_body = page_hero(
       <p>Comparing affordable towing in Mississauga? Ask for the total for the same pickup, vehicle and destination. Check what mileage, equipment and any applicable tax are included. If a battery boost, lockout service or spare tire change can solve the problem, ask about roadside help at the pickup.</p>
       {f'<p>For a regulated tow, see our <a href="{towing_rates.PATH}">Ontario maximum-rate disclosure and consent information</a>.</p>' if RATES_RELEASED or RATES_PREVIEW else ""}
       <div class="btn-row">{call_btn(label="Call for a quote")}{text_btn("btn btn-outline", "Text your pickup details")}</div>
+      {page_photo("/towing-mississauga.html")}
 
       <h2>What to send for a Mississauga pickup</h2>
       <p>Start with a map pin and the vehicle’s location within the property. A parking-lot entrance on a different street can matter more than the building’s mailing address.</p>
@@ -1133,7 +1148,7 @@ def add_service(path, name, bullets, sp, *, guide=False):
 <section class="section">
   <div class="wrap split">
     <div class="prose">
-      {sp["body"]}{quote}
+      {sp["body"]}{quote}{page_photo(path)}
       <h2>Frequently asked questions</h2>
       {faq_block(sp["faq"])}
     </div>
@@ -1687,6 +1702,9 @@ PAGE_UPDATED.update(dict.fromkeys((
     "/services/roadside-assistance.html", "/services/vehicle-transport.html",
     "/services/emergency-towing.html", "/reviews.html",
 ), "2026-12-23"))
+# Job photos: set this to the day they go live.
+if S.get("gallery"):
+    PAGE_UPDATED.update(dict.fromkeys(["/", "/about.html", *(p for i in S["gallery"] for p in i.get("pages", []))], "2026-12-23"))
 # City answers: set this to the day they go live.
 PAGE_UPDATED.update(dict.fromkeys(
     (*(city_page_path(city) for city in GTA_CITY_PAGES), "/towing-mississauga.html", "/services/accident-recovery.html"),

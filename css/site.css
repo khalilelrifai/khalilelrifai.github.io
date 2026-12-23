@@ -226,7 +226,9 @@ a.card:hover { transform: translateY(-3px); border-color: var(--yellow); }
 /* ---------- Gallery & posts ---------- */
 .gallery { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 800px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); }
+.gallery img, .job-photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); display: block; }
+.job-photo { margin: 1.75rem 0; }
+.job-photo figcaption { color: var(--muted); font-size: .92rem; margin-top: .5rem; }
 .post img { border-radius: var(--radius-s); aspect-ratio: 16 / 10; object-fit: cover; width: 100%; margin-bottom: 1rem; }
 .post time { font-size: .88rem; color: var(--muted); font-weight: 600; }
 
