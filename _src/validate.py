@@ -99,7 +99,7 @@ for f in [*pages, *(ROOT/n for n in ("css/site.css","sitemap.xml","robots.txt","
 assert (ROOT/"img/abr-pro-logo.webp").read_bytes()[:4]==b"RIFF"
 for n in ("roadside-assistance","battery-boost","car-lockout","flat-tire-change","fuel-delivery"):
     assert "Need help right now?" in (ROOT/f"services/{n}.html").read_text(encoding="utf-8"),f"{n}: the closing headline must not ask for a tow"
-assert (ROOT/"img/og-image.jpg").read_bytes()[:3]==b"\xff\xd8\xff" and (ROOT/"img/og-image.jpg").stat().st_size<300_000,"sharing picture"
+assert (ROOT/"img/share-cover.jpg").read_bytes()[:3]==b"\xff\xd8\xff" and (ROOT/"img/share-cover.jpg").stat().st_size<300_000,"sharing picture"
 def webp_size(path):
     data=path.read_bytes()
     assert data[:4]==b"RIFF" and data[8:12]==b"WEBP",f"{path.name} is not a WebP file"

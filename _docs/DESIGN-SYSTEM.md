@@ -47,7 +47,7 @@ The site is static HTML. `_src/build.py` writes the pages, `_src/design.py` hold
 - **Add or change a service:** `SERVICES` and `SUMMARIES` in `build.py`; its name, icon, group and neighbours in `design.py`.
 - **Add a city:** `service_areas` in `site.json`, its texts in `_src/areas.py`, its region in `REGIONS`. Only with facts that are true for that city.
 - **Add a photo:** two files in `img/photos` (full and `-640`, both WebP, no location data, plates covered), one line in `gallery` with alternative text and the pages where it is the header photo. `crop` (`high`, `upper`, `middle`) keeps the vehicle in view on phones. `"page_only": true` keeps a photo off the homepage gallery, which is for trucks and tows.
-- **Change the cover:** `hero_photo()` and `COVER_ALT` in `build.py`, three files in `img/hero` (desktop 1120 x 810, phones 800 x 429 and 480 x 258) and `img/og-image.jpg` (1200 x 630) for shared links. Give new files new names. The door logo and the certificate number must stay in view at 320, 390, 900 and 1920 px.
+- **Change the cover:** `hero_photo()` and `COVER_ALT` in `build.py`, three files in `img/hero` (desktop 1120 x 810, phones 800 x 429 and 480 x 258) and `img/share-cover.jpg` (1200 x 630) for shared links. Give new files new names. The door logo and the certificate number must stay in view at 320, 390, 900 and 1920 px.
 - **Change css or js:** raise `ASSET_VERSION` in `build.py`, or returning visitors keep the old file.
 - **Before every commit:** `python3 _src/build.py`, then the checks below.
 
