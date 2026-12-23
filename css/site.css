@@ -201,6 +201,8 @@ summary { cursor: pointer; }
 .facts a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; text-decoration: none; }
 .facts a b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (min-width: 600px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The headline names two cities. This size keeps it on three lines, so four problems still fit on the first phone screen. */
+@media (max-width: 479px) { .start h1 { font-size: clamp(1.375rem, 7.2vw, 1.85rem); } }
 /* Phones: photo, headline, rating, buttons, then the problem list. The message and the certificate number follow it. */
 @media (max-width: 899px) {
   .start { display: flex; flex-direction: column; }
@@ -217,7 +219,7 @@ summary { cursor: pointer; }
 @media (min-width: 900px) {
   .start .hero { display: grid; grid-template-columns: minmax(var(--side), 1fr) minmax(0, calc(var(--wrap) / 2)) minmax(0, calc(var(--wrap) / 2)) minmax(var(--side), 1fr); padding-bottom: 1.5rem; }
   .hero-copy { grid-column: 2; align-self: center; padding: 2.5rem 3rem 2.5rem 0; }
-  .start h1 { font-size: clamp(1.9rem, .6rem + 2.6vw, 3.0625rem); }
+  .start h1 { font-size: clamp(1.9rem, .6rem + 2.3vw, 2.75rem); }
   .start .lead { margin: 1rem 0 0; font-size: 1.1875rem; }
   .start .actions { margin-top: 1.5rem; }
   .hero-photo { grid-column: 3 / -1; }
@@ -581,6 +583,6 @@ textarea { min-height: 7.5rem; resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 /* Very small phones, and any phone zoomed to 400%: words come before icons. */
-@media (max-width: 345px) { .actions .icon, .problems .icon { display: none; } .brand span { font-size: 1.0313rem; } .brand-logo { width: 40px; height: 40px; } .nav-toggle { padding-inline: .25rem; } .tiles a { padding-inline: .6rem; } }
+@media (max-width: 345px) { .actions .icon, .problems .icon, .hero-rating .stars { display: none; } .brand span { font-size: 1.0313rem; } .brand-logo { width: 40px; height: 40px; } .nav-toggle { padding-inline: .25rem; } .tiles a { padding-inline: .6rem; } }
 
 @media print { .callbar, .site-header, .closing, .actions { display: none !important; } }

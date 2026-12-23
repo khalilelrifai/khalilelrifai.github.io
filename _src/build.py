@@ -32,7 +32,7 @@ from design import (
 )
 
 TODAY = S.get("content_updated", "2026-11-26")
-ASSET_VERSION = "20261223f"
+ASSET_VERSION = "20261223g"
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(ROOT)
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -273,7 +273,7 @@ home_body = f"""
 <div class="start">
 <section class="hero">
   <div class="hero-copy">
-    <div class="hero-title"><h1>24/7 Towing &amp; Roadside Assistance in Mississauga &amp; the GTA</h1>
+    <div class="hero-title"><h1>24/7 Towing &amp; Roadside Assistance in Mississauga, Oakville &amp; the GTA</h1>
     {hero_rating()}</div>
     <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
     {actions(first=True)}
@@ -511,7 +511,7 @@ SERVICE_PAGES = {
     "roadside-assistance": {
         "title": f"Roadside Assistance Mississauga & GTA | {NAME}",
         "desc": f"Roadside assistance in Mississauga and the GTA. Call or text {PHONE} any time to check availability for battery boosts, lockouts or tire changes.",
-        "h1": "Roadside Assistance in Mississauga and the GTA",
+        "h1": "Roadside Assistance in Mississauga, Oakville and the GTA",
         "lead": "Dead battery, flat tire or keys locked in the car? We'll come to you and, in many cases, get you back on the road without a tow.",
         "body": f"""
 <h2>Choose the roadside help you need</h2>
@@ -610,7 +610,7 @@ def add_service(path, sp, *, parent=None):
     slug = path.rsplit("/", 1)[-1].removesuffix(".html")
     name = SERVICE_NAMES[slug]
     guide = "name" in sp  # Pages about one situation ask for details; the four main ones list what we do.
-    label = e(name) if guide else sp["h1"].replace(" in Mississauga and the GTA", "")
+    label = e(name) if guide else sp["h1"].split(" in Mississauga")[0]
     trail = [("Home", "/"), ("Services", "/services/"), *([parent] if parent else []), (label, path)]
     schema = {
         "@type": "Service",
