@@ -97,6 +97,9 @@ assert not PROHIBITED.search((ROOT/"llms.txt").read_text())
 for f in [*pages, *(ROOT/n for n in ("css/site.css","sitemap.xml","robots.txt","llms.txt","_src/build.py","_src/site.json"))]:
     assert not re.search(r"^(?:<{7}|>{7}) ", f.read_text(encoding="utf-8"), re.M), f"{f.name}: unresolved merge conflict"
 assert (ROOT/"img/abr-pro-logo.webp").read_bytes()[:4]==b"RIFF"
+for n in ("roadside-assistance","battery-boost","car-lockout","flat-tire-change","fuel-delivery"):
+    assert "Need help right now?" in (ROOT/f"services/{n}.html").read_text(encoding="utf-8"),f"{n}: the closing headline must not ask for a tow"
+assert (ROOT/"img/og-image.jpg").read_bytes()[:3]==b"\xff\xd8\xff" and (ROOT/"img/og-image.jpg").stat().st_size<300_000,"sharing picture"
 def webp_size(path):
     data=path.read_bytes()
     assert data[:4]==b"RIFF" and data[8:12]==b"WEBP",f"{path.name} is not a WebP file"

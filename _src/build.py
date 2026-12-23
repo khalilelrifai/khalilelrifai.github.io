@@ -32,7 +32,7 @@ from design import (
 )
 
 TODAY = S.get("content_updated", "2026-11-26")
-ASSET_VERSION = "20261223g"
+ASSET_VERSION = "20261223h"
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(ROOT)
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -44,6 +44,8 @@ CATALOGUE_RELEASE = commercial_offers.catalogue_release(ROOT, COMMERCIAL_PREVIEW
 HAS_RATES = RATES_RELEASED or RATES_PREVIEW
 HAS_QUOTES = bool(CATALOGUE_RELEASE or COMMERCIAL_OFFERS)
 LOGO_URL = DOMAIN + "/img/abr-pro-logo.webp"
+SHARE_URL = DOMAIN + "/img/og-image.jpg"  # The cover, for links shared in chats and on social media.
+COVER_ALT = "White ABR PRO TOWING truck with a blue sedan behind it on tow dollies"
 H1_NAME = "&nbsp;".join(NAME.split(" ", 3)[:3]) + "&nbsp;" + NAME.split(" ", 3)[3]  # Keeps the name and its dash on one line.
 
 
@@ -172,8 +174,11 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{LOGO_URL}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SHARE_URL}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{COVER_ALT}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/abr-pro-logo.webp" type="image/webp">
 <link rel="preload" href="/fonts/overpass-abr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css?v={ASSET_VERSION}">
@@ -227,11 +232,11 @@ HOME_FAQ = [
 
 
 def hero_photo():
-    """ABR's own truck, cropped so the door logo and the certificate number stay readable on every screen."""
+    """ABR's own truck, cropped so the door logo and the certificate number stay in view on every screen."""
     return f"""<figure class="hero-photo">
     <picture>
-      <source media="(max-width: 899px)" srcset="/img/hero/abr-tow-truck-480.webp 480w, /img/hero/abr-tow-truck-800.webp 800w" sizes="100vw" width="800" height="429">
-      <img src="/img/hero/abr-tow-truck-914.webp" width="914" height="620" alt="{e(PHOTOS['tow-truck-cargo-van-dollies']['alt'])}" fetchpriority="high">
+      <source media="(max-width: 899px)" srcset="/img/hero/abr-white-tow-truck-480.webp 480w, /img/hero/abr-white-tow-truck-800.webp 800w" sizes="100vw" width="800" height="429">
+      <img src="/img/hero/abr-white-tow-truck-1120.webp" width="1120" height="810" alt="{COVER_ALT}" fetchpriority="high">
     </picture>
     <figcaption>{plate()} <span>Our Ontario certificate number, also on this truck.</span></figcaption>
   </figure>"""
@@ -605,6 +610,9 @@ SERVICE_PAGES = {
 }
 
 
+ROADSIDE = next(slugs for key, _, slugs in SERVICE_GROUPS if key == "roadside")  # Often fixed on the spot, so no tow in the last headline.
+
+
 def add_service(path, sp, *, parent=None):
     """A service page. `parent` adds a level to the path: (label, address)."""
     slug = path.rsplit("/", 1)[-1].removesuffix(".html")
@@ -646,7 +654,7 @@ def add_service(path, sp, *, parent=None):
     </aside>
   </div>
 </section>
-{end() if photo else end("Need help right now?")}
+{end("Need help right now?") if slug in ROADSIDE else end()}
 """
     add(path, layout(
         path, f'{sp["title"]} | {NAME}' if path in specialty.GUIDES else sp["title"], sp["desc"], body,
