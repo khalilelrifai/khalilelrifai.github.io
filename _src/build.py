@@ -32,7 +32,7 @@ from design import (
 )
 
 TODAY = S.get("content_updated", "2026-11-26")
-ASSET_VERSION = "20261223h"
+ASSET_VERSION = "20261223i"
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(ROOT)
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -44,7 +44,7 @@ CATALOGUE_RELEASE = commercial_offers.catalogue_release(ROOT, COMMERCIAL_PREVIEW
 HAS_RATES = RATES_RELEASED or RATES_PREVIEW
 HAS_QUOTES = bool(CATALOGUE_RELEASE or COMMERCIAL_OFFERS)
 LOGO_URL = DOMAIN + "/img/abr-pro-logo.webp"
-SHARE_URL = DOMAIN + "/img/og-image.jpg"  # The cover, for links shared in chats and on social media.
+SHARE_URL = DOMAIN + "/img/share-cover.jpg"  # The cover, for links shared in chats and on social media.
 COVER_ALT = "White ABR PRO TOWING truck with a blue sedan behind it on tow dollies"
 H1_NAME = "&nbsp;".join(NAME.split(" ", 3)[:3]) + "&nbsp;" + NAME.split(" ", 3)[3]  # Keeps the name and its dash on one line.
 
@@ -235,8 +235,8 @@ def hero_photo():
     """ABR's own truck, cropped so the door logo and the certificate number stay in view on every screen."""
     return f"""<figure class="hero-photo">
     <picture>
-      <source media="(max-width: 899px)" srcset="/img/hero/abr-white-tow-truck-480.webp 480w, /img/hero/abr-white-tow-truck-800.webp 800w" sizes="100vw" width="800" height="429">
-      <img src="/img/hero/abr-white-tow-truck-1120.webp" width="1120" height="810" alt="{COVER_ALT}" fetchpriority="high">
+      <source media="(max-width: 899px)" srcset="/img/hero/abr-white-truck-480.webp 480w, /img/hero/abr-white-truck-800.webp 800w" sizes="100vw" width="800" height="429">
+      <img src="/img/hero/abr-white-truck-1120.webp" width="1120" height="810" alt="{COVER_ALT}" fetchpriority="high">
     </picture>
     <figcaption>{plate()} <span>Our Ontario certificate number, also on this truck.</span></figcaption>
   </figure>"""
