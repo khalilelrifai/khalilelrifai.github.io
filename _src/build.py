@@ -32,7 +32,7 @@ from design import (
 )
 
 TODAY = S.get("content_updated", "2026-11-26")
-CSS_VERSION = "20261223e"
+ASSET_VERSION = "20261223f"
 RATES_CONFIG, RATE_GROUPS = towing_rates.load(ROOT)
 RATES_PREVIEW = towing_rates.preview_requested("--rates-preview" in sys.argv)
 RATES_RELEASED = not RATES_PREVIEW and RATES_CONFIG["publication"] is not None
@@ -158,7 +158,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.className="js"</script>
+<script>document.documentElement.className="js";setTimeout(function(){{if(!window.abrReady)document.documentElement.className=""}},3000)</script>
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
@@ -176,7 +176,7 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/img/abr-pro-logo.webp" type="image/webp">
 <link rel="preload" href="/fonts/overpass-abr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v={CSS_VERSION}">
+<link rel="stylesheet" href="/css/site.css?v={ASSET_VERSION}">
 {styles}<script type="application/ld+json">
 {ld}
 </script>
@@ -189,8 +189,8 @@ def layout(path, title, desc, body, schema=None, noindex=False, active=None):
 </main>
 {footer(HAS_RATES, HAS_QUOTES, int(TODAY[:4]))}
 {callbar(waits="data-first-contact" in body)}
-<script src="/js/site.js" defer onerror="document.documentElement.className=''"></script>
-<script src="/js/google-reviews.js" defer></script>
+<script src="/js/site.js?v={ASSET_VERSION}" defer onerror="document.documentElement.className=''"></script>
+<script src="/js/google-reviews.js?v={ASSET_VERSION}" defer></script>
 </body>
 </html>
 """
@@ -270,27 +270,31 @@ def posts_section():
 
 
 home_body = f"""
+<div class="start">
 <section class="hero">
   <div class="hero-copy">
-    <h1>24/7 Towing &amp; Roadside Assistance in Mississauga &amp; the GTA</h1>
-    {hero_rating()}
+    <div class="hero-title"><h1>24/7 Towing &amp; Roadside Assistance in Mississauga &amp; the GTA</h1>
+    {hero_rating()}</div>
     <p class="lead">Need a tow or roadside help in Mississauga or the Greater Toronto Area? Call or text with your pickup and vehicle details for an upfront quote and to check availability.</p>
     {actions(first=True)}
-    <p class="hero-more">Not urgent? <a href="/contact.html#request">Request a quote online</a></p>
   </div>
   {hero_photo()}
-  <div class="wrap">{facts()}</div>
 </section>
 
 <section class="help" id="services" aria-labelledby="help-title">
   <div class="wrap">
     <h2 id="help-title">What do you need help with?</h2>
     {problem_tiles()}
-    <p class="help-note">{icon("alert")}<span>Had a collision? If anyone is hurt, call 911 first. Then see <a href="/services/accident-recovery.html">what to do and where to report it</a>.</span></p>
+    <div class="help-notes">
+      <p class="help-note">{icon("alert")}<span>Had a collision? If anyone is hurt, call 911 first. Then see <a href="/services/accident-recovery.html">what to do</a> and <a href="{REPORT_ANCHOR}">where to report it</a>.</span></p>
+      <p class="help-note">{icon("receipt")}<span>Not urgent? <a href="/contact.html#request">Request a quote online</a>.</span></p>
+    </div>
     {service_groups()}
     <p class="section-more"><a href="/services/">View all services</a></p>
   </div>
 </section>
+<div class="wrap start-facts">{facts()}</div>
+</div>
 
 <section class="section" aria-labelledby="steps-title">
   <div class="wrap split">
@@ -412,7 +416,7 @@ miss_body = page_hero(
     photo=page_photo("/towing-mississauga.html"),
 ) + f"""
 <section class="section">
-  <div class="wrap split city">
+  <div class="wrap split side-first">
     {help_panel()}
     <div class="prose">
       {at_a_glance(CITY, "Streets, driveways, plazas and parking garages, including City Centre and Square One, Port Credit, Streetsville, Erin Mills, Meadowvale and Malton")}
@@ -623,7 +627,11 @@ def add_service(path, sp, *, parent=None):
         quote_link = f' <a href="{commercial_offers.PATH}">See how quotes work</a>.' if CATALOGUE_RELEASE else ""
         quote = f'<p>Call or text dispatch 24/7 for authorized pickups in Mississauga and the GTA. We confirm availability and the total for the agreed work before dispatch.{quote_link}</p>'
     checks = "".join(f"<li>{icon('check')}<span>{b}</span></li>" for b in sp["bullets"])
-    body = page_hero(trail, sp["h1"] if "&amp;" in sp["h1"] else e(sp["h1"]), sp["lead"], photo=page_photo(path)) + f"""
+    checklist = f'<div class="panel first"><h2>{"Have this ready" if guide else "What we do"}</h2><ul class="checks">{checks}</ul></div>'
+    photo = page_photo(path)
+    # After a collision the steps come first, so that page keeps its list below them on phones.
+    first = checklist if slug != "accident-recovery" else checklist.replace("panel first", "panel")
+    body = page_hero(trail, sp["h1"] if "&amp;" in sp["h1"] else e(sp["h1"]), sp["lead"], photo=photo, panel="" if photo else checklist) + f"""
 <section class="section">
   <div class="wrap split">
     <div class="prose">
@@ -632,13 +640,13 @@ def add_service(path, sp, *, parent=None):
       {faq_block(sp["faq"])}
     </div>
     <aside class="aside">
-      <div class="panel first"><h2>{"Have this ready" if guide else "What we do"}</h2><ul class="checks">{checks}</ul></div>
+      {first if photo else ""}
       {related_panel(slug, SUMMARIES)}
       <div class="panel"><h2>Where we go</h2><p>We serve {city_links(AREAS)}, when a truck can reach you.</p></div>
     </aside>
   </div>
 </section>
-{end()}
+{end() if photo else end("Need help right now?")}
 """
     add(path, layout(
         path, f'{sp["title"]} | {NAME}' if path in specialty.GUIDES else sp["title"], sp["desc"], body,
@@ -680,9 +688,9 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
     guidance = "".join(f"<h2>{e(heading)}</h2><p>{e(copy)}</p>" for heading, copy in sections)
     name, shows = CITY_PHOTO[city]
     body = page_hero(trail, f"Towing and Roadside Assistance in {city}", lead, photo=PHOTOS.get(name),
-                     caption=f"ABR photo of {shows}. It shows the method, not the place.") + f"""
+                     caption=f"{shows[0].upper()}{shows[1:]}, from another job.") + f"""
 <section class="section">
-  <div class="wrap split city">
+  <div class="wrap split side-first">
     {help_panel()}
     <div class="prose">
       {at_a_glance(city, CITY_COVERS[city])}
@@ -740,7 +748,7 @@ areas_body = page_hero(trail, "Service Areas: Mississauga &amp; Greater Toronto 
       <p><strong>Neighbourhoods</strong> {", ".join(MISSISSAUGA_HOODS)}.</p>
     </div>
     <div class="regions">{region_blocks}</div>
-    <p class="note">For York Region, Durham Region and other GTA communities, call to confirm availability for your specific pickup location. Not sure if we cover your location? Call or text <a href="{TEL}">{PHONE}</a> — if we can get to you, we will.</p>
+    <p class="note">For York Region, Durham Region and other GTA communities, call to confirm availability for your specific pickup location. Had a collision? See <a href="{REPORT_ANCHOR}">where to report it, by city</a>. Not sure if we cover your location? Call or text <a href="{TEL}">{PHONE}</a> — if we can get to you, we will.</p>
   </div>
 </section>
 {end()}
@@ -780,7 +788,8 @@ about_body = page_hero(trail, f"About {H1_NAME}",
                        f"A towing and roadside assistance company serving Mississauga and the GTA{since}, built on answering the phone and treating every car like our own.",
                        photo=page_photo("/about.html")) + f"""
 <section class="section">
-  <div class="wrap split">
+  <div class="wrap split side-first">
+    <aside class="aside"><div class="panel"><h2>Check our certificate</h2>{plate()}<p>This is our Ontario tow operator certificate number. You can look it up on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> before you agree to a tow.</p>{operator}</div></aside>
     <div class="prose">
       <h2>Who we are</h2>
       <p>{NAME} provides towing and roadside assistance in Mississauga and across the Greater Toronto Area (GTA), Ontario. We help drivers who are stuck — broken down on a local street, locked out at the mall, dealing with a dead battery on a cold morning, or shaken up after a collision — and we move vehicles for people and businesses across the GTA.</p>
@@ -800,7 +809,6 @@ about_body = page_hero(trail, f"About {H1_NAME}",
       {service_rows([s["slug"] for s in SERVICES], SUMMARIES)}
     </div>
     <aside class="aside">
-      <div class="panel"><h2>Check our certificate</h2>{plate()}<p>This is our Ontario tow operator certificate number. You can look it up on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> before you agree to a tow.</p>{operator}</div>
       <div class="panel"><h2>Contact</h2>
         <p>Call or text <a href="{TEL}">{PHONE}</a><br>Email <a href="mailto:{EMAIL}">{EMAIL}</a></p>
         <p>Dispatch 24/7, including holidays. Mobile service across Mississauga and the GTA.</p></div>
@@ -849,7 +857,8 @@ add("/contact.html", layout(
 
 
 # ---------- Thank you, privacy, page not found
-def notice(title, text, link):
+def notice(title, text, link, tiles=True):
+    help_list = f'<section class="help"><div class="wrap"><h2>What do you need help with?</h2>{problem_tiles()}</div></section>' if tiles else ""
     return f"""
 <section class="page-hero notice"><div class="wrap"><div class="page-hero-copy">
   <h1>{title}</h1>
@@ -857,13 +866,13 @@ def notice(title, text, link):
   {actions(first=True)}
   <p class="hero-more"><a href="/">{link}</a></p>
 </div></div></section>
-<section class="help"><div class="wrap"><h2>What do you need help with?</h2>{problem_tiles()}</div></section>
+{help_list}
 """
 
 
 add("/thank-you.html", layout(
     "/thank-you.html", f"Request received | {NAME}", "Thanks for contacting ABR PRO Towing - Roadside Assistance.",
-    notice("Thanks — we got your request", "We'll call or text you back shortly. If you're stranded or it's urgent, please call us now.", "Back to home"),
+    notice("Thanks — we got your request", "We'll call or text you back shortly. If you're stranded or it's urgent, please call us now.", "Back to home", tiles=False),
     noindex=True), sitemap=False)
 
 trail = [("Home", "/"), ("Privacy", "/privacy.html")]
@@ -909,7 +918,7 @@ if HAS_QUOTES:
     pricing_body = commercial_offers.content(
         COMMERCIAL_OFFERS, call_btn(label="Call for an upfront quote"),
         text_btn(label="Text pickup details"), towing_rates.PATH, path=crumbs(trail),
-    ) + end()
+    ) + closing(quotes=False)
     add(commercial_offers.PATH, layout(
         commercial_offers.PATH, commercial_offers.TITLE, commercial_offers.DESCRIPTION, pricing_body,
         schema=[commercial_offers.catalogue_schema(DOMAIN, COMMERCIAL_OFFERS)], active="/about.html",

@@ -16,7 +16,7 @@ GUIDES = {
         "title": "Underground Towing in Mississauga & the GTA",
         "desc": "Need a tow from a condo or parking garage in Mississauga or the GTA? Call or text the entrance, parking level and posted clearance for an access check and quote.",
         "h1": "Underground parking garage towing in Mississauga and the GTA",
-        "lead": "A street address can take a driver to the lobby instead of your car. Call or text the vehicle entrance, parking level and lowest posted clearance you know. Dispatch checks access and equipment before confirming a pickup.",
+        "lead": "Car stuck in a condo, plaza or office garage? Call or text the vehicle entrance, parking level and lowest posted clearance, because a street address can take the driver to the lobby. Dispatch checks access and equipment before confirming a pickup.",
         "bullets": ["Entrance street, ramp or gate", "Level, zone and stall or pillar", "Clearance, vehicle and key access"],
         "body": """<h2>Is the car stuck, or will it just not start?</h2>
 <p>If the dash lights dim or you hear clicking, ask whether a <a href="/services/battery-boost.html">battery boost</a> at your stall could avoid a tow. For a flat tire, tell us if you have a usable spare. If the car needs to leave the garage, tell us which wheels can move and where it needs to go.</p>

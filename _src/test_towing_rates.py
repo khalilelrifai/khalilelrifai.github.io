@@ -183,7 +183,8 @@ class RatesReleaseTests(unittest.TestCase):
                 active = commercial.load(root, preview=False)
                 body = commercial.content(active, "", "", rates.PATH)
                 self.assertEqual(body.count('class="commercial-amount">Starting from <strong>$'), len(batch))
-                self.assertEqual(body.count("<strong>By quote</strong>"), 17 - len(batch))
+                self.assertEqual(body.split('<ul class="quotes">', 1)[1].split("</ul>", 1)[0].count("<li id="), 17 - len(batch))
+                self.assertEqual(body.count("Every job is priced by quote."), 1)
                 self.assertEqual(body.count("Prices exclude 13% HST."), 1)
                 for key, offer in active.items():
                     for catalogue in (True, False):

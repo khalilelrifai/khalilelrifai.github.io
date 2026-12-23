@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.className="js"</script>
+<script>document.documentElement.className="js";setTimeout(function(){if(!window.abrReady)document.documentElement.className=""},3000)</script>
 <title>Contact | 24/7 Tow Truck Mississauga &amp; GTA | ABR PRO Towing - Roadside Assistance</title>
 <meta name="description" content="Call or text (647) 892-5167 for 24/7 towing in Mississauga and the GTA, or email Abrprotowing@gmail.com. Request a tow or a vehicle transport quote online.">
 <link rel="canonical" href="https://abrprotowing.com/contact.html">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/img/abr-pro-logo.webp" type="image/webp">
 <link rel="preload" href="/fonts/overpass-abr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=20261223e">
+<link rel="stylesheet" href="/css/site.css?v=20261223f">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -278,7 +278,7 @@
       <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol></nav>
       <h1>Contact ABR&nbsp;PRO&nbsp;Towing&nbsp;- Roadside Assistance</h1>
       <p class="lead">Need a tow in Mississauga or the GTA? Call — we answer 24/7. For quotes and planned transports, use the form.</p>
-      <div class="btn-row actions" data-first-contact><a class="btn btn-call btn-two" href="tel:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Call now</b> <small>(647) 892-5167</small></span></a><a class="btn btn-line btn-two" href="sms:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span><b>Text us</b> <small>your location</small></span></a></div>
+      <div class="btn-row actions" data-first-contact><a class="btn btn-call btn-two" href="tel:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span><b>Call now</b> <small>(647) 892-5167</small></span></a><a class="btn btn-line btn-two" href="sms:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span><b>Text us</b> <small>your location</small></span></a></div><p class="hero-line"><b>24/7 dispatch</b> <a href="/reviews.html"><span class="stars" aria-hidden="true">★</span> 5.0 from 164 Google reviews</a></p>
     </div>
     
   </div>
@@ -296,12 +296,12 @@
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="form-grid">
       <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-      <div><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      <div><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="([^0-9]*[0-9]){10,}[^0-9]*" title="A phone number with area code, so we can call you back" required></div>
       <div><label for="f-service">Service</label><select id="f-service" name="service"><option>Other / not sure</option><optgroup label="Towing services"><option>Emergency Towing</option><option>Flatbed Towing</option></optgroup><optgroup label="Roadside assistance"><option>Roadside Assistance</option><option>Battery Boost &amp; Jump Start</option><option>Car Lockout Service</option><option>Flat Tire Change</option><option>Emergency Fuel Delivery</option></optgroup><optgroup label="Specialized towing"><option>Underground Garage Towing</option><option>Motorcycle Towing</option></optgroup><optgroup label="Recovery and transport"><option>Accident Recovery</option><option>Winch-Out and Vehicle Recovery</option><option>Vehicle Transport &amp; Long-Distance Towing</option></optgroup></select></div>
       <div><label for="f-where">Pickup location</label><input id="f-where" name="pickup_location" placeholder="Local street address or intersection"></div>
       <div><label for="f-to">Drop-off (if towing)</label><input id="f-to" name="dropoff_location" placeholder="Home, mechanic, dealer, body shop…"></div>
       <div><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
-      <div class="full"><label for="f-msg">Vehicle and details</label><textarea id="f-msg" name="message" placeholder="Year, make, model, and what happened"></textarea></div>
+      <div class="full"><label for="f-msg">Vehicle and details</label><textarea id="f-msg" name="message" placeholder="Year, make, model, whether it rolls, and the date you need"></textarea></div>
       <div class="full"><button class="btn btn-call btn-block" type="submit">Send request</button>
       <p class="form-note">We reply by phone or text. See our <a href="/privacy.html">privacy note</a>.</p></div>
     </div>
@@ -353,7 +353,7 @@
   <a class="btn btn-call" href="tel:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Call now</span></a>
   <a class="btn btn-light" href="sms:+16478925167"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg><span>Text us</span></a>
 </nav>
-<script src="/js/site.js" defer onerror="document.documentElement.className=''"></script>
-<script src="/js/google-reviews.js" defer></script>
+<script src="/js/site.js?v=20261223f" defer onerror="document.documentElement.className=''"></script>
+<script src="/js/google-reviews.js?v=20261223f" defer></script>
 </body>
 </html>

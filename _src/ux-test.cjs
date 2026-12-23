@@ -47,6 +47,20 @@ module.exports = async function (browser, base, paths, reviews) {
     await page.context().close();
   }
 
+  // 1b. The first phone screen, at the height that is left when the browser's own bars show.
+  for (const [width, height] of [[360, 640], [390, 664]]) {
+    const page = await open(width, height);
+    const seen = selector => page.evaluate(selector => [...document.querySelectorAll(selector)].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; }).length, selector);
+    await page.goto(base + "/", { waitUntil: "load" });
+    assert.equal(await seen("h1"), 1); assert.equal(await seen(".hero-rating a"), 1); assert.equal(await seen("#help-title"), 1);
+    assert.ok(await seen(".problems a") >= 4, `homepage at ${width}px: four problems on the first screen`);
+    for (const path of [...services, ...cities]) {
+      await page.goto(base + path, { waitUntil: "load" });
+      assert.equal(await seen(".page-hero h1"), 1, path); assert.equal(await seen(".hero-line"), 1, `${path} at ${width}px: 24/7 and the rating on the first screen`);
+    }
+    await page.context().close();
+  }
+
   // 2. Every control on a phone is big enough. Links inside sentences are exempt.
   {
     const page = await open(390, 844);
@@ -65,7 +79,7 @@ module.exports = async function (browser, base, paths, reviews) {
   }
 
   // 2b. No word sticks out of its button, tile, heading or table cell at the widths where space is tight.
-  for (const width of [320, 360, 700, 900, 1100]) {
+  for (const width of [320, 360, 700, 900, 1180]) {
     const page = await open(width, 900);
     for (const path of paths) {
       await page.goto(base + path, { waitUntil: "load" });
@@ -131,6 +145,9 @@ module.exports = async function (browser, base, paths, reviews) {
     assert.ok(await expanded("services"), "resting the mouse opens the menu");
     await button("services").click(); assert.ok(await expanded("services"), "a click right after that must not close it");
     await page.mouse.move(700, 800); await page.waitForTimeout(400); assert.equal(await expanded("services"), false);
+    // Using a link in the menu closes it, also when it leads to a place on the same page.
+    await page.goto(base + "/about.html"); await button("about").focus(); await page.keyboard.press("Enter");
+    await menu("about").locator('a[href="/about.html#photos"]').click(); assert.equal(await expanded("about"), false);
     // Leaving the menu with the keyboard closes it.
     await button("about").focus(); await page.keyboard.press("Enter");
     for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
@@ -151,7 +168,7 @@ module.exports = async function (browser, base, paths, reviews) {
     // The Ontario disclosure is never folded away.
     assert.ok(await page.locator('.site-footer .operator a[href="/towing-rates.html"]').isVisible());
     await page.setViewportSize({ width: 1280, height: 900 });
-    assert.equal(await page.locator(".fold button").count(), 0);
+    await page.waitForFunction(() => !document.querySelector(".fold button"));
     assert.ok(await fold.locator("a").first().isVisible());
     await page.context().close();
   }
@@ -186,18 +203,23 @@ module.exports = async function (browser, base, paths, reviews) {
     await page.context().close();
   }
 
-  // 7. Typing in the form: the contact bar moves away and the send button is never covered.
+  // 7. The form: call and text stay on screen, the send button is never covered, a useless phone number is refused.
   {
     const page = await open(390, 700);
     await page.goto(base + "/contact.html#request");
     await page.locator("#f-where").tap();
-    assert.equal(await page.locator(".callbar").isVisible(), false);
+    await page.waitForTimeout(400);
+    assert.ok(await reachable(page, TEL), "call stays within reach while someone fills in the form");
     const names = await page.locator(".tow-form [name]").evaluateAll(els => els.map(e => e.name));
     assert.deepEqual(names.sort(), ["_honey", "_next", "_subject", "_template", "dropoff_location", "email", "message", "name", "phone", "pickup_location", "service"]);
     assert.equal(await page.locator("#f-service option").count(), services.length + 1);
     assert.equal(await page.locator(".tow-form").getAttribute("action"), "https://formsubmit.co/" + site.email);
     await page.locator('.tow-form button[type="submit"]').tap();
     assert.equal(await page.locator("#f-name").evaluate(i => i.matches(":invalid")), true, "a name is required");
+    for (const [number, good] of [["647", false], ["abc", false], ["(647) 555-0100", true], ["+1 647 555 0100", true], ["6475550100", true]]) {
+      await page.locator("#f-phone").fill(number);
+      assert.equal(await page.locator("#f-phone").evaluate(i => i.checkValidity()), good, number);
+    }
     await page.context().close();
   }
 
@@ -211,6 +233,46 @@ module.exports = async function (browser, base, paths, reviews) {
     }
     await page.goto(base + "/reviews.html");
     assert.ok(await page.locator(`.review-snapshot a[href="${site.gbp_owner_share_url}"]`).isVisible());
+    await page.context().close();
+  }
+
+  // 8b. A script that never arrives: after 3 seconds the contact bar and every link are there without it.
+  {
+    const page = await open(390, 664);
+    await page.route("**/js/site.js*", () => {});
+    await page.goto(base + "/", { waitUntil: "commit" });
+    await page.waitForFunction(() => document.querySelector(".site-footer") && !document.documentElement.classList.contains("js"), null, { timeout: 8000 });
+    await jump(page, 2500);
+    for (const link of [TEL, SMS]) assert.ok(await reachable(page, link), "contact bar without the page script");
+    for (const href of [...services, ...cities]) assert.ok(await page.locator(`.site-footer a[href="${href}"]`).isVisible(), href);
+    await page.context().close();
+  }
+
+  // 8c. Files that change with a release carry its version. Phones get the small photo files.
+  {
+    const page = await open(390, 844, { deviceScaleFactor: 3 });
+    for (const path of ["/towing-mississauga.html", "/"]) {
+      await page.goto(base + path, { waitUntil: "load" });
+      const files = await page.evaluate(() => [...document.querySelectorAll('script[src^="/js/"],link[rel=stylesheet][href^="/css/site"]')].map(f => f.getAttribute("src") || f.getAttribute("href")));
+      assert.equal(files.length, 3); for (const file of files) assert.match(file, /\?v=\w+$/);
+    }
+    await page.locator("#photos").scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+    assert.match(await page.evaluate(() => document.querySelector("[data-photo] img").currentSrc), /-640\.webp$/);
+    await page.goto(base + "/towing-mississauga.html", { waitUntil: "load" });
+    assert.match(await page.evaluate(() => document.querySelector(".page-photo img").currentSrc), /-640\.webp$/);
+    await page.context().close();
+  }
+
+  // 8d. Reviews that take 2 seconds must not push the page away under a finger.
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const page = await open(width, height);
+    await page.route("**/api/reviews*", async r => { await new Promise(done => setTimeout(done, 2000)); await r.fulfill({ json: reviews }); });
+    await page.goto(base + "/", { waitUntil: "load" });
+    await page.locator(".live-reviews").scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+    const before = await page.locator("#photos").evaluate(el => el.offsetTop);
+    await page.locator(".gr-card").first().waitFor(); await page.waitForTimeout(300);
+    const moved = Math.abs(await page.locator("#photos").evaluate(el => el.offsetTop) - before);
+    assert.ok(moved <= 90, `${width}px: late reviews moved the page by ${moved}px`);
     await page.context().close();
   }
 
@@ -240,7 +302,7 @@ module.exports = async function (browser, base, paths, reviews) {
     }
     // Open states count too.
     await page.goto(base + "/");
-    await page.locator(width < 1100 ? ".nav-toggle" : 'button[aria-controls="menu-services"]').click();
+    await page.locator(width < 1180 ? ".nav-toggle" : 'button[aria-controls="menu-services"]').click();
     await page.evaluate(axe);
     assert.deepEqual(await page.evaluate(async () => (await axe.run(document)).violations.map(v => v.id + ": " + v.nodes[0].target)), [], "open menu at " + width);
     await page.keyboard.press("Escape");

@@ -237,7 +237,7 @@ def gallery_section():
     if not PHOTOS:
         return ""
     items = "".join(
-        f'<li><a href="{e(i["src"])}" data-photo>{photo_img(i, "(min-width: 1240px) 290px, (min-width: 700px) 24vw, 76vw")}</a></li>'
+        f'<li><a href="{e(i["src"])}" data-photo>{photo_img(i, "(min-width: 1240px) 290px, (min-width: 700px) 24vw, 45vw")}</a></li>'
         for i in PHOTOS.values())
     return f"""
 <section class="section" id="photos" aria-labelledby="photos-title">
@@ -318,21 +318,29 @@ def crumbs(trail):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
 
-def page_hero(trail, h1, lead, buttons=True, photo=None, caption=""):
-    figure = ""
+def trust_line():
+    """24/7 and the Google rating under the buttons of every inner page. The dated figure is on the page it links to."""
+    r = S.get("google_review_snapshot") or {}
+    rating = f' <a href="/reviews.html"><span class="stars" aria-hidden="true">★</span> {e(r["rating"])} from {int(r["count"])} Google reviews</a>' if RATING else ""
+    return f'<p class="hero-line"><b>24/7 dispatch</b>{rating}</p>'
+
+
+def page_hero(trail, h1, lead, buttons=True, photo=None, caption="", panel=""):
+    """The header of an inner page: a photo of the job, or a panel with what to have ready."""
+    figure = panel
     if photo:
         caption = caption or e(photo["caption"], quote=False)
         # "crop" in site.json keeps the vehicle in view when a phone shows only a strip of the photo.
         crop = f' crop-{photo["crop"]}' if photo.get("crop") else ""
         figure = f'<figure class="page-photo{crop}">{photo_img(photo, "(min-width: 900px) 450px, 213px", lazy=False)}<figcaption>{caption}</figcaption></figure>'
     return f"""
-<section class="page-hero{' has-photo' if photo else ''}">
+<section class="page-hero{' has-photo' if photo else ' has-panel' if panel else ''}">
   <div class="wrap">
     <div class="page-hero-copy">
       {crumbs(trail)}
       <h1>{h1}</h1>
       <p class="lead">{lead}</p>
-      {actions(first=True) if buttons else ""}
+      {actions(first=True) + trust_line() if buttons else ""}
     </div>
     {figure}
   </div>
@@ -401,12 +409,12 @@ def tow_form(heading="Request a tow or a quote"):
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="form-grid">
       <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-      <div><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      <div><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="([^0-9]*[0-9]){{10,}}[^0-9]*" title="A phone number with area code, so we can call you back" required></div>
       <div><label for="f-service">Service</label><select id="f-service" name="service"><option>Other / not sure</option>{groups}</select></div>
       <div><label for="f-where">Pickup location</label><input id="f-where" name="pickup_location" placeholder="Local street address or intersection"></div>
       <div><label for="f-to">Drop-off (if towing)</label><input id="f-to" name="dropoff_location" placeholder="Home, mechanic, dealer, body shop…"></div>
       <div><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
-      <div class="full"><label for="f-msg">Vehicle and details</label><textarea id="f-msg" name="message" placeholder="Year, make, model, and what happened"></textarea></div>
+      <div class="full"><label for="f-msg">Vehicle and details</label><textarea id="f-msg" name="message" placeholder="Year, make, model, whether it rolls, and the date you need"></textarea></div>
       <div class="full"><button class="btn btn-call btn-block" type="submit">Send request</button>
       <p class="form-note">We reply by phone or text. See our <a href="/privacy.html">privacy note</a>.</p></div>
     </div>

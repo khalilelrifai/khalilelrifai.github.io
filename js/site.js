@@ -2,8 +2,9 @@
 // Every link works without this file. It only adds comfort.
 (function () {
   const root = document.documentElement;
+  root.classList.add('js');
   const all = (selector, from) => Array.from((from || document).querySelectorAll(selector));
-  const wide = matchMedia('(min-width: 1100px)');
+  const wide = matchMedia('(min-width: 73.75em)');
   const phone = matchMedia('(max-width: 699px)');
   const CHEVRON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
@@ -20,7 +21,7 @@
   }
   if (toggle && nav) {
     toggle.addEventListener('click', function () { showNav(toggle.getAttribute('aria-expanded') !== 'true'); });
-    nav.addEventListener('click', function (event) { if (event.target.closest('a')) showNav(false); });
+    nav.addEventListener('click', function (event) { if (event.target.closest('a')) { showNav(false); showMenu(null); } });
     wide.addEventListener('change', function () { showNav(false); showMenu(null); });
   }
 
@@ -93,6 +94,8 @@
       bar.classList.toggle('waits', entries[entries.length - 1].intersectionRatio >= 0.98);
     }, { threshold: 0.98, rootMargin: '-60px 0px 0px 0px' }).observe(first);
   } else if (bar) bar.classList.remove('waits');
+  // Menu, groups and bar work now. Without this line the inline script in the head shows everything after 3 seconds.
+  window.abrReady = true;
 
   // Photo viewer. Without it, each photo link opens the picture itself.
   const photos = all('[data-photo]');
@@ -108,6 +111,7 @@
     const show = function (index) {
       at = (index + photos.length) % photos.length;
       const alt = photos[at].querySelector('img').alt;
+      picture.removeAttribute('src'); // Never the last photo above the next caption.
       picture.src = photos[at].href;
       picture.alt = alt;
       viewer.querySelector('.viewer-text').textContent = alt;
@@ -135,9 +139,13 @@
 
   all('.tow-form').forEach(function (form) {
     const button = form.querySelector('button[type="submit"]'), label = button.textContent;
-    form.addEventListener('submit', function () { button.disabled = true; button.textContent = 'Sending…'; });
+    const ready = function () { button.disabled = false; button.textContent = label; };
+    form.addEventListener('submit', function () {
+      button.disabled = true; button.textContent = 'Sending…';
+      setTimeout(ready, 15000); // No answer: let the visitor try again.
+    });
     // Coming back to the page with the browser's back button must not leave a dead form.
-    addEventListener('pageshow', function (event) { if (event.persisted) { button.disabled = false; button.textContent = label; } });
+    addEventListener('pageshow', function (event) { if (event.persisted) ready(); });
   });
 
   if (location.origin === 'https://abrprotowing.com' && window.crypto?.randomUUID) {

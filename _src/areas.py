@@ -121,7 +121,7 @@ GTA_CITY_PAGES = {
     "Toronto": (
         "City",
         "Need a tow truck in Toronto? Call or text with the street, parking level and destination. We confirm the arrival time and total before dispatch.",
-        "Stuck in a Toronto condo garage or on a street with a parking limit? Call or text dispatch 24/7. We’re based in Mississauga, so ask for the arrival time at your address before you decide.",
+        "Stuck in a Toronto condo garage or on a street with a parking limit? Call or text dispatch 24/7. We come from Mississauga, so ask for your arrival time when you call.",
         (
             ("Find the garage ramp in Liberty Village, King West or CityPlace",
              "A tower can have its lobby on one street and the garage ramp on another street or a lane. Send a pin at the ramp, the parking level, the stall and the lowest posted height. Tell us who can open the gate at this hour."),
@@ -173,7 +173,7 @@ GTA_CITY_PAGES = {
     "Halton Hills": (
         "City",
         "Need a tow truck in Georgetown or Acton? Call or text ABR PRO Towing with your crossroad and vehicle for a quote before dispatch.",
-        "Stuck in Georgetown, Acton or on a country road in Halton Hills? Call or text dispatch 24/7. We’re based in Mississauga, so ask for the arrival time before you decide.",
+        "Stuck in Georgetown, Acton or on a country road in Halton Hills? Call or text dispatch 24/7. We come from Mississauga, so ask for your arrival time when you call.",
         (
             ("Georgetown and Acton downtown lots",
              "A town lot isn’t an easy place to leave a car overnight: the town’s overnight lot spaces need a monthly permit. If yours won’t start in the evening, call before the lots empty. Name the lot, such as Edith Street or Willow Street, and the street you entered from."),

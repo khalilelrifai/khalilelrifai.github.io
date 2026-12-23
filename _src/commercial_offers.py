@@ -239,7 +239,7 @@ def content(offers, call_button, text_button, rates_link, path=""):
   <div class="commercial-grid commercial-prices">{cards}</div>
 </div></section>""" if cards else ""
     quotes = "".join(
-        f'<li id="{key}"><h3><a href="{link}">{escape(name)}</a></h3><p>{escape(detail)}</p><p class="by-quote"><strong>By quote</strong></p></li>'
+        f'<li id="{key}"><h3><a href="{link}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>'
         for key, name, link, detail in quote_entries(offers)
     )
     return f"""
@@ -250,23 +250,6 @@ def content(offers, call_button, text_button, rates_link, path=""):
   <div class="btn-row actions" data-first-contact>{call_button}{text_button}</div>
 </div></div></section>
 {offers_section}
-<section class="section" aria-labelledby="commercial-quotes"><div class="wrap">
-  <h2 id="commercial-quotes">Compare services by quote</h2>
-  <p>Start with what happened. The distance, vehicle, access and equipment determine the complete quote.</p>
-  <ul class="quotes">{quotes}</ul>
-</div></section>
-<section class="section soft" aria-labelledby="call-to-receipt"><div class="wrap"><div class="prose">
-  <h2 id="call-to-receipt">What happens from call to receipt</h2>
-  <ol>
-    <li><strong>Tell us what happened.</strong> Call or text the pickup, the destination and the vehicle.</li>
-    <li><strong>Approve the quote.</strong> You get the total for the agreed work, including applicable tax, before we dispatch. If something can only be assessed on site, you approve that price before the work begins.</li>
-    <li><strong>Choose where the vehicle goes.</strong> In Ontario that’s your decision, unless police or another official directs the tow.</li>
-    <li><strong>Read and sign the consent form.</strong> Before we move your vehicle for a tow, we give you our maximum rates, a list of your rights and a consent form. Never sign a blank form, whichever company you use, and keep your copy.</li>
-    <li><strong>Read the itemized invoice.</strong> You see it before you’re asked to pay.</li>
-    <li><strong>Pay your way.</strong> Choose credit card, debit card, contactless phone payment or cash, and keep the receipt.</li>
-  </ol>
-  <p>Ontario explains <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>. Those rules don’t cover roadside help such as a battery boost or a tire change. We still confirm the total before you approve dispatch.</p>
-</div></div></section>
 <section class="section" aria-labelledby="commercial-faq"><div class="wrap split">
   <div class="prose">
     <h2 id="commercial-faq">Pricing questions</h2>
@@ -315,6 +298,23 @@ def content(offers, call_button, text_button, rates_link, path=""):
     <p><a href="{rates_link}">Read our Ontario maximum rates, operator certificate and consent information</a></p>
   </div></aside>
 </div></section>
+<section class="section soft" aria-labelledby="commercial-quotes"><div class="wrap">
+  <h2 id="commercial-quotes">What to tell us for each job</h2>
+  <p>Every job is priced by quote. The distance, vehicle, access and equipment determine the total.</p>
+  <ul class="quotes">{quotes}</ul>
+</div></section>
+<section class="section" aria-labelledby="call-to-receipt"><div class="wrap"><div class="prose">
+  <h2 id="call-to-receipt">What happens from call to receipt</h2>
+  <ol>
+    <li><strong>Tell us what happened.</strong> Call or text the pickup, the destination and the vehicle.</li>
+    <li><strong>Approve the quote.</strong> You get the total for the agreed work, including applicable tax, before we dispatch. If something can only be assessed on site, you approve that price before the work begins.</li>
+    <li><strong>Choose where the vehicle goes.</strong> In Ontario that’s your decision, unless police or another official directs the tow.</li>
+    <li><strong>Read and sign the consent form.</strong> Before we move your vehicle for a tow, we give you our maximum rates, a list of your rights and a consent form. Never sign a blank form, whichever company you use, and keep your copy.</li>
+    <li><strong>Read the itemized invoice.</strong> You see it before you’re asked to pay.</li>
+    <li><strong>Pay your way.</strong> Choose credit card, debit card, contactless phone payment or cash, and keep the receipt.</li>
+  </ol>
+  <p>Ontario explains <a href="https://www.ontario.ca/page/know-your-rights-when-getting-tow">your rights when getting a tow</a>. Those rules don’t cover roadside help such as a battery boost or a tire change. We still confirm the total before you approve dispatch.</p>
+</div></div></section>
 """
 
 

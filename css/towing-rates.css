@@ -19,7 +19,10 @@
 .rates-certificate img { width: min(100%, 44rem); height: auto; }
 .rates-certificate figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
 .rate-group { margin-top: .75rem; border: 1px solid #b9b9b5; border-radius: var(--r); }
-.rate-group > summary { display: flex; align-items: center; min-height: 54px; padding: .5rem 1rem; font-weight: 700; }
+.rate-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; min-height: 54px; padding: .5rem 1rem; font-weight: 700; list-style: none; }
+.rate-group > summary::-webkit-details-marker { display: none; }
+.rate-group > summary::after { content: ""; flex: none; width: .6rem; height: .6rem; margin: -.3rem .3rem 0 0; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.rate-group[open] > summary::after { margin-top: .2rem; transform: rotate(-135deg); }
 .rate-table { padding: 0 .7rem .6rem; }
 .rate-table table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .rate-table caption { padding: .5rem .28rem; text-align: left; font-weight: 700; }
