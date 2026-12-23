@@ -260,17 +260,22 @@ CITY_REPORT = {
     "Brampton": "Peel police centre at Shoppers World Brampton",
     "Etobicoke": "Toronto police centre at 113 Toryork Drive, North York",
     "Oakville": "Halton police centre at 95 Oak Walk Drive",
-    "Burlington": "Collisions here are reported at 3800 Constable Henshaw Boulevard",
-    "Milton": "Collisions here are reported at 7930 Hornby Road, Halton Hills",
-    "Halton Hills": "Collisions here are reported at 7930 Hornby Road",
-    "Toronto": "Collisions here are reported at 113 Toryork Drive or 39 Howden Road",
-    "Vaughan": "Collisions here are reported online to York police",
+    "Burlington": "Halton police centre at 3800 Constable Henshaw Boulevard",
+    "Milton": "Halton police centre at 7930 Hornby Road, Halton Hills",
+    "Halton Hills": "Halton police centre at 7930 Hornby Road",
+    "Toronto": "Toronto police centres at 113 Toryork Drive and 39 Howden Road",
+    "Vaughan": "York police take reports online, after you call for an incident number",
 }
 NEARBY = {
     "Mississauga": ("Oakville", "Brampton", "Etobicoke", "Milton"),
     "Brampton": ("Mississauga", "Vaughan", "Halton Hills"),
     "Etobicoke": ("Mississauga", "Toronto", "Vaughan"),
     "Oakville": ("Mississauga", "Burlington", "Milton"),
+    "Toronto": ("Etobicoke", "Vaughan", "Mississauga"),
+    "Milton": ("Oakville", "Burlington", "Halton Hills", "Mississauga"),
+    "Burlington": ("Oakville", "Milton"),
+    "Vaughan": ("Brampton", "Etobicoke", "Toronto"),
+    "Halton Hills": ("Brampton", "Milton", "Mississauga"),
 }
 
 
@@ -509,6 +514,71 @@ GTA_CITY_PAGES = {
              "Give the pickup and receiving addresses, the vehicle make and model, and whether it starts, rolls and steers. For a tow to a shop on Speers Road, check if it accepts after-hours drop-offs and where the driver should leave the keys."),
         ),
     ),
+    "Toronto": (
+        "City",
+        "Need a tow truck in Toronto? Call or text with the street, parking level and destination. We confirm the arrival time and total before dispatch.",
+        "Stuck in a Toronto condo garage or on a street with a parking limit? Call or text dispatch 24/7. We’re based in Mississauga, so ask for the arrival time at your address before you decide.",
+        (
+            ("Find the garage ramp in Liberty Village, King West or CityPlace",
+             "A tower can have its lobby on one street and the garage ramp on another street or a lane. Send a pin at the ramp, the parking level, the stall and the lowest posted height. Tell us who can open the gate at this hour."),
+            ("Clear a streetcar track or a live lane first",
+             "On Queen, King, Dundas or College, say right away if the car is on or near the tracks. If it’s blocking traffic and you can’t move it safely, stay out of the road and call 911. Then call us with the nearest cross street."),
+            ("North York, Scarborough and High Park pickups",
+             "For a plaza, name the nearest store and the entrance street. For a side street, say which side the car is on and whether it’s one way. A truck may need to come in from the other end."),
+        ),
+    ),
+    "Milton": (
+        "City",
+        "Need a tow truck in Milton? Call or text from Old Milton, Willmott or Campbellville with your pickup and destination for a quote before dispatch.",
+        "Car won’t start in Milton, or need one moved from a dealer or yard? Call or text dispatch 24/7 with the pickup, the vehicle and where it needs to go.",
+        (
+            ("Newer streets: Willmott, Harrison and Hawthorne Village",
+             "If your garage opens onto a lane behind the house, send a pin on the lane, not the front door, and say if parked cars narrow it. On a newer street that maps don’t show yet, give the nearest main intersection."),
+            ("Dealer, auction or yard pickup",
+             "Check the release hours, who holds the keys and which gate a truck can use. Ask the yard for the release number and keep the ownership papers ready. Tell us if the car rolls, steers and has air in the tires."),
+            ("Campbellville and country roads",
+             "Give the number on the address sign at the driveway and the nearest crossroad. Say if the car is on gravel, grass or a slope, because that decides the equipment."),
+        ),
+    ),
+    "Burlington": (
+        "City",
+        "Need a tow truck in Burlington? Call or text from downtown, Aldershot or Appleby with your parking level or street for a quote before dispatch.",
+        "Need a tow or roadside help in Burlington? Call or text dispatch 24/7. Tell us the lot, garage level or street, and which shop or home the car is going to.",
+        (
+            ("Stuck in the Waterfront Parking Garage?",
+             "The city’s downtown garage is at 414 Locust Street. Its levels carry a number and a letter, such as 1A, so send both with your stall and the lowest height sign you pass. In an open city lot, send the lot number from the sign."),
+            ("Heading to a shop on Fairview Street or Harvester Road",
+             "Confirm which driveway the shop uses for deliveries and whether it can take a car that doesn’t run. After hours, ask where the driver should leave the keys and if the car can stay outside."),
+            ("Aldershot, Tyandaga and the escarpment",
+             "On a hill or a steep driveway, tell us which way the car faces and whether the parking brake holds. In snow, say how far the wheels are from bare pavement."),
+        ),
+    ),
+    "Vaughan": (
+        "City",
+        "Need a tow truck in Vaughan? Call or text from Woodbridge, Maple or Concord with your unit, plaza or driveway for a quote before dispatch.",
+        "Broken down in Vaughan or moving a car between shops? Call or text dispatch 24/7 with the exact entrance, the vehicle and the destination.",
+        (
+            ("Concord and Woodbridge industrial units",
+             "Several businesses can share one address. Send the unit number, the side of the building and whether the car is at a loading dock or inside a bay. If trucks block the yard at certain hours, tell us when it’s clear."),
+            ("Plazas and malls",
+             "At a large mall such as Vaughan Mills, give the nearest mall entrance or store and any row marker you can see. In a plaza, name the storefront and the driveway you came in by. Mention a gated exit or a damaged wheel."),
+            ("Towers near the Vaughan Metropolitan Centre",
+             "Send the garage entrance, parking level and lowest posted height. Ask the building whether a tow needs to be booked with security, and who can meet the driver."),
+        ),
+    ),
+    "Halton Hills": (
+        "City",
+        "Need a tow truck in Georgetown or Acton? Call or text ABR PRO Towing with your crossroad and vehicle for a quote before dispatch.",
+        "Stuck in Georgetown, Acton or on a country road in Halton Hills? Call or text dispatch 24/7. We’re based in Mississauga, so ask for the arrival time before you decide.",
+        (
+            ("Georgetown and Acton downtown lots",
+             "A town lot isn’t an easy place to leave a car overnight: the town’s overnight lot spaces need a monthly permit. If yours won’t start in the evening, call before the lots empty. Name the lot, such as Edith Street or Willow Street, and the street you entered from."),
+            ("Glen Williams, Limehouse, Norval and side roads",
+             "House numbers can be far apart. Give the number on the address sign, the side road and the nearest line or crossroad, or text a map pin. Say if there’s room for a truck to turn around."),
+            ("Off the driveway or in soft ground",
+             "Describe the ground between the car and the driveway: snow, mud, grass or a slope. Tell us how deep the wheels sit and which way the car needs to come out. Don’t keep spinning the wheels."),
+        ),
+    ),
 }
 
 
@@ -520,6 +590,11 @@ CITY_COVERS = {
     "Brampton": "Streets, driveways, shops and parking lots, including Bramalea, Mount Pleasant and downtown",
     "Etobicoke": "Streets, condos and parking garages, including Humber Bay and Mimico",
     "Oakville": "Streets, driveways, dealerships and parking lots, including Glen Abbey, Bronte, Speers Road and downtown",
+    "Toronto": "Streets, condo garages and plazas, including downtown, Liberty Village, High Park, North York and Scarborough, when we can reach you",
+    "Milton": "Streets, dealers and yards, including Old Milton, Willmott, Hawthorne Village and Campbellville",
+    "Burlington": "Streets, garages and shops, including downtown, Aldershot, Tyandaga, Appleby and Fairview Street",
+    "Vaughan": "Streets, plazas and industrial units, including Woodbridge, Maple, Concord and Kleinburg",
+    "Halton Hills": "Streets, driveways and country roads, including Georgetown, Acton, Glen Williams and Limehouse",
 }
 CITY_FAQ = {
     "Brampton": [
@@ -527,6 +602,8 @@ CITY_FAQ = {
          f'The province certifies tow operators, not the city. Ask for the operator’s certificate number. It must also be on the truck. Search it on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a> to see if the operator is registered and what its maximum rates are. Ours is {CERTIFICATE_NUMBER}.'),
         ("Can you tow my car from Brampton to another city?",
          "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip, and check that the shop can take the car. You choose where it goes, unless police or another official directs the tow."),
+        ("My car died on a Brampton street. Can it stay there overnight?",
+         'Not without permission. Brampton doesn’t allow street parking from 2 to 6 a.m., or for more than three hours. You can ask the city for a free <a href="https://www.brampton.ca/EN/residents/Parking/pages/permission-to-park.aspx">parking consideration</a>, but not during winter weather events. Otherwise, move the car before 2 a.m.'),
         ("My car won’t start in my Brampton driveway. Do I need a tow?",
          'Not always. If the engine clicks or cranks slowly, ask about a <a href="/services/battery-boost.html">battery boost</a> first. If it still won’t start, dispatch can quote a tow to the shop you choose.'),
     ],
@@ -535,6 +612,8 @@ CITY_FAQ = {
          f'Not any more. The <a href="https://www.toronto.ca/services-payments/permits-licences-bylaws/tow-trucks/tow-truck-owners/">city’s licensing ended</a> on January 1, 2024, when Ontario’s towing law took over. Operators now need a provincial certificate. Ours is {CERTIFICATE_NUMBER}, and you can check any operator on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a>.'),
         ("Can you pick up a car from an Etobicoke condo garage at night?",
          f'Dispatch is open 24/7, but the building decides who can enter. Ask the concierge or security who can open the gate, then text us the entrance street, level and lowest posted clearance. See how <a href="{specialty.GARAGE}">underground garage towing</a> works.'),
+        ("My car won’t start on an Etobicoke street. How long can it stay?",
+         'Where no sign says otherwise, Toronto’s limit is <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/applying-for-a-parking-permit/parking-by-laws-regulations/parking-regulations/">three hours</a>. If the city has declared a major snowstorm, parking on signed snow routes isn’t allowed at all, so ask for a tow or a boost early.'),
         ("Can I text you instead of calling?",
          f'Yes. Text a map pin, the vehicle, what happened and where it needs to go to <a href="{SMS}">{PHONE}</a>. Call if you need an answer right away.'),
     ],
@@ -543,8 +622,52 @@ CITY_FAQ = {
          f'Call or text ABR PRO Towing at <a href="{TEL}">{PHONE}</a> at any hour, including holidays. We’re based in Mississauga, so ask for the arrival time at your address before you decide.'),
         ("Can you tow my car from Oakville to a Mississauga or Burlington shop?",
          "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip, and ask the shop where to leave the car and keys if it’s closed."),
+        ("Can a car that won’t start stay on an Oakville street overnight?",
+         'Street parking is limited to three hours unless signs say otherwise. For longer, or between 2 and 6 a.m., ask the town for a free <a href="https://www.oakville.ca/transportation-roads/parking/parking-permits/courtesy-on-street-parking-permit/">courtesy permit</a>. Each vehicle can get up to 15 days a year.'),
         ("Is a boost or a tire change enough, or do I need a tow?",
          'Tell dispatch what you see. A slow or clicking start may only need a <a href="/services/battery-boost.html">battery boost</a>, and a flat with a usable spare may only need a <a href="/services/flat-tire-change.html">tire change</a>. A damaged wheel or a car that still won’t start usually needs a tow.'),
+    ],
+    "Toronto": [
+        ("How long can a broken-down car stay on a Toronto street?",
+         'Where no sign says otherwise, the limit is <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/applying-for-a-parking-permit/parking-by-laws-regulations/parking-regulations/">three hours</a>. On a permit street you need a permit, and the city sells <a href="https://www.toronto.ca/services-payments/streets-parking-transportation/applying-for-a-parking-permit/temporary-on-street-parking/">24-hour and 48-hour ones</a> to residents and their guests. In a declared major snowstorm, snow routes must be clear.'),
+        ("My car is gone from a Toronto street. Was it towed?",
+         "Call Toronto police at 416-808-2222. After snow clearing, a car may have been moved to a nearby street or a Green P lot instead of a yard. We don’t hold city-towed cars, but once yours is released we can take it to a shop or home."),
+        ("Can you come to Toronto from Mississauga?",
+         f'Often, yes, but we check the pickup first. Call or text <a href="{TEL}">{PHONE}</a> with the address and ask for the arrival time. If a closer truck makes more sense in an emergency, take it. Check any operator on <a href="{OPERATOR_LOOKUP}">Ontario’s public lookup</a>.'),
+        ("Can you get my car out of a condo garage?",
+         f'It depends on the height, the ramp and the space around the car. Send those details with a photo if you can. See how <a href="{specialty.GARAGE}">underground garage towing</a> works.'),
+    ],
+    "Milton": [
+        ("Can my car stay on a Milton street overnight?",
+         'Only with an exception. Milton limits street parking to five hours and doesn’t allow it from 2 to 6 a.m. You can request a <a href="https://www.milton.ca/parking-transportation/parking/parking-exceptions/">parking exception</a> online, up to 25 a year for each plate. It counts only once you have a confirmation number, and snow clearing cancels it.'),
+        ("Can you tow a car from Milton to Mississauga or Oakville?",
+         "Yes, from authorized pickups. Send both addresses so the quote covers the whole trip. If the shop is closed when you arrive, ask where to leave the car and keys."),
+        ("I bought a car that doesn’t run. Can you pick it up in Milton?",
+         'Yes. Have the seller confirm the car is ready and paid for, then send us the address and a photo. See <a href="/services/vehicle-transport.html">vehicle transport</a> for how booking works.'),
+    ],
+    "Burlington": [
+        ("Can I leave a broken-down car on a Burlington street overnight?",
+         'Not without an exemption. Burlington doesn’t allow street parking from 1 to 6 a.m. or for more than five hours. Ask for a <a href="https://www.burlington.ca/roads-parking-and-traffic/parking/parking-rules-and-exemptions/">parking exemption</a> first: each plate gets up to 15 days a year, and the city won’t cancel a ticket you got before asking.'),
+        ("Is there somewhere legal to leave it downtown?",
+         'The city says parking is free overnight in the <a href="https://www.burlington.ca/roads-parking-and-traffic/parking/parking-in-downtown-burlington/">Waterfront Parking Garage</a> at 414 Locust Street. Check the signs, and ask us about height limits before you plan a tow from inside.'),
+        ("Can you tow my car from Burlington to Mississauga?",
+         "Yes, from authorized pickups. Send both addresses, and say if a wheel is locked or the car won’t go into neutral. You get the total before we send a truck."),
+    ],
+    "Vaughan": [
+        ("Can a car that won’t start stay on a Vaughan street?",
+         'For a while. The limit is three hours between 6 a.m. and 6 p.m., and you need a permit from 2 to 6 a.m. <a href="https://www.vaughan.ca/residential/roads-and-traffic/parking-enforcement">Vaughan’s parking rules</a> also ban street parking while plows are clearing, even with a permit.'),
+        ("I had a minor collision in Vaughan. Where do I take the car?",
+         f'York police take these reports online. Call 1-866-876-5423 first. They tell you if your collision qualifies and give you an incident number, then you report within 72 hours. That means the car can usually go straight to your shop or home. See <a href="{REPORT_ANCHOR}">the steps for each city</a>.'),
+        ("Can you move a car between two shops in Vaughan?",
+         f'Yes, once both shops agree on a time. Send the unit numbers and say if the car rolls and steers. For a low car or one with drivetrain damage, ask about <a href="{specialty.FLATBED}">flatbed towing</a>.'),
+    ],
+    "Halton Hills": [
+        ("Can I leave my car on a Georgetown or Acton street overnight in winter?",
+         'No. From November 15 to April 15, <a href="https://www.haltonhills.ca/parking">the town bans street parking</a> from 2 to 6 a.m. If the car won’t start, sort out a boost or a tow before 2 a.m., or move it to a private driveway. The rest of the year, the limit is six hours unless a sign says otherwise.'),
+        ("Can you pull my car out of a snowbank or soft ground?",
+         f'Often, if a truck can stand on firm ground close enough. Text a photo that shows the car and the driveway. See what to tell us before a <a href="{specialty.RECOVERY}">winch-out</a>.'),
+        ("How long will a truck take to reach Halton Hills?",
+         f'It depends on where the truck is, the roads and the weather. Call <a href="{TEL}">{PHONE}</a> and ask for a time at your address before you agree.'),
     ],
 }
 
@@ -562,7 +685,44 @@ CITY_PICKUPS = {
     <h2>Need a tow truck in a downtown Oakville lot?</h2>
     <p>Send the lot number from the sign and the side street you used to enter. The <a href="https://www.oakville.ca/transportation-roads/parking/find-parking/parking-lots-and-garages/">Town of Oakville parking guide</a> lists numbered lots. If you’re below ground, include the level and check the <a href="{specialty.GARAGE}">garage access details</a>.</p>
     <p>For a low car going to a Speers Road shop, ask about <a href="{specialty.FLATBED}">flatbed towing</a> and describe the available loading space. If a plow bank has trapped your car in a driveway, ask about a <a href="{specialty.RECOVERY}">winch-out</a> before booking a trip to the shop.</p>""",
+    "Toronto": f"""
+    <h2>Boost, tire change or tow?</h2>
+    <p>If the car clicks or the lights are dim, ask if a <a href="/services/battery-boost.html">boost at your stall</a> could work before you book a tow. With a flat, check for a usable spare and the wheel-lock key, then ask about a <a href="/services/flat-tire-change.html">spare tire change</a>. If the car has to leave a <a href="{specialty.GARAGE}">garage</a>, ask how it will reach the truck.</p>""",
+    "Milton": f"""
+    <h2>Before you book a tow in Milton</h2>
+    <p>On a cold morning, a <a href="/services/battery-boost.html">battery boost</a> in the driveway may be all you need. For a car that sits low or has no keys, ask about a <a href="{specialty.FLATBED}">flatbed</a> and send a photo of the wheels. Out of gas on a country road? Ask about <a href="{specialty.FUEL}">fuel delivery</a> and say if it’s gas or diesel.</p>""",
+    "Burlington": f"""
+    <h2>Low cars, motorcycles and garages</h2>
+    <p>For a low car or an all-wheel-drive car going to a shop, ask about <a href="{specialty.FLATBED}">flatbed towing</a>. For a bike, say if it rolls and how heavy it is when you ask about <a href="{specialty.MOTORCYCLE}">motorcycle towing</a>. If you’re inside a garage, check the <a href="{specialty.GARAGE}">access details</a> first.</p>""",
+    "Vaughan": f"""
+    <h2>Vans, fleets and flat tires</h2>
+    <p>For a loaded work van, tell us the weight on board and whether the back doors need to stay reachable. With a flat, ask about a <a href="/services/flat-tire-change.html">spare tire change</a> before you book a tow. For a move you can plan, send both addresses for <a href="/services/vehicle-transport.html">vehicle transport</a>.</p>""",
+    "Halton Hills": f"""
+    <h2>Winter help in Georgetown and Acton</h2>
+    <p>A car that won’t crank may only need a <a href="/services/battery-boost.html">boost</a>. One that’s stuck may need a <a href="{specialty.RECOVERY}">winch-out</a> and no tow at all. Tell dispatch which it is, and if the driveway has been plowed. Keys locked in a running car? Say so first and ask about a <a href="/services/car-lockout.html">lockout</a>.</p>""",
 }
+
+
+# An example photo for each city page. The caption says what it shows and never names a place we can't prove.
+CITY_PHOTO = {
+    "Brampton": ("tow-truck-cargo-van-dollies", "a cargo van on tow dollies"),
+    "Etobicoke": ("underground-garage-tow-dollies", "a car on tow dollies in a parking garage"),
+    "Oakville": ("sports-car-on-flatbed", "a low car strapped on a flatbed"),
+    "Toronto": ("suv-tow-dollies", "an SUV on tow dollies near condo towers"),
+    "Milton": ("classic-car-on-flatbed", "a classic car strapped for transport"),
+    "Burlington": ("underground-garage-tow-dollies", "a car on tow dollies in a parking garage"),
+    "Vaughan": ("tow-truck-cargo-van-dollies", "a cargo van on tow dollies"),
+    "Halton Hills": ("winter-pickup-tow-dollies", "a pickup on tow dollies in snow"),
+}
+
+
+def city_photo(city):
+    name, shows = CITY_PHOTO[city]
+    photo = next((i for i in S.get("gallery", []) if i["src"].endswith(f"/{name}.webp")), None)
+    if not photo:
+        return ""
+    return (f'<figure class="job-photo">{job_photo(photo, "(min-width: 900px) 700px, 92vw")}'
+            f"<figcaption>ABR photo of {shows}. It shows the method, not the place.</figcaption></figure>")
 
 
 def area_slug(city):
@@ -912,6 +1072,8 @@ MISS_FAQ = [
      "Call with the garage entrance, parking level and posted clearance. Tell us whether the vehicle rolls and steers so we can assess access and availability."),
     ("Do you tow near Pearson Airport and Malton?",
      "Yes. Toronto Pearson is inside Mississauga, and we take calls around Airport Road, Malton and the Northeast industrial area. Send the terminal parking level or nearest entrance so dispatch can check access."),
+    ("Can my car stay on a Mississauga street overnight if it won’t start?",
+     'Plan to move it before 2 a.m. Mississauga doesn’t allow street parking from 2 to 6 a.m. or for more than five hours without a permit, and the city’s <a href="https://mississauga.ca/apps/service-request/">temporary permit form</a> says it isn’t for broken-down vehicles. A boost, a tire change or a short tow to your driveway may be enough.'),
     ("Where can you take my vehicle?",
      "For a tow you request, tell dispatch where you want the vehicle taken. Common destinations include your home, a repair shop, a dealership or a body shop. An authorized official may direct the tow in some situations. Confirm that the destination can receive the vehicle, especially after hours."),
     ("How do I pay?",
@@ -1205,6 +1367,7 @@ for city, (place_type, description, lead, sections) in GTA_CITY_PAGES.items():
   <div class="wrap narrow prose">
     {at_a_glance(city, CITY_COVERS[city])}
     {dispatch_guidance}{CITY_PICKUPS[city]}
+    {city_photo(city)}
     <h2>Choose the help you need</h2>
     <p>For a breakdown or a vehicle that needs to move, ask about <a href="/services/emergency-towing.html">emergency towing</a> or <a href="/services/vehicle-transport.html">scheduled vehicle transport</a>. If the problem may be resolved where you’re parked, see <a href="/services/roadside-assistance.html">roadside assistance</a> for <a href="/services/battery-boost.html">battery boosts</a>, <a href="/services/car-lockout.html">car lockout help</a> and <a href="/services/flat-tire-change.html">spare tire installation</a>.</p>
     <h2>Get a complete quote for your pickup</h2>
@@ -1241,8 +1404,6 @@ for a in OTHER_AREAS:
     if a in AREA_HELP:
         target, link_text = AREA_HELP[a]
         help_link = f' <a href="{target}">{e(link_text)}</a>'
-    if a not in GTA_CITY_PAGES:
-        help_link += f'</p><p class="muted">{e(CITY_REPORT[a])}. <a href="{REPORT_ANCHOR}">See the steps</a>'
     blocks += f"""<article class="card" id="{area_slug(a)}"><h3>Towing in {e(a)}</h3><p class="muted">{AREA_BLURBS.get(a, f"Towing, roadside assistance and vehicle transport in {e(a)}.")}{help_link}</p>
 <a class="more" href="{href}">{e(label)} {icon('arrow')}</a></article>"""
 PAGE_UPDATED.update(dict.fromkeys((
